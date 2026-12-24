@@ -61,3 +61,41 @@ table { width: 100%; border-collapse: collapse; margin: .6rem 0; display: block;
 @media (min-width: 900px) { nav { inset: 0 0 0 auto; width: 6.5rem; flex-direction: column; justify-content: flex-start; gap: .4rem; border-top: 0; border-inline-end: 1px solid var(--line); padding-top: 1.5rem } nav button { flex: none } body:not(.running) main { padding-inline-start: 7.5rem; max-width: 960px } #toast { bottom: 1rem } }
 .tablewrap td:first-child { font: inherit } .glyph { display: grid; place-items: center; font: bold 1.5rem/1 Vaz }
 progress { appearance: none; border: 0; background: var(--line); overflow: hidden } progress::-webkit-progress-bar { background: var(--line) } progress::-webkit-progress-value { background: var(--main); border-radius: 9px } progress::-moz-progress-bar { background: var(--main) }
+
+#app:focus { outline: none }
+#sheet { width: 100%; color: var(--ink) }
+#sheet::backdrop { background: #061c2780 }
+#findLesson { width: 100%; padding: .65rem 1rem; border-radius: 16px }
+#nav .on { background: color-mix(in srgb, var(--main) 10%, transparent) }
+#nav button { min-height: 44px; overflow-wrap: anywhere }
+#app, #sheet { overflow-wrap: anywhere }
+#app [hidden] { display: none }
+.dashboard .lead { background: linear-gradient(120deg, #086f7c, #06465a); margin-bottom: .5rem }
+.dashboard .lead p { margin: .6rem 0 1rem }
+.today { margin-top: .7rem }
+.today summary small { margin-inline-start: .5rem }
+.today > progress { height: .45rem; display: block; margin-bottom: .85rem }
+.stage summary:hover, .node:hover .disc { border-color: var(--main) }
+.node { max-width: 54vw }
+.item { flex-wrap: wrap }
+.item .grow { flex-basis: 6rem }
+@media (min-width: 720px) {
+  .examples { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem }
+  .dashboard { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 1.1rem }
+  .dashboard > * { min-width: 0; margin: 0 }
+  .dashboard .lead { align-self: stretch; display: grid; align-content: center; margin: 0; padding: 1.7rem }
+  .dashboard > .item { grid-column: 1 / -1; grid-row: 2 }
+  .trail { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); align-items: start; row-gap: 1.6rem }
+  .node { transform: none; width: 100% }
+}
+@media (max-width: 480px) {
+  main { padding-inline: .7rem }
+  nav button { font-size: min(.8rem, 3.8vw); padding-inline: .1rem }
+  .stats { gap: .4rem; padding-inline: .4rem }
+  .stats .goal { gap: .3rem }
+  .ring { flex: none; width: 10vw; height: 10vw }
+  .step, .card, .item { padding: .75rem }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .tile { padding: .65rem }
+  .runbar { gap: .4rem }
+}

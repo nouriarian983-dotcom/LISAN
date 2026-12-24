@@ -1,7 +1,7 @@
 """Compile the plain-text course files into data/course.js and check their references.
 
 With a work directory in argv[1] it also cuts the audio clips (needs ffmpeg, the DLI tapes,
-align.json and the Lingua Libre clips); without it, data/audio.json from the last cut is reused.
+the boundaries in data/tapes.json and the Lingua Libre clips); without it, data/audio.json from the last cut is reused.
 """
 import json, re, shutil, subprocess, sys
 from pathlib import Path
@@ -39,6 +39,16 @@ for l in lines("grammar.txt"):
     elif k == "= ": g["ex"].append(r.split("|"))
     elif k == "? ":
         k, ask, a, o, why = r.split("|"); g["q"].append(dict(k=k, ask=ask, a=a, opts=[x for x in o.split(";") if x], why=why))
+    elif k == "~ ":
+        part, sentence, why = r.split("|")
+        assert part in ("N", "V"), l
+        match = re.fullmatch(r"([^\[]*)\[([^\]]+)([َُِْ])\](.*)", sentence)
+        assert match, l
+        before, stem, ending, after = match.groups()
+        choices = "َُْ" if part == "V" else "َُِ"
+        assert ending in choices, l
+        g["q"].append(dict(k="G", t="ending", ask=sentence, before=before, stem=stem, after=after,
+                           a=stem + ending, opts=[stem + mark for mark in choices if mark != ending], why=why))
     elif k == "> ": ask, a, why = r.split("|"); g["q"].append(dict(k="W", t="build", ask=ask, a=a, why=why))
     elif k == "x ":
         ask, a, fix, why = r.split("|"); assert a in ask.split(), l; g["q"].append(dict(k="G", t="fix", ask=ask, a=a, fix=fix, why=why))
@@ -47,11 +57,17 @@ for l in lines("grammar.txt"):
         g["q"].append(dict(k="G", t="parse", ask=ask, w=w))
     else: g["text"] += l + " "
 
+transcripts = json.loads((D / "transcripts.json").read_text(encoding="utf-8"))
+def spoken(text):
+    text = bare(text).translate(str.maketrans("إآأچگقةى", "اااجككهي"))
+    return re.sub("[^ء-ي]", "", text)
+
 listen = []
 for l in lines("listen.txt"):
     if l.startswith("#"): continue
     i, lev, t, ar, tr, q, a, o, w, ph = l.split("|")
-    listen.append(dict(id=i, level=int(lev), title=t, ar=ar, fa=tr, q=q, a=a, opts=o.split(";"), w=[x.split("=") for x in w.split(";")], ph=ph))
+    assert len(ph.split()) >= 3 and spoken(ph) in spoken(transcripts[i]), i
+    listen.append(dict(id=i, raw=transcripts[i], level=int(lev), title=t, ar=ar, fa=tr, q=q, a=a, opts=o.split(";"), w=[x.split("=") for x in w.split(";")], ph=ph))
 
 lex = []
 for l in lines("lexicon.txt"):
@@ -79,6 +95,7 @@ for l in lines("bridge.txt"):
     if l.startswith("#"): continue
     x = l.split("|"); s, y = map(int, x[4].split(":")); assert skel(x[3]) in skel(quran["suras"][s - 1][y - 1][0]), x
     bridge.append(x)
+tajwid = dict(l.split("|", 1) for l in lines("tajwid.txt"))
 suras = []
 for l in lines("quran_units.txt"):
     if l.startswith("#"): continue
@@ -86,30 +103,33 @@ for l in lines("quran_units.txt"):
     ay = quran["suras"][int(i) - 1]
     got = [len(x) for x in w]; want = [len(a[3]) // 3 for a in ay]
     assert got == want, (i, got, want)
-    suras.append(dict(id=i, rule=rule, w=w))
+    ask, answer, first, second, why = tajwid[i].split("|")
+    suras.append(dict(id=i, rule=rule, w=w, check=dict(ask=ask, a=answer, opts=[first, second], why=why)))
 
+tapes = json.loads((D / "tapes.json").read_text(encoding="utf-8"))
 if len(sys.argv) > 1:
-    work = Path(sys.argv[1]); align = json.loads((work / "align.json").read_text()); ll = json.loads((work / "ll.json").read_text())
-    shutil.rmtree(A, ignore_errors=True); A.mkdir()
-    windows = json.loads((work / "windows.json").read_text()); clips = {}
+    work = Path(sys.argv[1])
+    ll = json.loads((work / "ll.json").read_text())
+    A.mkdir(exist_ok=True)
+    clips = {}
     def cut(f, a, b, out):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-ss", f"{a:.2f}", "-to", f"{b:.2f}", "-i", str(work / f), "-ac", "1", "-ar", "22050", "-af", "highpass=f=80,loudnorm=I=-18,afade=t=in:d=0.03", "-b:a", "40k", str(A / (out + ".mp3"))], check=True)
     for d in dlg:
-        al = align.get(d["id"])
-        if not al: continue
-        key, off, L = "d" + d["id"].replace(".", "_"), al["off"], al["lines"]
-        hits = [x for x in L if x]
-        if not hits: continue
-        if sum(x[2] >= .7 for x in hits) * 2 < len(L): f, a, b = windows[d["id"]]; cut(f, a, b, key)  # weak match: keep the whole hand-set window
-        else: cut(al["file"], max(0, off + hits[0][0] - (3 if L[0] is None else .3)), off + hits[-1][1] + .5, key)
-        ok = []
-        for i, x in enumerate(L):
-            good = bool(x) and x[2] >= .7 and x[1] - x[0] < 1 + .75 * len(d["lines"][i][1].split())
-            if good:
-                lo = max((y[1] for y in L[:i] if y), default=0); hi = min((y[0] for y in L[i + 1:] if y), default=1e9)
-                cut(al["file"], off + max(x[0] - .25, min(lo, x[0])), off + min(x[1] + .3, max(hi, x[1])), f"{key}_{i}")
-            ok.append(good)
-        clips[d["id"]] = ok
+        track = tapes.get(d["id"])
+        if not track:
+            continue
+        times, tape = track["times"], Path("tape") / track["tape"]
+        assert len(times) == len(d["lines"]) + 1 and all(a < b for a, b in zip(times, times[1:])), d["id"]
+        key = "d" + d["id"].replace(".", "_")
+        cut(tape, times[0], times[-1], key)
+        enabled = []
+        for i, (start, end) in enumerate(zip(times, times[1:])):
+            enabled.append(i not in track["omit"])
+            if enabled[-1]:
+                cut(tape, start, end, f"{key}_{i}")
+            else:
+                (A / f"{key}_{i}.mp3").unlink(missing_ok=True)
+        clips[d["id"]] = enabled
     info, words, credit = ll["info"], {}, {}
     def use(z):
         i = info.get(z[2]); 
@@ -122,7 +142,8 @@ if len(sys.argv) > 1:
     groups = {}
     for k, x, y, a, b in ll["pairs"]:
         if a[0] == b[0] and use(a) and use(b): groups.setdefault(k, []).append([dict(id=use(a), w=x, by=a[0]), dict(id=use(b), w=y, by=b[0])])
-    for f in (work / "omni" / "mp3").glob("o_*.mp3"): shutil.copy(f, A)
+    for x in listen:
+        shutil.copy(work / "omni" / "mp3" / ("o_" + x["id"] + ".mp3"), A)
     (D / "audio.json").write_text(json.dumps(dict(clips=clips, words=words, pairs=[dict(k=k, items=v) for k, v in groups.items()], credit=credit), ensure_ascii=False, indent=0), encoding="utf-8")
 
 audio = json.loads((D / "audio.json").read_text(encoding="utf-8"))
@@ -131,6 +152,45 @@ duas = []
 for part in re.split(r"^==(?!=)", (D / "sahifa.txt").read_text(encoding="utf-8"), flags=re.M)[1:]:
     head, body = part.split("\n", 1); t = re.sub(r"'''|=+\s*$", "", head).strip()
     duas.append([t, re.sub(r"\{\{.*?\}\}|\[\[|\]\]|'''|<[^>]+>", "", body).strip()])
-course = dict(letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
+for row in lines("passages.txt"):
+    number, title, quote, translation, analysis, ask, answer, options = row.split("|")
+    assert quote in duas[int(number) - 1][1], title
+    texts.append(dict(id="dua" + number, title=title, ref="صحیفهٔ سجادیه، دعای " + number,
+                      date="منسوب به امام سجاد (ع)", level="L4", src="ویکی‌نبشتهٔ عربی، CC BY-SA",
+                      lines=[[quote, translation, analysis]], dua=int(number),
+                      check=dict(ask=ask, a=answer, opts=options.split(";"), why=analysis)))
+research = []
+for row in lines("research.txt"):
+    if row.startswith("# "):
+        study_root, title, first, second = row[2:].split("|")
+        refs = []
+        for ref in [first, second]:
+            s, a, word = map(int, ref.split(":"))
+            morph = quran["suras"][s - 1][a - 1][3]
+            assert word > 0 and quran["roots"][morph[3 * (word - 1)]] == study_root, ref
+            refs.append([s, a, word - 1])
+        research.append(dict(id=study_root, title=title, refs=refs, q=[]))
+    elif row.startswith("? "):
+        ask, answer, choices, why = row[2:].split("|")
+        research[-1]["q"].append(dict(ask=ask, a=answer, opts=choices.split(";"), why=why))
+    else:
+        assert row.startswith("> ")
+        research[-1]["prompt"] = row[2:]
+assert all(len(x["q"]) == 2 and x["prompt"] for x in research)
+for rows in [read, gram, listen, dlg, texts, suras, research]:
+    assert len({row["id"] for row in rows}) == len(rows)
+assert set(tapes) == set(audio["clips"])
+for d in dlg:
+    assert d["vocab"] and all(len(v) == 3 for v in d["vocab"]), d["id"]
+    if d["clips"] is not None:
+        track = tapes[d["id"]]
+        assert len(track["times"]) == len(d["lines"]) + 1
+        assert d["clips"] == [i not in track["omit"] for i in range(len(d["lines"]))], d["id"]
+        name = "d" + d["id"].replace(".", "_")
+        assert (A / (name + ".mp3")).is_file()
+        for index, enabled in enumerate(d["clips"]):
+            assert enabled == (A / f"{name}_{index}.mp3").is_file(), (name, index)
+assert {"o_" + x["id"] for x in listen} == {p.stem for p in A.glob("o_*.mp3")}
+course = dict(letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
 (D / "course.js").write_text("window.COURSE=" + json.dumps(course, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print({k: len(v) for k, v in course.items()}, "line clips", sum(sum(c or []) for c in audio["clips"].values()), "of", sum(len(d["lines"]) for d in dlg))

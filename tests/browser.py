@@ -1,9 +1,10 @@
 """Drives the built file in Chrome: every lesson to its end, every page, reload, backup merge and v1 import.
 Usage: python tests/browser.py URL [CDP endpoint]"""
-import json, sys
+import sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-url = sys.argv[1]
+url = sys.argv[1] if len(sys.argv) > 1 else (Path(__file__).resolve().parents[1] / "Lisan.html").as_uri()
 with sync_playwright() as p:
     b = p.chromium.connect_over_cdp(sys.argv[2] if len(sys.argv) > 2 else "http://localhost:29229")
     c = b.new_context(viewport={"width": 390, "height": 800}); g = c.new_page(); errs = []
@@ -17,11 +18,67 @@ with sync_playwright() as p:
         g.locator("#nav button").nth(i).click(); g.wait_for_timeout(120); assert g.locator("#app h1").count(), i
     g.locator("#nav button").nth(1).click(); g.click(".tile >> nth=0"); g.click("button:has-text('سایه‌خوانی') >> nth=0"); g.click(".say >> nth=1"); g.wait_for_function("!!player && !player.error && player.currentTime > 0", timeout=15000)
     g.evaluate("state = fresh(); save(); go('home')")
+    for width in (390, 1280):
+        g.set_viewport_size({"width": width, "height": 800})
+        assert g.evaluate("""() => {
+          go('practice', 'search')
+          if (document.activeElement.id !== 'findLesson') throw Error('Search focus')
+          const units = STAGES().flatMap(stage => stage[2])
+          const ids = new Set()
+          for (const [kind, id] of units) {
+            if (ids.has(kind)) continue
+            searchLessons(short([kind, id]))
+            const results = $$('#matches [data-do="open"]')
+            if (!results.some(b => b.dataset.a === JSON.stringify([kind,id]))) throw Error('Missing ' + kind)
+            ids.add(kind)
+          }
+          searchLessons('قال')
+          if (!$('#matches [data-a*=قول]')) throw Error('Verb lookup')
+          go('lab', 'root/كتب')
+          actions.selectRef(0,0)
+          actions.rootPage(40)
+          actions.selectRef(40,40)
+          if ($$('#compare mark').length !== 2 || document.documentElement.scrollWidth > innerWidth) throw Error('Root comparison')
+          go('quran','1')
+          actions.word(1,1,0)
+          const modal = $('#sheet')
+          if (!modal.open || !modal.contains(document.activeElement)) throw Error('Word sheet')
+          actions.cardFrom('كتاب','کتاب')
+          if (!modal.open || document.activeElement.name !== 'title') throw Error('Card sheet')
+          actions.closeSheet()
+          actions.noteOn('آزمون')
+          if (!modal.open || document.activeElement.tagName !== 'TEXTAREA') throw Error('Note sheet')
+          actions.closeSheet()
+          actions.lookup('سلام')
+          actions.askAbout('سلام')
+          return ids.size === 8 && view === 'tutor' && !modal.open
+        }""")
+    g.set_viewport_size({"width": 390, "height": 800})
+    g.evaluate("go('home')")
+    for kind in ('place', 'exam'):
+        snapshot = g.evaluate("""kind => {
+          state = fresh()
+          state.done['speak:1.1'] = [1]
+          state.done['speak:2.1'] = [1]
+          openRun(kind,'now')
+          actions.step(1)
+          actions.skipQ('flawed')
+          if (Object.keys(state.cards).length) throw Error('Exam generated review card')
+          return JSON.parse(JSON.stringify([state.quizzes[kind], current(), $('#qbox').innerText]))
+        }""", kind)
+        g.reload()
+        g.wait_for_selector("#nav button")
+        resumed = g.evaluate("""kind => {
+          openRun(kind, 'now')
+          return JSON.parse(JSON.stringify([state.quizzes[kind], current(), $('#qbox').innerText]))
+        }""", kind)
+        assert snapshot == resumed, [(a, b) for a, b in zip(snapshot, resumed) if a != b]
+    g.evaluate("state = fresh(); save(); go('home')")
     # Solve every step of every unit through the page's own controls.
     r = g.evaluate("""async () => {
       const wide = [], bad = [], count = {}, texts = []
-      Object.keys(state.done).length; ['read:13','read:6','gram:9','gram:11','gram:13'].forEach(k => state.done[k] = [1])
-      const kinds = {speak: C.dlg.map(d=>d.id), listen: C.listen.map(d=>d.id), read: C.read.map(d=>d.id), sura: C.suras.map(d=>d.id), gram: C.gram.map(d=>d.id), root: C.lex.map(d=>d.root), text: C.texts.map(d=>d.id), verb: UNIT.verb.ids()}
+      Object.keys(state.done).length; ['read:13','read:6','gram:9','gram:11','gram:13','gram:18'].forEach(k => state.done[k] = [1])
+      const kinds = {speak: C.dlg.map(d=>d.id), listen: C.listen.map(d=>d.id), read: C.read.map(d=>d.id), sura: C.suras.map(d=>d.id), gram: C.gram.map(d=>d.id), root: C.lex.map(d=>d.root), text: C.texts.map(d=>d.id), verb: UNIT.verb.ids(), research: UNIT.research.ids()}
       for (const [k, ids] of Object.entries(kinds)) for (const id of ids) {
         openRun(k, id, 0)
         for (let guard = 0; run && guard < 60; guard++) {
@@ -39,18 +96,190 @@ with sync_playwright() as p:
       }
       return {count, bad, wide}
     }""".replace("AUDIO_OK(q.audio)", "(window.AUDIO_INLINE ? AUDIO_INLINE[q.audio] : true)"))
+    assert sum(r["count"].values()) == g.evaluate("C.dlg.length + C.listen.length + C.read.length + C.suras.length + C.gram.length + C.lex.length + C.texts.length + UNIT.verb.ids().length + C.research.length")
     print("units finished:", r["count"]); print("problems:", r["bad"][:20], "overflow:", r["wide"][:10])
     pages = ["home", "path", "practice", "me", "gram", "heard", "errors", "journal", "lab/bridge", "lab/sand", "baghdad", "role/2.1", "shadow/2.1", "quran/1", "quran/2:255", "lab/root", "lab/root/علم", "lab/ety", "lab/ety/صرط", "lab/verb/كتب", "lab/verb/قول", "lab/sound", "lab/traps", "library", "library/text/hikma1", "library/sahifa/19", "tutor", "progress", "settings"]
+    page_failures = []
     for x in pages:
         v, _, a = x.partition("/"); n = len(errs)
         w = g.evaluate("([v,a]) => { go(v, a || null); return [document.documentElement.scrollWidth - innerWidth, $('#app').innerText.length, /undefined|NaN|\\[object/.test($('#app').innerText)] }", [v, a]); g.wait_for_timeout(150)
-        if w[0] > 1 or w[1] < 60 or w[2] or len(errs) > n: print("PAGE", x, w, errs[n:])
+        if w[0] > 1 or w[1] < 60 or w[2] or len(errs) > n: page_failures.append((x, w, errs[n:]))
+    assert not page_failures, page_failures
     print("exam flows:", g.evaluate("""() => ['place', 'exam', 'repair', 'transfer'].map(k => { openRun(k, k === 'repair' ? 'all' : 'now', 0); let n = 0; while (run && n++ < 60) { const q = run.steps[run.i].q; if (q) { run.heard = true; const s = run, i = run.i; actions.answer(q.a); if (run === s && run.i !== i) continue } if (run.i === run.steps.length - 1 && k === 'exam' && !state.exams.length) return 'no exam saved'; actions.step(1) } return k + ':' + n })"""))
+    assert g.evaluate("""() => {
+      const old = state
+      state = fresh()
+      const check = (condition, msg) => { if (!condition) throw Error(msg) }
+      openRun('gram','1')
+      while (run) current() ? actions.skipQ('skipped') : actions.step(1)
+      openRun('gram','1')
+      actions.skipQ('flawed')
+      while (run) current() ? actions.skipQ('skipped') : actions.step(1)
+      check(viewArg.flagged === 1 && !Object.keys(state.cards).length, 'Flagged question scored')
+      check(!state.done['gram:1'] && state.pos['gram:1'] === 1, 'Skipped unit credited')
+      openRun('gram','1')
+      actions.answer('غلط')
+      actions.leave()
+      state = validateBackup(JSON.parse(localStorage.getItem(KEY)))
+      openRun('gram','1')
+      actions.answer(current().a)
+      check(state.log.at(-1).s === 'fixed', 'Forgot previous error')
+      check(!mastery('G').p && weakSpots().length, 'Correction became mastery')
+      actions.step(1)
+      actions.leave()
+      state = normalizeProgress(JSON.parse(localStorage.getItem(KEY)))
+      openRun('gram','1')
+      check(run.i === 2, 'Lost resume')
+      while (run) {
+        if (current()) actions.answer(current().a)
+        actions.step(1)
+      }
+      check(state.done['gram:1'] && mastery('G').p > 0, 'Completed unit not credited')
+      openRun('place','now')
+      actions.step(1)
+      actions.skipQ('flawed')
+      actions.leave()
+      openRun('place','now')
+      check(run.i === 2 && run.exam.length === 1, 'Lost placement answer')
+      actions.leave()
+      state.done['speak:1.1'] = [1]
+      state.done['speak:1.2'] = [1]
+      openRun('exam','now')
+      const questions = () => JSON.stringify(run.steps.map(({q}) => q && [q.c, q.ask, q.a, q.opts, q.audio]))
+      const original = questions()
+      actions.step(1)
+      actions.skipQ('flawed')
+      run.heard = true
+      actions.answer(current().a)
+      actions.leave()
+      state = validateBackup(JSON.parse(localStorage.getItem(KEY)))
+      openRun('exam','now')
+      check(run.i === 3 && run.exam.length === 2 && questions() === original, 'Changed exam after reload')
+      const corrupt = JSON.parse(localStorage.getItem(KEY))
+      corrupt.quizzes.exam.responses[1].status = 'wrong'
+      check(!attempt(() => validateBackup(corrupt)), 'Accepted contradictory exam score')
+      while (current()) actions.skipQ('skipped')
+      check(state.exams.length === 1 && Object.values(examResult()).reduce((sum,pair)=>sum+pair[1],0) === run.exam.length-1, 'Exam results')
+      actions.leave()
+      openRun('exam','now')
+      check(state.exams.length === 1, 'Duplicate exam')
+      actions.step(1)
+      openRun('gram','2')
+      actions.step(1)
+      actions.hint()
+      actions.leave()
+      openRun('gram','2')
+      actions.answer(current().a)
+      check(state.log.at(-1).s === 'helped', 'Forgot hint on resume')
+      actions.leave()
+      state.set.busy = true
+      check(plan().reduce((n,a)=>n+a.min,0) <= 15, 'Exceeded short plan')
+      state.set.min = { speak:0, quran:0, review:0, form:0 }
+      check(!plan().length, 'Ignored disabled tracks')
+      check(!correct({a:'في البيت'},'فيالبيت'), 'Lost word boundaries')
+      const grammar = C.gram.find(g => g.id === '17')
+      const ending = askGram(grammar, grammar.q.findIndex(q => q.t === 'ending'))
+      check(!correct(ending, ending.opts[0]) && correct(ending, ending.a), 'Ignored case ending')
+      state = fresh()
+      state.done['speak:1.1'] = [Date.now()]
+      check(!recallTurns().length, 'Same-day recall')
+      state.done['speak:1.1'] = [Date.now() - 2 * DAY]
+      go('reply')
+      const [first, second] = recallTurns()
+      check(first && second && $('#app .say') && document.documentElement.scrollWidth <= innerWidth, 'Recall prompts')
+      actions.rateReply(first.id, 'گیر')
+      actions.rateReply(second.id, 'روان')
+      check(state.log.every(e => e.k === 'S' && e.s === 'self') && !Object.keys(state.cards).length, 'Speech scoring')
+      check(!recallTurns().some(t => t.id === first.id || t.id === second.id), 'Repeating recall')
+      const tomorrow = recallTurns(Date.now() + DAY + 1)
+      check(tomorrow[0].id === first.id && !tomorrow.some(t => t.id === second.id), 'Delayed recall intervals')
+      const typed = askVocab(allVocab()[0], 'W')
+      check(typed.k === 'W', 'Typed response counted as speech')
+      record(typed.c, 'S', 'solo', typed.a, typed.a)
+      state = validateBackup(JSON.parse(localStorage.getItem(KEY)))
+      check(state.log.at(-1).k === 'W' && state.cards[typed.c + '#W'] && !state.cards[typed.c + '#S'], 'Typed response migration')
+      state.set.min = {speak: 0, quran: 8, form: 7, review: 2}
+      state.cards[typed.c + '#W'].due = 0
+      check(plan()[0].kind === 'review', 'Review lost priority')
+      state.done['speak:1.1'].push(Date.now())
+      check(plan().reduce((n,a)=>n+a.min,0) <= 7, 'Extra lesson bypassed daily limit')
+      state = old
+      save()
+      return true
+    }""")
+    assert g.evaluate("""async () => {
+      const s = JSON.parse(JSON.stringify(state))
+      s.items.push({id:'from-backup',kind:'note',title:'یادداشت',text:'آزمون'})
+      const clip = await (await fetch(src('o_1n003'))).blob()
+      const data = await new Promise(ok => {
+        const r = new FileReader()
+        r.onload = () => ok(r.result)
+        r.readAsDataURL(clip)
+      })
+      const book = {id:'book1',kind:'book',t:1,title:'کتاب',text:'الف'}
+      const recording = {id:'rec1',kind:'rec',t:1,label:'آزمون',data}
+      const incoming = await decodeBackup({state:s,blobs:[book,recording]})
+      const raw = localStorage.getItem(KEY)
+      for (const bad of ['https://invalid.test','data:audio/mpeg;base64,%%%','data:audio/mpeg;base64,YQ==']) {
+        let failed = false
+        try { await decodeBackup({state:s,blobs:[book,{...recording,data:bad}]}) } catch { failed = true }
+        if (!failed) throw Error('Accepted invalid recording')
+      }
+      for (const bad of [
+        {state:s, blobs:[book,book]},
+        {state:{...s,items:[{}]}},
+        {state:{...s,items:[{kind:'clip',id:'v1',title:'legacy',text:'data:audio/mpeg;base64,YQ=='}]}},
+        {state:{...s,set:{min:{quran:-1}}}},
+        {state:{...s,quizzes:{place:{questions:[],responses:[]}}}},
+        {state:{...s,attempts:{'gram:1':{results:{100:'solo'}}}}},
+        {version:1,events:[],done:[-1]}
+      ]) {
+        let rejected = false
+        try { await decodeBackup(bad) } catch { rejected = true }
+        if (!rejected) throw Error('Accepted invalid state')
+      }
+      const getKey = IDBObjectStore.prototype.getKey
+      IDBObjectStore.prototype.getKey = function (key) {
+        if (key === recording.id) throw Error('lookup failed')
+        return getKey.call(this, key)
+      }
+      let failedLookup = false
+      try { await commitBackup(incoming) } catch { failedLookup = true }
+      finally { IDBObjectStore.prototype.getKey = getKey }
+      if (!failedLookup || raw !== localStorage.getItem(KEY) || (await vault.all('book')).length) throw Error('Partial IDB lookup')
+      // A real IndexedDB constraint failure on the second insert rolls back the first.
+      const add = IDBObjectStore.prototype.add
+      IDBObjectStore.prototype.add = function (value) { return add.call(this, {...value, id:book.id}) }
+      let failedInsert = false
+      try { await commitBackup(incoming) } catch { failedInsert = true }
+      finally { IDBObjectStore.prototype.add = add }
+      if (!failedInsert || raw !== localStorage.getItem(KEY) || (await vault.all('book')).length) throw Error('Partial IDB write')
+      const write = Storage.prototype.setItem
+      Storage.prototype.setItem = () => { throw Error('quota') }
+      let aborted = false
+      try { await commitBackup(incoming) } catch { aborted = true }
+      finally { Storage.prototype.setItem = write }
+      if (!aborted || raw !== localStorage.getItem(KEY) || (await vault.all('book')).length) throw Error('Partial restore')
+      await commitBackup(incoming)
+      await commitBackup(incoming)
+      return (await vault.all('book')).length === 1 && (await vault.all('rec'))[0].blob.size === clip.size &&
+        state.items.filter(x => x.id === 'from-backup').length === 1
+    }""")
     cards = g.evaluate("Object.keys(state.cards).length"); g.reload(); g.wait_for_selector("#nav button")
     print("cards kept after reload:", cards == g.evaluate("Object.keys(state.cards).length"), cards)
     print("review cards that cannot be rebuilt:", g.evaluate("Object.keys(state.cards).filter(k => { try { return !askCard(k) } catch { return true } })"))
     print("merge idempotent:", g.evaluate("(() => { const b = JSON.parse(JSON.stringify(state)), m = merge(state, b); return m.log.length === state.log.length && Object.keys(m.cards).length === Object.keys(state.cards).length })()"))
+    assert g.evaluate("Object.keys(state.cards).every(k => !!askCard(k))")
+    assert cards == g.evaluate("Object.keys(state.cards).length")
     g.evaluate("""() => { localStorage.clear(); localStorage.setItem('lisan.v1', JSON.stringify({started: 5, done: [0,1], events: [{id:'a', time: 9, concept:'سلام', skill:'تولید', status:'مستقل', answer:'سَلام', given:'سلام'}], items: [{id:'n', kind:'card', title:'بيت', text:'خانه'}]})) }""")
     g.reload(); g.wait_for_selector("#nav button"); print("v1 import:", g.evaluate("[state.log.length, state.items.length, state.v1.done.length]"))
+    assert g.evaluate("""() => {
+      const legacy = validateBackup({version:1,events:[],done:[0],items:[
+        {id:'testbook',kind:'book',title:'کتاب',text:'بِسْمِ الله'},
+        {id:'attempt',kind:'attempt',title:'نگارش',text:'کتاب'}]})
+      state = merge(state, legacy)
+      go('library','book/testbook')
+      return !!$('#app .text .w') && state.log.length === 1 && state.v1.done.length === 2
+    }""")
     g.evaluate("localStorage.clear()"); print("errors:", errs[:10]); c.close()
     sys.exit(bool(r["bad"] or r["wide"] or errs))

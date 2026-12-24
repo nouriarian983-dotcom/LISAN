@@ -40,8 +40,8 @@ const STATUS = {
   flawed: 'اشکال سؤال', skipped: 'شواهد ناکافی', self: 'خودسنجی'
 }
 const fresh = () => ({
-  version: 2, created: Date.now(), log: [], cards: {}, done: {}, skip: {}, exams: [], pos: {}, items: [], sessions: {},
-  set: { min: { speak: 20, quran: 15, form: 15, review: 10 }, font: 17, dark: null, translit: true, busy: false, arabic: false, memorize: false, reminder: '', rate: 1 },
+  version: 2, created: Date.now(), log: [], cards: {}, done: {}, skip: {}, exams: [], pos: {}, attempts: {}, quizzes: {}, practice: {}, items: [], sessions: {},
+  set: { min: { speak: 20, quran: 15, form: 15, review: 10 }, font: 17, dark: null, translit: false, busy: false, arabic: false, memorize: false, reminder: '', rate: 1 },
   ai: { url: '', model: '' }
 })
 let state = fresh()
@@ -50,7 +50,7 @@ let durable = true
 function fromV1(old) {
   const s = fresh()
   const words = { 'مستقل': 'solo', 'با کمک': 'helped', 'اصلاح‌شده': 'fixed', 'نیاز به تمرین': 'wrong', 'اشکال سؤال': 'flawed', 'ناکافی': 'skipped', 'خودسنجی': 'self' }
-  const skill = { 'شناخت': 'R', 'شنیدن': 'L', 'تولید': 'S', 'نوشتن': 'W', 'دستور': 'G', 'تلفظ': 'P' }
+  const skill = { 'شناخت': 'R', 'شنیدن': 'L', 'تولید': 'W', 'نوشتن': 'W', 'دستور': 'G', 'تلفظ': 'P' }
   s.created = old.started || Date.now()
   for (const e of old.events || [])
     s.log.push({ id: e.id, t: e.time, c: 'v1:' + e.concept, k: skill[e.skill] || 'R', s: words[e.status] || 'skipped', a: e.answer, g: e.given || '' })
@@ -66,12 +66,28 @@ function fromV1(old) {
   if (old.dark != null) s.set.dark = !!old.dark
   return s
 }
+// Old typing and recall tasks were recorded as speech.
+function normalizeProgress(s) {
+  const f = fresh()
+  const result = { ...f, ...s, set: { ...f.set, ...s.set, min: { ...f.set.min, ...s.set?.min } } }
+  for (const id of Object.keys(result.cards)) {
+    if (!/^(v|q|g):.*#S$/.test(id)) continue
+    const target = id.slice(0, -1) + 'W'
+    if (!result.cards[target] || result.cards[id].last > result.cards[target].last) result.cards[target] = result.cards[id]
+    delete result.cards[id]
+  }
+  for (const e of result.log) {
+    if (e.k === 'S' && /^(v|q|g):/.test(e.c)) e.k = 'W'
+    const card = result.cards[e.c + '#' + e.k]
+    if (card && e.s === 'solo' && !e.noCard) card.independent = true
+  }
+  return result
+}
 function load() {
   try {
     const raw = localStorage.getItem(KEY)
     if (raw) {
-      const s = JSON.parse(raw), f = fresh()
-      state = { ...f, ...s, set: { ...f.set, ...s.set, min: { ...f.set.min, ...(s.set || {}).min } } }
+      state = normalizeProgress(JSON.parse(raw))
     } else {
       const old = localStorage.getItem('lisan.v1')
       if (old) state = fromV1(JSON.parse(old))
@@ -96,9 +112,10 @@ const vault = {
   async run(mode, f) {
     const db = await this.open()
     return new Promise((ok, no) => {
-      const q = f(db.transaction('blobs', mode).objectStore('blobs'))
-      q.onsuccess = () => ok(q.result)
-      q.onerror = () => no(q.error)
+      const tx = db.transaction('blobs', mode)
+      const q = f(tx.objectStore('blobs'))
+      tx.oncomplete = () => ok(q.result)
+      tx.onabort = () => no(tx.error || new Error('ذخیره انجام نشد'))
     })
   },
   put(x) { return this.run('readwrite', s => s.put(x)) },
@@ -138,20 +155,21 @@ function record(concept, skill, status, answer = '', given = '', extra = {}) {
     const old = state.cards[id] || { n: 0 }
     // Repeating an item within minutes is not evidence of retention.
     if (!old.S || grade === 1 || now - old.last > 4 * 3600000 || old.due <= now) state.cards[id] = fsrs(old, grade, now)
+    if (status === 'solo') state.cards[id].independent = true
   }
-  state.sessions[today()] = (state.sessions[today()] || 0) + 1
+  if (grade || status === 'self') state.sessions[today()] = (state.sessions[today()] || 0) + 1
   save()
 }
 /** Mastery needs an unaided success AND survival over time; confidence is reported separately. */
 function mastery(skill, filter = () => true) {
   const cards = Object.entries(state.cards).filter(([id]) => id.endsWith('#' + skill) && filter(id))
   if (!cards.length) return { p: 0, n: 0, sure: 'ناکافی' }
-  const p = cards.reduce((a, [, c]) => a + retention(c) * (1 - Math.exp(-c.S / 10)), 0) / cards.length
-  const n = state.log.filter(e => e.k === skill && filter(e.c + '#' + skill)).length
+  const p = cards.reduce((a, [, c]) => a + (c.independent ? retention(c) : 0) * (1 - Math.exp(-c.S / 10)), 0) / cards.length
+  const n = state.log.filter(e => e.k === skill && !e.noCard && ['solo', 'fixed', 'wrong', 'helped'].includes(e.s) && filter(e.c + '#' + skill)).length
   return { p, n, sure: n < 10 ? 'ناکافی' : n < 40 ? 'کم' : n < 120 ? 'متوسط' : 'خوب' }
 }
 const dueCards = (now = Date.now()) =>
-  Object.entries(state.cards).filter(([, c]) => c.due <= now).sort((a, b) => retention(a[1], now) - retention(b[1], now)).map(([id]) => id)
+  Object.entries(state.cards).filter(([id, c]) => c.due <= now && hasReviewAudio(id)).sort((a, b) => retention(a[1], now) - retention(b[1], now)).map(([id]) => id)
 
 /* ---------- audio ---------- */
 let player = null
@@ -195,11 +213,11 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]')
   if (!b || b.disabled) return
   const f = actions[b.dataset.do]
-  if (f) Promise.resolve(f(...JSON.parse(b.dataset.a || '[]'), b)).catch(err => { console.error(err); toast('این بخش با خطا روبه‌رو شد؛ بقیهٔ برنامه سالم است.') })
+  if (f) Promise.resolve().then(() => f(...JSON.parse(b.dataset.a || '[]'), b)).catch(err => { console.error(err); toast('این بخش با خطا روبه‌رو شد؛ بقیهٔ برنامه سالم است.') })
 })
 document.addEventListener('submit', e => {
   const f = e.target.closest('form[data-do]')
   if (!f) return
   e.preventDefault()
-  Promise.resolve(actions[f.dataset.do](new FormData(f), f)).catch(err => { console.error(err); toast('ثبت نشد.') })
+  Promise.resolve().then(() => actions[f.dataset.do](new FormData(f), f)).catch(err => { console.error(err); toast('ثبت نشد.') })
 })

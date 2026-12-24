@@ -16,77 +16,141 @@ const mix = (list, seed) => {
 const distract = (answer, pool, n, seed) => mix([...new Set(pool)].filter(x => x && x !== answer), seed).slice(0, n)
 
 function openRun(kind, id, step) {
-  const steps = UNIT[kind].steps(id)
   const key = kind + ':' + id
-  run = { kind, id, key, steps, i: clamp(step ?? state.pos[key] ?? 0, 0, steps.length - 1), heard: false, state: 'open', picked: [], exam: [], t0: state.log.length }
+  // Only course units use numeric positions. Exams resume from their answer list.
+  const course = !!UNIT[kind].track
+  const prior = course && step == null && state.attempts[key]
+  const round = course ? prior?.round ?? state.done[key]?.length ?? 0 : undefined
+  const steps = UNIT[kind].steps(id, round)
+  const i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
+  run = { kind, id, key, steps, i, course, heard: false, state: 'open', picked: [], exam: [],
+    results: prior?.results || {}, t0: state.log.length, back: view === 'run' || view === 'done' ? 'home' : view, backArg: viewArg }
+  if (course) {
+    state.attempts[key] = { results: run.results, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
+    run.helped = !!prior?.hints?.[i]
+    run.missed = !!prior?.errors?.[i]
+    state.pos[key] = i
+  }
+  if (kind === 'place' || kind === 'exam') startQuiz()
+  if (course || run.draft) save()
   go('run')
 }
 function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
-  const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small></div>`
-  if (!s.q) return bar + `<section class="step"><h1>${s.title}</h1>${typeof s.html === 'function' ? s.html() : s.html}<div class="foot">${run.i ? btn('قبلی', 'step', [-1], 'quiet') : ''}${btn(run.i === run.steps.length - 1 ? 'پایان' : 'ادامه', 'step', [1], 'primary')}</div></section>`
+  const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small></div>`
+  if (!s.q) return bar + `<section class="step"><h1>${s.title}</h1>${typeof s.html === 'function' ? s.html() : s.html}<div class="foot">${run.i && !run.exam.length ? btn('قبلی', 'step', [-1], 'quiet') : ''}${btn(run.i === run.steps.length - 1 ? 'پایان' : 'ادامه', 'step', [1], 'primary')}</div></section>`
+  if (run.course && run.results[run.i]) {
+    return bar + `<section class="step"><h1>${s.title}</h1><div class="ask">${s.q.ask}</div>
+      <div class="note good">پاسخ ثبت شد • ${STATUS[run.results[run.i]]}
+      <div class="answer">${ar(s.q.a)}</div>${esc(s.q.why)}${s.q.after || ''}</div>
+      ${btn('ادامه', 'step', [1], 'primary')}</section>`
+  }
   return bar + `<section class="step" id="qbox"><small class="tag">${SKILLS[s.q.k]}</small><h1>${s.title}</h1>${questionHtml(s.q, run.key + run.i)}</section>`
 }
 function questionHtml(q, seed) {
   let body = ''
   if (q.audio) body += `<div class="row">${btn('▶ شنیدن', 'hear', [q.audio, 1], 'say')}${btn('آهسته', 'hear', [q.audio, 0.7], 'quiet')}</div>`
   if (q.opts) body += '<div class="opts">' + mix([q.a, ...q.opts], seed).map(o => btn(esc(o), 'answer', [o], /[\u0600-\u06ff]/.test(o) && q.arabicOpts !== false && q.optAr ? 'opt ar' : 'opt')).join('') + '</div>'
-  else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
-  else body += `<form data-do="answerForm" class="row"><input name="v" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${keyboard()}`
+  else if (q.tiles) body += `<div class="slots ar" id="slots" dir="rtl"></div><div class="opts">${mix(q.tiles.map((t, i) => [t, i]), seed).map(([t, i]) => btn(esc(t), 'tile', [t, i], 'opt ar')).join('')}</div>${btn('برگرداندن واژه', 'undoTile', [], 'quiet')} ${btn('پاک کردن', 'untile', [], 'quiet')} ${btn('بررسی', 'answerTiles', [], 'primary')}`
+  else body += `<form data-do="answerForm" class="row"><input name="v" aria-label="پاسخ عربی" class="grow ar" dir="rtl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="پاسخت را به عربی بنویس" required><button class="primary">بررسی</button></form>${keyboard()}`
   return `<div class="ask">${q.ask}</div>${body}<div id="fb" aria-live="polite"></div><div class="foot">${q.exam ? '' : btn('راهنما', 'hint', [], 'quiet')}${btn(q.exam ? 'نمی‌دانم' : 'رد کردن', 'skipQ', ['skipped'], 'quiet')}${btn('سؤال اشکال دارد', 'skipQ', ['flawed'], 'quiet')}</div>`
 }
 const keyboard = () => `<details class="kb"><summary>صفحه‌کلید عربی</summary><div>${[...'ابتثجحخدذرزسشصضطظعغفقكلمنهويءأإآؤئىةگچ'].map(c => btn(c, 'key', [c], 'ar')).join('')}${btn('فاصله', 'key', [' '])}${btn('حذف', 'key', [''])}</div></details>`
 const current = () => run.steps[run.i].q
 
-actions.leave = () => { stopAudio(); run?.session ? go('home') : go(run?.back || 'home') }
+actions.leave = () => { stopAudio(); go(run?.back || 'home', run?.backArg) }
 actions.step = d => {
   stopAudio()
   if (run.i + d >= run.steps.length) return finishRun()
   run.i = Math.max(0, run.i + d)
   Object.assign(run, { heard: false, state: 'open', picked: [], helped: false, missed: false })
-  state.pos[run.key] = run.i
+  if (run.course) {
+    state.pos[run.key] = run.i
+    run.helped = !!state.attempts[run.key].hints?.[run.i]
+    run.missed = !!state.attempts[run.key].errors?.[run.i]
+  }
   save(); go('run')
 }
 function finishRun() {
-  const { kind, id, key } = run, mine = state.log.slice(run.t0).filter(e => 'solo helped fixed wrong'.includes(e.s))
-  if (kind !== 'review') { (state.done[key] ||= []).push(Date.now()); delete state.pos[key] }
+  const { kind, id, key, results, course, roleAfter } = run
+  const mine = state.log.slice(run.t0)
+  const questions = run.steps.filter((s, i) => s.q && results[i] !== 'flawed')
+  const missing = run.steps.findIndex((s, i) => s.q && !results[i])
+  const incomplete = course && missing >= 0
+  const flagged = Object.keys(run.course ? state.attempts[key].flagged || {} : {}).length
+  if (run.draft) delete state.quizzes[kind]
+  if (incomplete) state.pos[key] = missing
+  else {
+    delete state.pos[key]
+    delete state.attempts[key]
+    if (course) {
+      (state.done[key] ||= []).push(Date.now())
+      delete state.skip[key]
+    }
+    if (kind === 'review' && mine.length) state.practice[today()] = (state.practice[today()] || 0) + Math.ceil(Object.keys(results).length / 2)
+  }
   save()
-  const next = nextActivity()
+  const next = incomplete ? { kind, id } : nextActivity()
+  const solo = Object.values(results).filter(x => x === 'solo').length
   run = null
-  go('done', { title: UNIT[kind].info(id).title, next, solo: mine.filter(e => e.s === 'solo').length, all: new Set(mine.map(e => e.c + e.k)).size, xp: xpOf(mine) })
+  if (roleAfter && !incomplete) return go('role', roleAfter)
+  go('done', { title: UNIT[kind].info(id).title, next, incomplete, flagged, solo, all: questions.length - flagged, xp: xpOf(mine) })
 }
-actions.hear = async (id, rate) => { if (await play(id, { rate })) run.heard = true }
+actions.hear = async (id, rate) => {
+  const active = run, index = run.i
+  if (await play(id, { rate }) && run === active && run.i === index) run.heard = true
+}
 actions.key = c => {
   const i = $('[name=v]'), a = i.selectionStart, b = i.selectionEnd
   i.setRangeText(c, c || a !== b ? a : Math.max(0, a - 1), b, 'end'); i.focus()
 }
 actions.tile = (t, i, b) => { run.picked.push([t, b]); b.disabled = true; $('#slots').textContent = run.picked.map(x => x[0]).join(' ') }
+actions.undoTile = () => {
+  const last = run.picked.pop()
+  if (last) last[1].disabled = false
+  $('#slots').textContent = run.picked.map(x => x[0]).join(' ')
+}
 actions.untile = () => { run.picked.forEach(x => (x[1].disabled = false)); run.picked = []; $('#slots').textContent = '' }
 actions.answerTiles = () => actions.answer(run.picked.map(x => x[0]).join(' '))
 actions.answerForm = f => actions.answer(f.get('v'))
 actions.hint = () => {
   const q = current()
   run.helped = true
+  if (run.course) {
+    (state.attempts[run.key].hints ||= {})[run.i] = true
+    save()
+  }
   $('#fb').innerHTML = `<div class="note">${q.why ? esc(q.why) + '<br>' : ''}آغاز پاسخ: ${ar(strip(q.a).slice(0, Math.max(1, Math.ceil(strip(q.a).length / 3))))}…</div>`
 }
-const correct = (q, v) => [q.a, ...(q.also || [])].some(a => (q.strict ? strict(a) === strict(v) : q.opts ? a === v : norm(a) === norm(v)))
+// Keep word boundaries in production. Punctuation and Arabic/Persian keyboard differences are optional.
+const answerKey = s => String(s).trim().split(/\s+/).map(norm).filter(Boolean).join(' ')
+const correct = (q, v) => [q.a, ...(q.also || [])].some(a => (q.strict ? strict(a) === strict(v) : q.opts ? a === v : answerKey(a) === answerKey(v)))
 actions.answer = v => {
   const q = current()
-  if (run.state === 'closed') return
+  if (run.state === 'closed' || run.results[run.i]) return
+  if (!String(v).trim()) return toast('اول پاسخت را وارد کن.')
   if (q.audio && q.k === 'L' && !run.heard) return toast('اول صدا را تا آخر گوش کن.')
   const ok = correct(q, v)
-  if (q.exam) {
-    record(q.c, q.k, ok ? 'solo' : 'wrong', q.a, v, q.extra)
-    run.exam.push({ q, v, ok }); return actions.step(1)
-  }
+  if (q.exam) return submitQuiz(q, v, ok ? 'solo' : 'wrong')
+  if (!ok && run.course) (state.attempts[run.key].errors ||= {})[run.i] = true
   const status = !ok ? 'wrong' : run.missed ? 'fixed' : run.helped ? 'helped' : 'solo'
+  if (ok) {
+    run.results[run.i] ||= status
+    if (run.course) delete state.attempts[run.key].flagged?.[run.i]
+  }
   record(q.c, q.k, status, q.a, v, q.extra)
   if (!ok) {
     run.missed = true
     $$('#qbox .opt').forEach(b => b.textContent === v && (b.disabled = true))
     $('#fb').innerHTML = `<div class="note bad"><b>هنوز نه.</b> ${q.why ? esc(q.why) : ''}<br><small>کجا گیر کردی؟</small> <span class="row">${Object.entries(CAUSES).map(([k, t]) => btn(t, 'cause', [k], 'chip')).join('')}</span><small>بعد دوباره امتحان کن.</small></div>`
     if (q.tiles) actions.untile()
+    if (!q.opts) {
+      const left = answerKey(v).split(' '), right = answerKey(q.a).split(' ')
+      const index = right.findIndex((word, i) => left[i] !== word)
+      const msg = index < 0 ? 'در انتهای پاسخ واژهٔ اضافه هست.' : 'واژهٔ ' + fa(index + 1) + ' را دوباره بررسی کن.'
+      $('#fb').insertAdjacentHTML('afterbegin', '<p>' + msg + '</p>')
+    }
     return
   }
   run.state = 'closed'
@@ -100,7 +164,13 @@ actions.cause = (k, b) => {
   if (e) { e.why = k; save() }
   $$('.chip').forEach(x => x.classList.remove('on')); b.classList.add('on')
 }
-actions.skipQ = s => { const q = current(); record(q.c, q.k, s, q.a, '', q.extra); if (q.exam && s !== 'flawed') run.exam.push({ q, v: '', ok: false }); actions.step(1) }
+actions.skipQ = s => {
+  const q = current()
+  if (q.exam) return submitQuiz(q, '', s)
+  if (run.course && s === 'flawed') (state.attempts[run.key].flagged ||= {})[run.i] = true
+  record(q.c, q.k, s, q.a, '', q.extra)
+  actions.step(1)
+}
 
 /* ---------- what to do next: U(a) = (gain + forgetting + goal + information − repetition) / minutes ---------- */
 function candidates() {
@@ -118,29 +188,49 @@ function candidates() {
   return out
 }
 function utility(a) {
-  const weak = { speak: ['L', 'S'], quran: ['R', 'P'], form: ['G', 'W'] }[a.track]
+  const weak = { speak: ['L', 'W'], quran: ['R', 'P'], form: ['G', 'W'] }[a.track]
   const m = weak.map(k => mastery(k))
   const gain = 1 - (m[0].p + m[1].p) / 2
   const info = weak.filter((_, i) => m[i].sure === 'ناکافی').length / 2
   const lately = state.log.slice(-40).filter(e => UNIT[a.kind].owns?.(e.c)).length / 40
   return (1.2 * gain + (a.fresh ? 0.6 : 0.4) + (a.resume ? 0.8 : 0) + 0.4 * info - 0.5 * lately) / Math.sqrt(a.min)
 }
+function timeBudget() {
+  const used = { speak: 0, form: 0, quran: 0, review: state.practice[today()] || 0 }
+  for (const [key, times] of Object.entries(state.done)) {
+    const unit = UNIT[key.split(':')[0]]
+    if (unit?.track) used[unit.track] += times.filter(t => today(t) === today()).length * unit.min
+  }
+  return used
+}
+function dailyLimit() {
+  const total = Object.values(state.set.min).reduce((sum, minutes) => sum + minutes, 0)
+  return state.set.busy ? Math.min(total, 15) : total
+}
 function plan() {
-  const min = state.set.busy ? { speak: 5, quran: 4, form: 3, review: 3 } : state.set.min
-  const all = candidates().sort((a, b) => utility(b) - utility(a)), out = []
+  const used = timeBudget(), out = [], min = state.set.min
+  let remaining = Math.max(0, dailyLimit() - Object.values(used).reduce((sum, minutes) => sum + minutes, 0))
   const due = dueCards().length
-  if (due) out.push({ kind: 'review', id: 'due', track: 'review', min: min.review, why: due > 40 ? `${fa(due)} مورد عقب افتاده؛ فقط ${fa(20)} موردِ نزدیک به فراموشی را می‌آوریم.` : `${fa(Math.min(due, 20))} مورد نزدیک به فراموشی است.` })
-  // Letters come first for a beginner; grammar waits until a few of them can be read.
-  for (const t of did('read:4') ? ['speak', 'quran', 'form'] : ['quran', 'speak']) {
-    let left = min[t]
-    for (const a of all.filter(x => x.track === t)) {
-      if (left <= 0) break
-      if (out.some(x => x.kind === a.kind && x.track === t)) continue
-      out.push({ ...a, why: a.resume ? 'از همان‌جا که مانده بودی.' : a.fresh ? 'قدم بعدی این مسیر.' : 'برای سنجش ماندگاری، بعد از چند روز.' })
+  const count = Math.min(due, 20, 2 * Math.max(0, min.review - used.review), state.set.busy ? 6 : 20, remaining * 2)
+  if (count) {
+    const minutes = Math.ceil(count / 2)
+    out.push({ kind: 'review', id: String(count), track: 'review', min: minutes, why: fa(count) + ' تمرین نزدیک به فراموشی' })
+    remaining -= minutes
+  }
+  // Rank once per candidate. Repeated sorting should not rescan the full history.
+  const all = candidates().map(a => ({ ...a, score: utility(a) })).sort((a, b) => b.score - a.score)
+  const tracks = did('read:4') ? ['speak', 'quran', 'form'] : ['quran', 'speak', 'form']
+  for (const t of tracks) {
+    let left = Math.min(min[t] - used[t], remaining)
+    const options = all.filter(x => x.track === t && (did('read:4') || t !== 'form' || x.kind === 'gram')).sort((a, b) => Number(b.resume) - Number(a.resume))
+    for (const a of options) {
+      if (a.min > left || out.some(x => x.kind === a.kind)) continue
+      out.push({ ...a, why: a.resume ? 'ادامه از آخرین تمرین' : a.fresh ? TRACKS[t].name : 'یادآوری بعد از چند روز' })
       left -= a.min
+      remaining -= a.min
     }
   }
   return out
 }
-const nextActivity = () => plan().find(a => a.kind === 'review' || !(state.done[a.kind + ':' + a.id] || []).some(t => today(t) === today()))
+const nextActivity = () => plan()[0]
 actions.open = (kind, id) => openRun(kind, id)
