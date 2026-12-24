@@ -21,11 +21,11 @@ function graph(root) {
   const W = 640, H = 420, pos = N.map((_, i) => { const t = (2 * Math.PI * i) / N.length - Math.PI / 2; return [W / 2 + Math.cos(t) * 235, H / 2 + Math.sin(t) * 165] })
   return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="گراف خانوادهٔ ${rootLetters(root)}">${pos.map(([a, b], i) => `<line x1="${W / 2}" y1="${H / 2}" x2="${a}" y2="${b}" stroke="${N[i][2]}"/>`).join('')}<circle cx="${W / 2}" cy="${H / 2}" r="46" class="core"/><text x="${W / 2}" y="${H / 2 + 8}" class="gr">${rootLetters(root)}</text>${pos.map(([a, b], i) => `<g ${N[i][3] ? `data-do="go" data-a="${esc(JSON.stringify(N[i][3]))}" class="hot"` : ''}><rect x="${a - 72}" y="${b - 26}" width="144" height="52" rx="12" stroke="${N[i][2]}"/><text x="${a}" y="${b}" class="gn">${esc(N[i][0])}</text><text x="${a}" y="${b + 18}" class="gs">${esc(N[i][1])}</text></g>`).join('')}</svg>`
 }
-const LABS = [['bridge', 'چهار گونه'], ['sand', 'جمله‌ساز'], ['root', 'کاوش ریشه'], ['ety', 'ریشه‌شناسی'], ['verb', 'صرف فعل'], ['sound', 'تلفظ'], ['traps', 'دام‌های فارسی']]
+const LABS = [['context', 'واژه در بافت'], ['voices', 'دو گفتار'], ['bridge', 'چهار گونه'], ['sand', 'جمله‌ساز'], ['root', 'کاوش ریشه'], ['ety', 'ریشه‌شناسی'], ['verb', 'صرف فعل'], ['sound', 'تلفظ'], ['traps', 'دام‌های فارسی']]
 views.lab = arg => {
   const [k, v] = String(arg || 'root').split('/')
   if (!LABS.some(([key]) => key === k)) return views.lab('root')
-  return `${btn('← تمرین', 'go', ['practice'], 'quiet')}<h1>آزمایشگاه</h1><div class="tabs">${LABS.map(([x, t]) => btn(t, 'go', ['lab', x], x === k ? 'on' : '')).join('')}</div>` + { bridge: labBridge, sand: labSand, root: labRoot, ety: labEty, verb: labVerb, sound: labSound, traps: labTraps }[k](v)
+  return `${btn('← تمرین', 'go', ['practice'], 'quiet')}<h1>آزمایشگاه</h1><div class="tabs">${LABS.map(([x, t]) => btn(t, 'go', ['lab', x], x === k ? 'on' : '')).join('')}</div>` + { context: contextLab, voices: voiceLab, bridge: labBridge, sand: labSand, root: labRoot, ety: labEty, verb: labVerb, sound: labSound, traps: labTraps }[k](v)
 }
 actions.findRoot = f => { const q = norm(f.get('q')), r = QURAN.roots.find(x => x && norm(x) === q) || C.lex.find(x => norm(x.root) === q)?.root || C.lex.find(x => x.fam.some(y => norm(y[0]) === q))?.root || (index().get(bareWord(f.get('q'))) || []).map(h => ana(...h).root).find(Boolean); r ? go('lab', 'root/' + r) : toast('این ریشه یا واژه در دادهٔ برنامه نیست.') }
 let rootRefs = [], selectedRefs = []
@@ -78,13 +78,13 @@ function labRoot(r = 'سلم') {
   QURAN.suras.forEach((S, s) => S.forEach((A, a) => { for (let i = 0; i < A[3].length; i += 3) if (QURAN.roots[A[3][i]] === r) refs.push([s + 1, a + 1, i / 3]) }))
   rootRefs = refs
   selectedRefs = []
-  return `<form data-do="findRoot" class="row"><input name="q" class="grow ar" dir="rtl" placeholder="ریشه یا واژه: علم، مكتوب" required><button class="primary">بیاب</button></form><h2>${ar(rootLetters(r))} <small>${fa(refs.length)} بار در قرآن</small></h2>${graph(r)}${C.lex.some(x => x.root === r) ? btn('خاستگاه و مقایسه', 'go', ['lab', 'ety/' + r], 'primary') : '<p><small>برای این ریشه هنوز مدخل تاریخی ننوشته‌ام. این گراف فقط خانوادهٔ قرآنی را نشان می‌دهد.</small></p>'}
+  return `<form data-do="findRoot" class="row"><input name="q" class="grow ar" dir="rtl" placeholder="ریشه یا واژه: علم، مكتوب" required><button class="primary">بیاب</button></form><h2>${ar(rootLetters(r))} <small>${fa(refs.length)} بار در قرآن</small></h2>${sensesForRoot(r)}${graph(r)}${C.lex.some(x => x.root === r) ? btn('خاستگاه و مقایسه', 'go', ['lab', 'ety/' + r], 'primary') : '<p><small>برای این ریشه هنوز مدخل تاریخی ننوشته‌ام. این گراف فقط خانوادهٔ قرآنی را نشان می‌دهد.</small></p>'}
   ${L.length ? '<table><tr><th>واژهٔ پایه</th><th>تعداد</th></tr>' + L.map(([l, e]) => `<tr><td class="ar">${esc(l)}</td><td>${fa(e[0])}</td></tr>`).join('') + '</table>' : ''}
   ${refs.length ? '<h2>در بافت</h2><p>دو شاهد را انتخاب کن تا ساخت واژه و ترجمهٔ آیه‌ها را کنار هم ببینی.</p><section id="compare" aria-live="polite"></section><section id="examples">' + rootPage(0) + '</section>' : ''}`
 }
 function labEty(r) {
   const x = C.lex.find(l => l.root === r)
-  return x ? `<h2>${ar(rootLetters(r))}</h2>${rootCard(x)}${btn('همهٔ ریشه‌ها', 'go', ['lab', 'ety'], 'quiet')}` : `<p>${fa(C.lex.length)} خانواده. «قوی» یعنی تقریباً همه می‌پذیرند، «محتمل» یعنی شاهد خوبی دارد، «اختلافی» یعنی چند نظر جدی هست.</p>` + C.lex.map(l => btn(`${ar(rootLetters(l.root))} ${esc(l.core)} <small>${esc(l.claim.grade)}</small>`, 'go', ['lab', 'ety/' + l.root], 'list')).join('')
+  return x ? `<h2>${ar(rootLetters(r))}</h2>${sensesForRoot(r)}${rootCard(x)}${btn('همهٔ ریشه‌ها', 'go', ['lab', 'ety'], 'quiet')}` : `<p>${fa(C.lex.length)} خانواده. «قوی» یعنی تقریباً همه می‌پذیرند، «محتمل» یعنی شاهد خوبی دارد، «اختلافی» یعنی چند نظر جدی هست.</p>` + C.lex.map(l => btn(`${ar(rootLetters(l.root))} ${esc(l.core)} <small>${esc(l.claim.grade)}</small>`, 'go', ['lab', 'ety/' + l.root], 'list')).join('')
 }
 let vform = 1
 function labVerb(r = 'كتب') {
@@ -98,6 +98,7 @@ function labVerb(r = 'كتب') {
   return `<form data-do="pickVerb" class="row"><input name="q" class="grow ar" dir="rtl" value="${esc(r)}" placeholder="سه حرف ریشه" required><button class="primary">صرف کن</button></form><div class="row">${VERBS.map(x => btn(x[3], 'go', ['lab', 'verb/' + x[0]], 'chip')).join('')}</div>
   <h2>معتل‌های پرکاربرد</h2><div class="row">${Object.keys(WEAK).map(root => btn(ar(inflect(root, 1, 'past', '3MS')) + ' ' + verbMeaning(root), 'go', ['lab', 'verb/' + root], 'chip')).join('')}</div>
   <h2>${ar(rootLetters(r))}</h2>
+  <div class="row">${sensesForRoot(r)}${weak ? '' : btn('درس باب ' + fa(vform), 'open', ['syntax', 'form' + vform])}</div>
   ${irregular || (weak ? '<p class="note">این ریشه حرف عله، همزه یا تکرار دارد و الگوی منظم نمی‌سازد. به جای ساختن شکلِ نامطمئن، شکل‌های واقعی آن را از قرآن می‌آورم.</p>' : `<label>باب <select data-change="vform">${[1, 2, 3, 4, 5, 6, 7, 8, 10].map(f => `<option value="${f}" ${f === vform ? 'selected' : ''}>${fa(f)} • ${BAB[f]}</option>`).join('')}</select></label><p><small>${vform > 1 ? 'این جدول الگوی باب را نشان می‌دهد. همهٔ ریشه‌ها در همهٔ باب‌ها به‌کار نمی‌روند؛ وجود واژه را در فرهنگ لغت بررسی کن.' : v ? 'معنا: ' + v[3] : 'حرکت حرف دوم در باب ۱ قاعدهٔ قطعی ندارد؛ برای این ریشه فرض َ / ُ گذاشته شده است.'}</small></p>${conjTable(r, vform)}${v && vform === 1 ? lesson(r) : ''}`)}
   ${att.size ? '<h2>شکل‌های موجود در قرآن</h2><table>' + [...att].slice(0, 40).map(([k, w]) => `<tr><td>${esc(k)}</td><td class="ar">${esc(w)}</td></tr>`).join('') + '</table>' : ''}`
 }
@@ -353,8 +354,9 @@ function validateBackup(raw) {
       const [root, tense] = id.split('-')
       check(verbMeaning(root) && Object.hasOwn(TENSE, tense))
     }
-    check(draft.layout == null || draft.layout === 2)
-    const steps = UNIT[kind].steps(id, draft.round ?? 0, draft.layout == null)
+    const layout = UNIT[kind].layout || 2
+    check(draft.layout == null || draft.layout === 2 || draft.layout === layout)
+    const steps = UNIT[kind].steps(id, draft.round ?? 0, draft.layout == null || draft.layout < layout)
     check(s.pos[key] < steps.length && Object.keys(draft.results).every(i => steps[i]?.q))
     if (draft.round != null) check(countValue(draft.round))
     for (const flags of [draft.hints, draft.errors, draft.flagged]) {
@@ -365,7 +367,7 @@ function validateBackup(raw) {
     check(dictionary(s.quizzes))
     for (const [kind, draft] of Object.entries(s.quizzes)) {
       check(['place', 'exam'].includes(kind) && Array.isArray(draft.questions) && draft.questions.length >= 6 &&
-        draft.questions.length <= 20 && Array.isArray(draft.responses) && draft.responses.length <= draft.questions.length)
+        draft.questions.length <= 24 && Array.isArray(draft.responses) && draft.responses.length <= draft.questions.length)
       check(draft.examId === undefined || countValue(draft.examId))
       check(draft.responses.every(r => typeof r.v === 'string' && ['solo', 'wrong', 'flawed', 'skipped'].includes(r.status)))
       const placement = kind === 'place' ? UNIT.place.steps().filter(step => step.q) : null

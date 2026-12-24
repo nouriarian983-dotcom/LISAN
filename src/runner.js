@@ -21,14 +21,15 @@ function openRun(kind, id, step) {
   const course = !!UNIT[kind].track
   const prior = course && step == null && state.attempts[key]
   const round = course ? prior?.round ?? state.done[key]?.length ?? 0 : undefined
-  // Attempts saved before the classroom redesign use the former numeric step order.
-  const legacy = !!prior && prior.layout == null
+  // Listening gained dictation and analysis after the classroom redesign.
+  const layout = prior ? prior.layout : (UNIT[kind].layout || 2)
+  const legacy = layout == null || layout < (UNIT[kind].layout || 2)
   const steps = UNIT[kind].steps(id, round, legacy)
   const i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   run = { kind, id, key, steps, i, course, heard: false, state: 'open', picked: [], exam: [],
     results: prior?.results || {}, t0: state.log.length, back: view === 'run' || view === 'done' ? 'home' : view, backArg: viewArg }
   if (course) {
-    state.attempts[key] = { layout: legacy ? undefined : 2, results: run.results, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
+    state.attempts[key] = { layout, results: run.results, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
     run.helped = !!prior?.hints?.[i]
     run.missed = !!prior?.errors?.[i]
     state.pos[key] = i
@@ -98,7 +99,7 @@ function finishRun() {
   run = null
   if (course && !incomplete) feedbackSound('finish')
   if (roleAfter && !incomplete) return go('role', roleAfter)
-  go('done', { title: UNIT[kind].info(id).title, next, incomplete, flagged, solo, all: questions.length - flagged, xp: xpOf(mine) })
+  go('done', { key, title: UNIT[kind].info(id).title, next, incomplete, flagged, solo, all: questions.length - flagged, xp: xpOf(mine) })
 }
 actions.hear = async (id, rate) => {
   const active = run, index = run.i
@@ -183,7 +184,7 @@ function candidates() {
   for (const [kind, u] of Object.entries(UNIT)) {
     if (!u.track || (u.ready && !u.ready())) continue
     if (!readyForTrack(kind)) continue
-    const ids = u.ids(), next = ids.find(id => !did(kind + ':' + id))
+    const ids = u.ids(), next = ids.find(id => !did(kind + ':' + id) && (!u.available || u.available(id) || state.pos[kind + ':' + id]))
     if (next) out.push({ kind, id: next, track: u.track, min: u.min, fresh: true, resume: state.pos[kind + ':' + next] > 0 })
     // A finished unit is offered again only when enough of its items are fading.
     for (const id of ids) {

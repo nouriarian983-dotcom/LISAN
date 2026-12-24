@@ -108,8 +108,8 @@ progress { appearance: none; border: 0; background: var(--line); overflow: hidde
 }
 body { --accent: var(--main) }
 body[data-lesson=read], body[data-lesson=sura] { --accent: var(--mint) }
-body[data-lesson=gram], body[data-lesson=verb] { --accent: var(--berry) }
-body[data-lesson=speak], body[data-lesson=listen] { --accent: var(--warm) }
+body[data-lesson=syntax], body[data-lesson=sense], body[data-lesson=gram], body[data-lesson=verb] { --accent: var(--berry) }
+body[data-lesson=exchange], body[data-lesson=duet], body[data-lesson=speak], body[data-lesson=listen] { --accent: var(--warm) }
 .running { background: radial-gradient(ellipse at 80% 0, color-mix(in srgb, var(--accent) 11%, var(--bg)), transparent 60%), var(--bg); min-height: 100vh }
 .running main { max-width: 46rem; padding-bottom: 2rem }
 .step { box-shadow: 0 10px 32px #0517330a; margin-top: .65rem }
@@ -171,3 +171,7 @@ body[data-lesson=speak], body[data-lesson=listen] { --accent: var(--warm) }
   .running .step { padding: 1.8rem }
   .lesson-title h1 { font-size: 1.55rem }
 }
+.contrasts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .75rem }
+.contrasts > * { min-width: 0; margin-block: .5rem }
+.sense-choice { width: 100%; border-color: var(--main) }
+details.line > summary .ar { font-size: 1.45rem; margin-block: .6rem }

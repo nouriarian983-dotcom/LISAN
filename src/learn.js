@@ -54,7 +54,26 @@ UNIT.exam = {
     const saved = state.quizzes.exam
     const out = saved ? saved.questions.map(restoreQuestion) : UNIT.transfer.steps().filter(s => s.q).map(s => examStep(s.q, s.title))
     if (!saved) {
+      for (const [kind, group] of Object.entries(series)) {
+        const completed = group.rows.filter(x => state.done[kind + ':' + x.id])
+        if (!completed.length) continue
+        const item = shuffle(completed)[0]
+        const part = { duet: '1', exchange: 'reply', syntax: 'apply', sense: 'apply' }[kind]
+        out.push(examStep(reconstructFollowUp(kind, item.id, part), group.name))
+      }
       const tested = new Set(state.log.map(e => e.c))
+      for (const event of state.log) {
+        const [kind, id, part] = event.c.split(':')
+        if (kind === 'duet') {
+          const clip = followUp(kind, id)?.clips[part]
+          if (clip) tested.add('h:' + clip + ':q')
+        }
+      }
+      for (const kind of ['sense', 'exchange']) {
+        for (const item of series[kind].rows) {
+          if (state.done[kind + ':' + item.id]) tested.add('h:' + item.clip + ':q')
+        }
+      }
       shuffle(C.listen.filter(x => !state.done['listen:' + x.id] && !tested.has('h:' + x.id + ':q'))).sort((a, b) => a.level - b.level).slice(0, 6).slice(0, doneD.length > 1 ? 3 : 0).forEach(x => out.push(examStep({ ...askHeard(x, 'q'), extra: { unseen: true } }, 'صدای تازه')))
       shuffle(doneG.flatMap(g => g.q.map((_, i) => [g, i]))).slice(0, 5).forEach(([g, i]) => out.push(examStep(attempt(() => askGram(g, i)), 'دستور')))
       shuffle(V).slice(0, 4).forEach((x, i) => out.push(examStep(askVocab(x, i % 2 ? 'W' : 'R'), 'بغدادی')))
@@ -72,6 +91,7 @@ UNIT.exam = {
 // Store identifiers and plain answers only. Always rebuild markup from the course.
 function restoreQuestion({ c, k, a, index, turn, round }) {
   const [type, id, n, pos] = c.split(':')
+  if (Object.hasOwn(series, type)) return examStep(reconstructFollowUp(type, id, n), series[type].name)
   if (type === 'x' && C.suras.some(s => s.w.some(words => words.includes(a)))) {
     return examStep(transferStep(+id, +n, +pos, a).q, 'واژهٔ آشنا، آیهٔ تازه')
   }
@@ -111,6 +131,14 @@ const examDue = () => !!state.quizzes.exam || state.log.length > 60 && Date.now(
 /* ---------- error map: groups mistakes by what they have in common, then builds a repair session ---------- */
 function family(c) {
   const p = c.split(':')
+  if (Object.hasOwn(series, p[0])) {
+    const item = followUp(p[0], p[1])
+    return item && [series[p[0]].name + ' • ' + item.title, p.slice(0, 2).join(':')]
+  }
+  if (p[0] === 'h' && p[2] === 'analysis') {
+    const x = listeningItem(p[1])
+    return x && family('syntax:' + x.analysis.focus)
+  }
   if (p[0] === 'cv') return ['تشخیص هجاها', 'cv']
   if (p[0] === 'blend') return ['ترکیب صداها و روخوانی', 'blend']
   if (p[0] === 'tone' || p[0] === 'context') return ['لحن و موقعیت در عراقی', 'tone']

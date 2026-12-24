@@ -226,6 +226,85 @@ for line in lines("decoding.txt"):
     decoding[i] = dict(goal=goal, models=models.split(), parts=parts, word=word, meaning=meaning, other=other, why=why, task=task,
                        phrase=phrase, translation=translation, tip=tip)
 assert decoding.keys() == {r["id"] for r in read}
-course = dict(decoding=decoding, syllables=syllables, letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
+def records(filename, length):
+    seen = set()
+    for row in lines(filename):
+        fields = row.split('|')
+        assert len(fields) == length and all(fields), (filename, fields[0], len(fields))
+        key, level, parent = fields[:3]
+        assert key not in seen and re.fullmatch('[a-z0-9]+', key), key
+        assert parent in by_grammar_id and level in ('0','1','2','3','4','5'), row
+        seen.add(key)
+        yield dict(id=key, level='L'+level, parent=parent), fields[3:]
+
+by_clip = {item['id']: item for item in listen}
+assert len(by_clip) == len(listen)
+assert all((A / f'o_{key}.mp3').is_file() for key in by_clip)
+exchanges = []
+for item, fields in records('exchanges.txt', 15):
+    dialogue, clip, title, *turns, other, why, local, standard, task = fields
+    assert dialogue in by_dialogue_id and clip in by_clip
+    turns = [turn.split('~') for turn in turns]
+    assert all(len(t) == 2 and all(t) for t in turns) and turns[1][0] != other
+    assert any(local in t[0] for t in turns), item
+    exchanges.append(dict(item, dialogue=dialogue, clip=clip, title=title, lines=turns,
+                          other=other, why=why, local=local, standard=standard, task=task))
+
+duets = []
+for item, fields in records('duets.txt', 14):
+    title, first, second, *questions, note, task = fields
+    assert first != second and {first, second} <= by_clip.keys()
+    items = [questions[:3], questions[3:]]
+    assert all(a != b for prompt, a, b in items)
+    duets.append(dict(item, clips=[first, second], title=title, items=items, note=note, task=task))
+
+def contrast_lessons(filename, semantic=False):
+    for item, fields in records(filename, 19 if semantic else 14):
+        title, first, fa1, second, fa2, note, ask, answer, wrong, why, task, *extra = fields
+        models = []
+        for sentence, fa in [(first, fa1), (second, fa2)]:
+            parts = re.fullmatch(r'([^\[\]]*)\[([^\[\]]+)\]([^\[\]]*)', sentence)
+            assert parts and ' ' in sentence.strip(), sentence
+            models.append(dict(parts=parts.groups(), fa=fa))
+        assert models[0]['parts'][1] != models[1]['parts'][1] and fa1 != fa2 and answer != wrong, item
+        item.update(title=title, models=models, note=note, ask=ask, answer=answer, wrong=wrong, why=why, task=task)
+        if semantic:
+            focus, citations, comment, clip, retell = extra
+            assert clip in by_clip, clip
+            assert any(g['id'] == focus and g['parent'] == item['parent'] for g in syntax), focus
+            refs = []
+            for citation in citations.split():
+                stem, sura, ayah, *occurrence = citation.split(':')
+                s, a = int(sura), int(ayah)
+                assert s > 0 and a > 0
+                morphology = quran['suras'][s-1][a-1][3]
+                matches = [i for i, code in enumerate(morphology[::3]) if quran['roots'][code] == stem]
+                assert matches and (1 <= int(occurrence[0]) <= len(matches) if occurrence else len(matches) == 1), (citation, matches)
+                refs.append([s, a, matches[int(occurrence[0])-1 if occurrence else 0]])
+            item.update(focus=focus, refs=refs, comment=comment, clip=clip, retell=retell)
+        yield item
+
+syntax = list(contrast_lessons('syntax.txt'))
+assert {x['parent'] for x in syntax} == by_grammar_id.keys()
+senses = list(contrast_lessons('senses.txt', True))
+by_sense = {item['id']: item for item in senses}
+for row in lines('evidence.txt'):
+    key, number, prompt, answer, wrong, why = row.split('|')
+    item = by_sense[key]
+    assert 'evidence' not in item and 1 <= int(number) <= len(item['refs']), key
+    assert answer != wrong and all([prompt, answer, wrong, why]), key
+    item['evidence'] = dict(index=int(number)-1, prompt=prompt, answer=answer, wrong=wrong, why=why)
+assert all('evidence' in item for item in senses)
+
+syntax_ids = {x['id'] for x in syntax}
+for row in lines('speech_focus.txt'):
+    clip, focus, phrase, prompt, answer, wrong, why = row.split('|')
+    item = by_clip[clip]
+    assert focus in syntax_ids and phrase and phrase in item['ar'], clip
+    assert 'analysis' not in item and answer != wrong and all([prompt, answer, wrong, why]), clip
+    item['analysis'] = dict(focus=focus, phrase=phrase, prompt=prompt, answer=answer, wrong=wrong, why=why)
+assert all('analysis' in item for item in listen)
+
+course = dict(syntax=syntax, senses=senses, exchanges=exchanges, duets=duets, decoding=decoding, syllables=syllables, letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
 (D / "course.js").write_text("window.COURSE=" + json.dumps(course, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print({k: len(v) for k, v in course.items()}, "line clips", sum(sum(c or []) for c in audio["clips"].values()), "of", sum(len(d["lines"]) for d in dlg))

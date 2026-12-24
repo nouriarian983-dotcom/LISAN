@@ -9,7 +9,7 @@ const ICON = {
   speak: 'M4 5h16v11h-8l-5 4v-4H4z', listen: 'M5 14v-2a7 7 0 0 1 14 0v2M4 14h4v6H4zM16 14h4v6h-4z', read: 'M4 19 9 6l5 13M6 15h6M16 9h5M18.500 9v10', sura: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',
   gram: 'M4 6h6v5H4zM14 6h6v5h-6zM9 15h6v5H9zM7 11v2h10v-2M12 13v2', root: 'M12 21v-9M12 14c-5 0-7-3-7-8 5 0 7 3 7 8zM12 12c0-4 2-7 7-7 0 5-2 7-7 7z', text: 'M6 3h9l4 4v14H6zM9 11h7M9 15h7', verb: 'M5 12a7 7 0 0 1 12-5l2 2M19 4v5h-5M19 12a7 7 0 0 1-12 5l-2-2M5 20v-5h5',
   review: 'M12 7v5l4 2M12 3a9 9 0 1 0 .1 0z', exam: 'M5 4h14v17H5zM9 3h6v3H9zM8 13l3 3 5-6', repair: 'M14 6a4 4 0 0 0 5 5l-9 9-4-4 9-9z', journal: 'M5 20l1-5L16 5l4 4L10 19z', tutor: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z', sound: 'M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4', settings: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4' }
-const icon = k => k === 'read' ? '<span class="ic glyph" aria-hidden="true">ع</span>' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICON[k] || ICON.practice) + '"/></svg>'
+const icon = k => k === 'read' ? '<span class="ic glyph" aria-hidden="true">ع</span>' : '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="' + (ICON[k] || ICON[series[k]?.icon] || ICON.practice) + '"/></svg>'
 const NAV = [['home', 'خانه', 'الرئيسية'], ['practice', 'تمرین', 'التدريب'], ['quran', 'قرآن', 'القرآن'], ['library', 'کتابخانه', 'المكتبة'], ['me', 'من', 'أنا']]
 const PARENT = { reply: 'practice', baghdad: 'practice', shadow: 'practice', role: 'practice', gram: 'practice', heard: 'practice', lab: 'practice', errors: 'practice', journal: 'practice', tutor: 'practice', progress: 'me', settings: 'me', done: 'home' }
 const views = {}, after = {}
@@ -71,7 +71,7 @@ function home() {
 }
 views.home = home
 actions.busy = () => { state.set.busy = !state.set.busy; save(); draw() }
-views.done = a => '<section class="hero finish"><span class="medal">' + (a.incomplete ? '…' : '✓') + '</span><h1>' + (a.incomplete ? 'هنوز تمرین بی‌پاسخ داری' : 'تمام شد') + '</h1><p>' + esc(a.title) + '</p>' + (a.flagged ? '<p>' + fa(a.flagged) + ' پرسش را اشکال‌دار زدی. از آمار پاسخ‌ها کنار رفتند و برای بازبینی باز مانده‌اند.</p>' : '') + (a.all ? '<div class="stats"><div><b>' + fa(a.xp) + '</b><small>امتیاز</small></div><div><b>' + fa(a.solo) + ' از ' + fa(a.all) + '</b><small>درست، بدون کمک</small></div></div>' : '') + (a.next ? btn((a.incomplete ? 'ادامهٔ ' : 'بعدی: ') + esc(UNIT[a.next.kind].info(a.next.id).title), 'open', [a.next.kind, a.next.id], 'primary big-btn') : '<p>برنامهٔ امروز تمام شد.</p>') + btn('خانه', 'go', ['home'], 'quiet') + '</section>'
+views.done = a => '<section class="hero finish"><span class="medal">' + (a.incomplete ? '…' : '✓') + '</span><h1>' + (a.incomplete ? 'هنوز تمرین بی‌پاسخ داری' : 'تمام شد') + '</h1><p>' + esc(a.title) + '</p>' + (a.flagged ? '<p>' + fa(a.flagged) + ' پرسش را اشکال‌دار زدی. از آمار پاسخ‌ها کنار رفتند و برای بازبینی باز مانده‌اند.</p>' : '') + (a.all ? '<div class="stats"><div><b>' + fa(a.xp) + '</b><small>امتیاز</small></div><div><b>' + fa(a.solo) + ' از ' + fa(a.all) + '</b><small>درست، بدون کمک</small></div></div>' : '') + (a.next ? btn((a.incomplete ? 'ادامهٔ ' : 'بعدی: ') + esc(UNIT[a.next.kind].info(a.next.id).title), 'open', [a.next.kind, a.next.id], 'primary big-btn') : '<p>برنامهٔ امروز تمام شد.</p>') + btn('خانه', 'go', ['home'], 'quiet') + '</section>' + (a.incomplete ? '' : linkedLessons(a.key))
 
 /* ---------- path ---------- */
 /** Interleaves several lists in proportion to their length, so every stage mixes the tracks. */
@@ -90,7 +90,7 @@ const STAGES = () => {
     ['L2', 'فعل، اعراب و گفتار آزاد', weave([['gram', gramIds('L2')], ['speak', d.slice(17)], ['listen', heardIds(2)], ['root', C.lex.map(x => x.root)]])],
     ['L3', 'بلاغت، متن و شنیدن بی‌کمک', weave([['gram', gramIds('L3')], ['listen', heardIds(3)], ['text', C.texts.filter(x => !x.dua).map(x => x.id)]])],
     ['L4', 'خواندن و تحلیل صحیفه', C.texts.filter(x => x.dua).map(t => ['text', t.id])],
-    ['L5', 'کارگاه مقایسهٔ شواهد', C.research.map(x => ['research', x.id])]]
+    ['L5', 'کارگاه مقایسهٔ شواهد', C.research.map(x => ['research', x.id])]].map(extendStage)
 }
 const short = k => UNIT[k[0]].info(k[1]).title.replace(/^[^•]*• /, '')
 function path() {
@@ -136,10 +136,16 @@ function searchLessons(value) {
   const rows = []
   for (const [level, , units] of STAGES()) {
     for (const [kind, id] of units) {
-      const source = { gram: C.gram, speak: C.dlg, listen: C.listen, read: C.read, sura: C.suras, root: C.lex, text: C.texts, research: C.research }[kind]
+      const source = { gram: C.gram, speak: C.dlg, listen: C.listen, read: C.read, sura: C.suras, root: C.lex, text: C.texts, research: C.research }[kind] || series[kind].rows
       const lesson = source.find(x => (x.id || x.root) === id)
       const extra = [lesson.ch, lesson.ctx, Object.values(lesson.scene || {}), Object.values(lesson.work || {}), lesson.vocab, lesson.ph, lesson.ar, lesson.letters, lesson.fam,
         lesson.lines, lesson.words, lesson.ex, lesson.text, lesson.rule, lesson.w, lesson.fa, lesson.ref, lesson.prompt, lesson.id, Array.isArray(lesson.q) ? lesson.q.map(q => q.ask) : lesson.q]
+      if (lesson.analysis) extra.push(lesson.analysis.phrase, lesson.analysis.prompt, lesson.analysis.why)
+      if (series[kind]) {
+        extra.push(lesson.note, lesson.ask, lesson.local, lesson.standard, lesson.task, lesson.items, lesson.comment)
+        for (const model of lesson.models || []) extra.push(model.parts.join(''), model.fa)
+        if (lesson.refs) extra.push(...senseRoots(lesson), ...Object.values(lesson.evidence), lesson.retell)
+      }
       if (kind === 'sura') extra.push(...QURAN.suras[+id - 1].map(verse => simple(verse[0])))
       const title = UNIT[kind].info(id).title
       if (norm([title, ...extra].join(' ')).includes(term)) rows.push(unitRow(kind, id, level + ' • ' + title.split(' • ')[0]))
@@ -158,14 +164,14 @@ document.addEventListener('input', e => { if (e.target.id === 'findLesson') sear
 after.practice = arg => { if (arg === 'search') $('#findLesson').focus() }
 views.practice = () => {
   const a = TRACKS.speak.color, b = TRACKS.form.color, g = TRACKS.quran.color, y = TRACKS.review.color, W = weakSpots().length
-  return '<h1>تمرین</h1><input id="findLesson" type="search" aria-label="جست‌وجوی درس" placeholder="جست‌وجوی درس، موضوع یا واژه…"><div id="matches" hidden></div><div id="catalog"><h2>گفتن و شنیدن</h2><div class="tiles">' + tile('speak', 'گفت‌وگوهای بغدادی', fa(C.dlg.length) + ' گفت‌وگو، سایه‌خوانی و نقش‌آفرینی', 'go', ['baghdad'], a) + tile('listen', 'شنیدن گفتار آزاد', fa(C.listen.length) + ' ضبط عراقی', 'go', ['heard'], a) + tile('sound', 'تلفظ و صداهای نزدیک', 'ضبط و مقایسه', 'go', ['lab', 'sound'], a) + tile('journal', 'دفتر روزانه', 'بنویس یا بگو', 'go', ['journal'], a) +
-  '</div><h2>ساختار و واژه</h2><div class="tiles">' + tile('gram', 'دستور زبان', fa(C.gram.length) + ' درس در شش فصل', 'go', ['gram'], b) + tile('practice', 'جمله‌ساز', 'یک جزء را عوض کن و اعراب را ببین', 'go', ['lab', 'sand'], b) + tile('verb', 'صرف فعل', '۹ باب و ۶ فعل معتل', 'go', ['lab', 'verb/كتب'], b) + tile('text', 'یک مفهوم، چهار گونه', 'بغدادی، فصیح، قرآن، ریشه', 'go', ['lab', 'bridge'], b) + tile('root', 'ریشه و خاستگاه', 'گراف واژه و شاهد تطبیقی', 'go', ['lab', 'root'], g) + tile('repair', 'دام‌های فارسی', 'واژه‌های آشنای گمراه‌کننده', 'go', ['lab', 'traps'], g) +
+  return '<h1>تمرین</h1><input id="findLesson" type="search" aria-label="جست‌وجوی درس" placeholder="جست‌وجوی درس، موضوع یا واژه…"><div id="matches" hidden></div><div id="catalog"><h2>گفتن و شنیدن</h2><div class="tiles">' + tile('speak', 'گفت‌وگوهای بغدادی', fa(C.dlg.length) + ' گفت‌وگو و ' + fa(C.exchanges.length) + ' مکالمهٔ امروز', 'go', ['baghdad'], a) + tile('listen', 'شنیدن گفتار آزاد', fa(C.listen.length) + ' ضبط عراقی', 'go', ['heard'], a) + tile('listen', 'مقایسهٔ دو گفتار', fa(C.duets.length) + ' تمرین با دو ضبط', 'go', ['lab', 'voices'], a) + tile('sound', 'تلفظ و صداهای نزدیک', 'ضبط و مقایسه', 'go', ['lab', 'sound'], a) + tile('journal', 'دفتر روزانه', 'بنویس یا بگو', 'go', ['journal'], a) +
+  '</div><h2>ساختار و واژه</h2><div class="tiles">' + tile('gram', 'دستور زبان', fa(C.gram.length) + ' کارگاه و ' + fa(C.syntax.length) + ' ریزدرس', 'go', ['gram'], b) + tile('root', 'واژه در بافت', fa(C.senses.length) + ' مقایسه با شاهد و گفتار', 'go', ['lab', 'context'], g) + tile('practice', 'جمله‌ساز', 'یک جزء را عوض کن و اعراب را ببین', 'go', ['lab', 'sand'], b) + tile('verb', 'صرف فعل', '۹ باب و ۶ فعل معتل', 'go', ['lab', 'verb/كتب'], b) + tile('text', 'یک مفهوم، چهار گونه', 'بغدادی، فصیح، قرآن، ریشه', 'go', ['lab', 'bridge'], b) + tile('root', 'ریشه و خاستگاه', 'گراف واژه و شاهد تطبیقی', 'go', ['lab', 'root'], g) + tile('repair', 'دام‌های فارسی', 'واژه‌های آشنای گمراه‌کننده', 'go', ['lab', 'traps'], g) +
   '</div><h2>سنجش و مرور</h2><div class="tiles">' + tile('review', 'مرور فعال', fa(dueCards().length) + ' مورد آماده', 'open', ['review', 'due'], y) + tile('repair', 'نقشهٔ خطاها', W ? fa(W) + ' ضعف باز' : 'خطای بازی نیست', 'go', ['errors'], y) + tile('exam', 'آزمون هفتگی', 'مرور و نمونه‌های تازه', 'open', ['exam', 'now'], y) + tile('exam', 'تعیین سطح', 'چهارده پرسش', 'open', ['place', 'now'], y) + tile('tutor', 'معلم هوشمند', 'اختیاری، با کلید خودت', 'go', ['tutor'], y) + '</div></div>'
 }
 const CHAPTERS = { پایه: 'جملهٔ بدون فعل، ضمیر، اضافه', فعل: 'گذشته، حال، نفی، باب‌ها، معتل', اسم: 'جمع، مشتق، مصدر، غیرمنصرف', جمله: 'إنّ و كان، شرط، موصول، حال', بغدادی: 'دستور گفتار بغداد', بلاغت: 'تقدیم، تشبیه، خبر و انشا' }
 const unitRow = (k, id, sub = '') => '<div class="item" style="--c:' + TRACKS[UNIT[k].track].color + '"><span class="dot">' + (state.done[k + ':' + id] ? '✓' : icon(k)) + '</span><div class="grow"><b>' + esc(short([k, id])) + '</b><small>' + sub + '</small></div>' + btn(state.pos[k + ':' + id] ? 'ادامه' : 'درس', 'open', [k, id]) + '</div>'
-views.gram = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>دستور زبان</h1><p>بعد از خواندن قاعده، جمله بساز، غلط پیدا کن، نقش واژه‌ها را تشخیص بده و حرکت آخر را در بافت انتخاب کن و شکل تازهٔ جمله را بنویس.</p>' + btn('جدول و تمرین صرف فعل', 'go', ['lab', 'verb/كتب']) + Object.entries(CHAPTERS).map(([ch, t]) => { const G = C.gram.filter(g => g.ch === ch), n = G.filter(g => did('gram:' + g.id)).length; return '<details class="card" ' + (n < G.length && n ? 'open' : '') + '><summary><b>' + ch + '</b> <small>' + t + ' • ' + fa(n) + ' از ' + fa(G.length) + '</small></summary>' + G.map(g => unitRow('gram', g.id, g.level + ' • ' + fa(g.q.length) + ' تمرین')).join('') + '</details>' }).join('')
-views.heard = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>شنیدن گفتار آزاد</h1><p>گویندگان عراقی‌اند، ولی منبع شهرشان را ننوشته است. در دور دوم، کمک یک پله کمتر می‌شود. در مرور و آزمون ابتدا فقط صدا را می‌شنوی.</p>' + [1, 2, 3].map(n => '<h2>' + ['', 'کوتاه و روشن', 'میانه', 'تند یا طولانی'][n] + '</h2>' + heardIds(n).map(id => {
+views.gram = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>دستور زبان</h1><p>بعد از خواندن قاعده، جمله بساز، غلط پیدا کن، نقش واژه‌ها را تشخیص بده و حرکت آخر را در بافت انتخاب کن و شکل تازهٔ جمله را بنویس.</p>' + btn('جدول و تمرین صرف فعل', 'go', ['lab', 'verb/كتب']) + seriesCatalog('syntax') + seriesCatalog('sense') + Object.entries(CHAPTERS).map(([ch, t]) => { const G = C.gram.filter(g => g.ch === ch), n = G.filter(g => did('gram:' + g.id)).length; return '<details class="card" ' + (n < G.length && n ? 'open' : '') + '><summary><b>' + ch + '</b> <small>' + t + ' • ' + fa(n) + ' از ' + fa(G.length) + '</small></summary>' + G.map(g => unitRow('gram', g.id, g.level + ' • ' + fa(g.q.length) + ' تمرین') + linkedLessons('gram:' + g.id)).join('') + '</details>' }).join('')
+views.heard = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>شنیدن گفتار آزاد</h1><p>گویندگان عراقی‌اند، ولی منبع شهرشان را ننوشته است. در دور دوم، کمک یک پله کمتر می‌شود. در مرور و آزمون ابتدا فقط صدا را می‌شنوی.</p>' + seriesCatalog('duet') + [1, 2, 3].map(n => '<h2>' + ['', 'کوتاه و روشن', 'میانه', 'تند یا طولانی'][n] + '</h2>' + heardIds(n).map(id => {
   const key = 'listen:' + id
   const round = state.attempts[key]?.round ?? state.done[key]?.length ?? 0
   const help = ['', 'همراه متن', 'واژه‌های کلیدی', 'بدون متن'][Math.min(3, n + round)]
@@ -175,6 +181,7 @@ views.me = () => '<h1>من</h1><div class="stats"><div><b>' + fa(streak()) + '</
 
 /* ---------- Baghdadi ---------- */
 views.baghdad = () => `${btn('← تمرین', 'go', ['practice'], 'quiet')}<h1>بغدادی</h1><p>تمرین‌های گفتار امروز تألیفی‌اند. نوارها و گفت‌وگوهای اصلی از دورهٔ عربی عراقی DLI (۱۹۸۳) است. گویندگان انسانی‌اند. زبان چهل سال پیش است و در بغداد امروز بعضی عبارت‌ها رسمی‌تر یا قدیمی‌تر شنیده می‌شوند.</p>
+${seriesCatalog('exchange')}
 ${recallCard()}
 ${C.dlg.map(d => `<div class="item" style="--c:${TRACKS.speak.color}"><div class="grow"><b>${esc(d.title)}</b><small>${esc(d.ctx)}</small><small>${d.clips ? fa(d.clips.filter(Boolean).length) + ' برش صوتی از ' + fa(d.lines.length) + ' سطر' : 'فقط متن'}</small></div>${d.clips ? btn('سایه‌خوانی', 'go', ['shadow', d.id], 'quiet') + btn('نقش', 'go', ['role', d.id], 'quiet') : btn('نقش متنی', 'go', ['role', d.id], 'quiet')}${btn('درس', 'open', ['speak', d.id])}</div>`).join('')}
 ${card('صرف فعل در بغدادی', baghdadiVerbs())}
@@ -209,7 +216,7 @@ views.quran = arg => {
   <div id="word"></div>${s !== 1 && s !== 9 ? `<div class="ar q center">${esc(QURAN.suras[0][0][0])}</div>` : ''}${A.map((_, i) => ayahLine(s, i + 1, null, { tr: qmode !== 'full', open: qmode === 'deep' })).join('')}`
 }
 after.quran = arg => { const a = String(arg || '').split(':')[1]; if (a) setTimeout(() => $('#a' + a)?.scrollIntoView({ block: 'center' }), 30) }
-const changes = { sura: v => go('quran', v), qmode: v => { qmode = v; draw() } }
+const changes = { sense: v => go('lab', 'context/' + v), duet: v => go('lab', 'voices/' + v), sura: v => go('quran', v), qmode: v => { qmode = v; draw() } }
 document.addEventListener('change', e => { const c = e.target.dataset?.change; if (c) changes[c](e.target.type === 'checkbox' ? e.target.checked : e.target.value, e.target) })
 const latinDigits = s => s.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
 actions.findQuran = f => {
@@ -238,6 +245,7 @@ actions.word = (s, a, i) => {
   $$('.w.on').forEach(n => n.classList.remove('on'))
   const box = $('#sheet')
   box.innerHTML = `${btn('✕ بستن', 'closeSheet', [], 'quiet close')}<div class="ar q">${esc(w)}</div>${g ? '<b>' + esc(g) + '</b>' : ''}<dl><dt>تحلیل صرفی</dt><dd>${esc(explainTag(x.tag))}</dd><dt>واژهٔ پایه</dt><dd>${ar(x.lemma || '—')}</dd><dt>ریشه</dt><dd>${x.root ? ar([...x.root].join(' ')) : 'ندارد'}</dd><dt>ترجمهٔ آیه</dt><dd>${esc(QURAN.suras[s - 1][a - 1][2])}</dd><dt>تفسیر</dt><dd>در برنامه نیست.</dd></dl><small>تحلیل: Quranic Arabic Corpus. خودش ممکن است خطا داشته باشد.</small><div class="row">${x.root ? btn('همهٔ کاربردهای ریشه', 'go', ['lab', 'root/' + x.root]) : ''}${e ? btn('ریشه‌شناسی', 'go', ['lab', 'ety/' + e.root]) : ''}${btn('ساخت کارت', 'cardFrom', [w, g || x.lemma])}</div>`
+  if (x.root) box.insertAdjacentHTML('beforeend', sensesForRoot(x.root))
   showSheet()
 }
 function showSheet() {
@@ -287,6 +295,11 @@ UNIT.transfer = {
   ids: () => [], info: () => ({ title: 'سنجش با متن ندیده' }),
   steps() {
     const usedVerses = new Set(state.log.map(e => e.verse).filter(Boolean))
+    for (const item of C.senses) {
+      if (did('sense:' + item.id)) {
+        for (const [s, a] of item.refs) usedVerses.add(s + ':' + a)
+      }
+    }
     const K = knownLemmas(), seen = new Set(C.suras.map(s => +s.id)), pool = []
     QURAN.suras.forEach((S, s) => { if (!seen.has(s + 1)) S.forEach((A, a) => { if (usedVerses.has((s + 1) + ':' + (a + 1))) return; const n = A[3].length / 3; if (n > 3 && n < 13) for (let i = 0; i < n; i++) { const x = ana(s + 1, a + 1, i); if (x.root && K.has(x.lemma)) pool.push([s + 1, a + 1, i, x.lemma]) } }) })
     const pick = [], used = new Set()

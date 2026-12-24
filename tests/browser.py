@@ -51,7 +51,7 @@ with sync_playwright() as p:
           actions.closeSheet()
           actions.lookup('سلام')
           actions.askAbout('سلام')
-          return ids.size === 8 && view === 'tutor' && !modal.open
+          return ids.size === 12 && view === 'tutor' && !modal.open
         }""")
     g.set_viewport_size({"width": 390, "height": 800})
     g.evaluate("go('home')")
@@ -60,7 +60,15 @@ with sync_playwright() as p:
           state = fresh()
           state.done['speak:1.1'] = [1]
           state.done['speak:2.1'] = [1]
+          for (const g of C.gram) state.done['gram:' + g.id] = [1]
+          for (const kind of Object.keys(series)) state.done[kind + ":" + UNIT[kind].ids()[0]] = [1]
           openRun(kind,'now')
+          if (kind === 'exam') {
+            for (const group of Object.keys(series)) {
+              if (!run.steps.some(s => s.q?.c.startsWith(group + ':'))) throw Error('Missing exam group ' + group)
+            }
+          }
+          validateBackup(JSON.parse(localStorage.getItem(KEY)))
           actions.step(1)
           actions.skipQ('flawed')
           if (Object.keys(state.cards).length) throw Error('Exam generated review card')
@@ -103,7 +111,13 @@ with sync_playwright() as p:
       }
       const x = C.listen.find(x => x.level === 1 && x.id.startsWith('3'))
       const key = 'listen:' + x.id
+      state.attempts[key] = {layout: 2, results: {6: 'solo'}, round: 0}
+      state.pos[key] = 7
+      state = validateBackup(JSON.parse(JSON.stringify(state)))
       openRun('listen', x.id)
+      check(run.steps[run.i].title === 'نوبت تو' && run.results[6] === 'solo', 'Moved old listening attempt')
+      openRun('listen', x.id, 0)
+      check(!run.steps.some(s => s.q?.c.endsWith(':dict')), 'Dictation before transcript faded')
       check($('.transcript') && $('#app').innerText.includes(x.ar), 'Beginner transcript')
       actions.step(1)
       run.heard = true
@@ -113,6 +127,7 @@ with sync_playwright() as p:
       for (const round of [1, 2]) {
         state.done[key] = Array(round).fill(Date.now())
         openRun('listen', x.id, 0)
+        check(run.steps.some(s => s.q?.c.endsWith(':dict')), 'Missing listening dictation')
         check(!$('.transcript') && !!$('.keywords') === (round === 1), 'Transcript did not fade')
       }
       return true
@@ -122,7 +137,7 @@ with sync_playwright() as p:
         assert g.evaluate("""theme => {
           state = fresh()
           state.set.dark = theme === 'dark'
-          for (const [kind, id] of [['read','1'], ['speak','1.1'], ['gram','10'], ['listen','3c055']]) {
+          for (const [kind, id] of [['read','1'], ['speak','1.1'], ['gram','10'], ['listen','3c055'], ['syntax','form8'], ['sense','hear'], ['exchange','tea'], ['duet','windows']]) {
             openRun(kind, id, 0)
             if (document.documentElement.dataset.theme !== theme || document.documentElement.scrollWidth > innerWidth + 1)
               throw Error('Theme or width: ' + kind)
@@ -166,6 +181,25 @@ with sync_playwright() as p:
       const wide = [], bad = [], count = {}, texts = []
       Object.keys(state.done).length; ['read:13','read:6','gram:9','gram:11','gram:13','gram:18'].forEach(k => state.done[k] = [1])
       const kinds = {speak: C.dlg.map(d=>d.id), listen: C.listen.map(d=>d.id), read: C.read.map(d=>d.id), sura: C.suras.map(d=>d.id), gram: C.gram.map(d=>d.id), root: C.lex.map(d=>d.root), text: C.texts.map(d=>d.id), verb: UNIT.verb.ids(), research: UNIT.research.ids()}
+      for (const kind of Object.keys(series)) kinds[kind] = UNIT[kind].ids()
+      const path = STAGES().flatMap(stage => stage[2].map(pair => pair.join(':')))
+      if (new Set(path).size !== path.length) throw Error('Duplicate path unit')
+      for (const [kind, group] of Object.entries(series)) {
+        for (const item of group.rows) {
+          const key = kind + ':' + item.id
+          if (!path.includes(key)) throw Error('Missing ' + key)
+          for (const link of lessonLinks.get(key)) {
+            if (!path.includes(link) || !lessonLinks.get(link)?.has(key)) throw Error('Broken link ' + key + ' ' + link)
+          }
+        }
+      }
+      for (const x of C.listen) {
+        const key = 'syntax:' + x.analysis.focus
+        const card = askCard('h:' + x.id + ':analysis#G')
+        const dict = askCard('h:' + x.id + ':dict#L')
+        if (!card.ask.includes(x.analysis.phrase) || !lessonLinks.get(key).has('listen:' + x.id) ||
+            !norm(dict.a) || !x.ph.includes(dict.a)) throw Error('Listening link ' + x.id)
+      }
       for (const [k, ids] of Object.entries(kinds)) for (const id of ids) {
         openRun(k, id, 0)
         for (let guard = 0; run && guard < 60; guard++) {
@@ -183,12 +217,24 @@ with sync_playwright() as p:
         await new Promise(resolve => setTimeout(resolve, 0))
         count[k] = (count[k] || 0) + (state.done[k + ':' + id] ? 1 : 0)
       }
+      const completed = state.done
+      state.done = Object.fromEntries(Object.entries(completed).filter(([k]) => !k.startsWith('listen:')))
+      const log = state.log
+      state.log = []
+      openRun('exam', 'now')
+      if (run.draft.questions.length !== 24) throw Error('Expected full exam')
+      validateBackup(JSON.parse(localStorage.getItem(KEY)))
+      actions.leave()
+      delete state.quizzes.exam
+      state.done = completed
+      state.log = log
+      save()
       return {count, bad, wide}
     }""".replace("AUDIO_OK(q.audio)", "(window.AUDIO_INLINE ? AUDIO_INLINE[q.audio] : true)"))
-    assert sum(r["count"].values()) == g.evaluate("C.dlg.length + C.listen.length + C.read.length + C.suras.length + C.gram.length + C.lex.length + C.texts.length + UNIT.verb.ids().length + C.research.length")
+    assert sum(r["count"].values()) == g.evaluate("C.dlg.length + C.listen.length + C.read.length + C.suras.length + C.gram.length + C.lex.length + C.texts.length + UNIT.verb.ids().length + C.research.length + C.syntax.length + C.senses.length + C.exchanges.length + C.duets.length")
     print("units finished:", r["count"]); print("problems:", r["bad"][:20], "overflow:", r["wide"][:10])
     assert not r["wide"] and not r["bad"], r
-    pages = ["home", "path", "practice", "me", "gram", "heard", "errors", "journal", "lab/bridge", "lab/sand", "baghdad", "role/2.1", "shadow/2.1", "quran/1", "quran/2:255", "lab/root", "lab/root/علم", "lab/ety", "lab/ety/صرط", "lab/verb/كتب", "lab/verb/قول", "lab/sound", "lab/traps", "library", "library/text/hikma1", "library/sahifa/19", "tutor", "progress", "settings"]
+    pages = ["home", "path", "practice", "me", "gram", "heard", "errors", "journal", "lab/context", "lab/context/justice", "lab/voices", "lab/voices/values", "lab/bridge", "lab/sand", "baghdad", "role/2.1", "shadow/2.1", "quran/1", "quran/2:255", "lab/root", "lab/root/علم", "lab/ety", "lab/ety/صرط", "lab/verb/كتب", "lab/verb/قول", "lab/sound", "lab/traps", "library", "library/text/hikma1", "library/sahifa/19", "tutor", "progress", "settings"]
     page_failures = []
     for x in pages:
         v, _, a = x.partition("/"); n = len(errs)

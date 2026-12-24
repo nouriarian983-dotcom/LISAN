@@ -85,6 +85,7 @@ function readyForTrack(kind) {
 }
 
 function learningGoal(kind, id) {
+  if (series[kind]) return followUp(kind, id).task
   if (kind === 'read') return C.decoding[id].goal
   if (kind === 'gram') return C.gram.find(g => g.id === id).work.goal
   if (kind === 'listen') return C.listen.find(x => x.id === id).q

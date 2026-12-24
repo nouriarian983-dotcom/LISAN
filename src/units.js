@@ -41,10 +41,11 @@ const UNIT = {
     }
   },
   listen: {
+    layout: 3,
     track: 'speak', min: 4, owns: c => /^h:/.test(c), ready: () => C.dlg.filter(d => did('speak:' + d.id)).length > 1,
     ids: () => [...C.listen].sort((a, b) => a.level - b.level).map(x => x.id),
     info: id => ({ title: 'شنیدن • ' + C.listen.find(x => x.id === id).title }),
-    steps(id, round = 0) {
+    steps(id, round = 0, legacy = false) {
       const x = C.listen.find(y => y.id === id), a = 'o_' + id
       const level = Math.min(3, x.level + round)
       const main = askHeard(x, 'q')
@@ -55,10 +56,12 @@ const UNIT = {
       return [
         { title: x.title, html: listeningIntro(x, level) },
         { title: 'بشنو و بفهم', q: main },
+        ...(!legacy && level > 1 ? [{ title: 'دیکتهٔ شنیداری', q: askHeard(x, 'dict') }] : []),
         ...(x.ph ? [{ title: 'تکهٔ گفتار', q: askHeard(x, 't') }] : []),
         { title: 'متن و سایه‌خوانی', html: '<div class="row">' + say(a) + btn('سه بار', 'loop', [a], 'quiet') + '</div>' + ar(x.ar) + '<details><summary>ترجمه</summary>' + esc(x.fa) + '</details><details><summary>رونویسی اصلی منبع</summary>' + ar(x.raw) + '</details><p><small>متن آموزشی ساده‌سازی شده است. تطبیق کامل با صدا بازبینی انسانی نشده است.</small></p>' + recorder(a, x.title) },
         ...x.w.slice(0, 2).map((_, i) => ({ title: 'واژه', q: askHeard(x, 'v' + i) })),
         { title: 'واژهٔ جاافتاده', q: askHeard(x, 'gap') },
+        ...(!legacy ? [{ title: 'دستور در گفتار', q: askHeard(x, 'analysis') }] : []),
         { title: 'نوبت تو', html: '<p>دربارهٔ همین موضوع دو جمله دربارهٔ خودت بگو. این واژه‌ها کمک می‌کنند:</p><div class="row">' + x.w.map(w => ar(w[0])).join(' • ') + '</div>' + recorder('', 'گفتار آزاد: ' + x.title) }]
     }
   },
@@ -175,6 +178,20 @@ const askDict = (d, i) => ({ c: 'd:' + d.id + ':' + i + ':dict', k: 'L', audio: 
 function askHeard(x, part) {
   const c = 'h:' + x.id + ':' + part, audio = 'o_' + x.id
   if (part === 'q') return { c, k: 'L', audio, ask: '<p>' + esc(x.q) + '</p>', a: x.a, opts: x.opts, after: ar(x.ar) + '<p>' + esc(x.fa) + '</p>' }
+  if (part === 'analysis') {
+    const { phrase, prompt, answer, wrong, why } = x.analysis
+    const start = x.ar.indexOf(phrase)
+    const context = esc(x.ar.slice(0, start)) + '<mark>' + esc(phrase) + '</mark>' + esc(x.ar.slice(start + phrase.length))
+    return { c, k: 'G', audio, ask: '<div class="ar" lang="ar">' + context + '</div><p>' + esc(prompt) + '</p>',
+      a: answer, opts: [wrong], why, after: esc(x.fa) }
+  }
+  if (part === 'dict') {
+    const words = x.ph.split(' ')
+    const at = words.findIndex((w, i) => i !== Math.floor(words.length / 2) && norm(w).length >= 3)
+    const [a] = words.splice(Math.max(0, at), 1, '…')
+    return { c, k: 'L', audio, a, ask: '<p>بشنو و فقط واژهٔ جاافتاده را با املای متن آموزشی بنویس.</p>' +
+      ar(words.join(' ')), after: ar(x.ph) }
+  }
   if (part === 'gap') {
     const words = x.ph.split(' '), at = Math.floor(words.length / 2), a = words[at]
     words[at] = '…'
@@ -240,6 +257,10 @@ function firstQuestion(i) {
 }
 // Keep old results in the log even when a line clip is withdrawn.
 function hasReviewAudio(id) {
+  if (id.startsWith('duet:')) {
+    const [, key, index] = id.split('#')[0].split(':')
+    return !!listeningItem(followUp('duet', key)?.clips[index])
+  }
   if (!id.startsWith('d:') || !id.endsWith('#L')) return true
   const [, dialogue, line] = id.split('#')[0].split(':')
   return !!C.dlg.find(d => d.id === dialogue)?.clips?.[line]
@@ -247,6 +268,7 @@ function hasReviewAudio(id) {
 function askCard(id) {
   if (!hasReviewAudio(id)) return null
   const [c, k] = id.split('#'), p = c.split(':')
+  if (Object.hasOwn(series, p[0])) return reconstructFollowUp(...p)
   if (p[0] === 'b') return bridgeQuestion(+p[1])
   if (p[0] === 'j') return askRule(C.suras.find(x => x.id === p[1]))
   if (p[0] === 'context') return contextQuestion(C.dlg.find(d => d.id === p[1]))
