@@ -29,6 +29,19 @@ for l in lines("dialogues.txt"):
     else:
         f = l.split("|"); assert len(f) == 3, l; dlg[-1]["lines"].append(f)
 
+by_dialogue_id = {d["id"]: d for d in dlg}
+for line in lines("scenes.txt"):
+    (i, context, ask, local, formal, reply, meaning, note, task,
+     translation, prompt, answer, alternative, why) = line.split("|")
+    assert answer != alternative
+    dialogue = by_dialogue_id[i]
+    assert "scene" not in dialogue and local != formal and all(line.split("|"))
+    dialogue["scene"] = dict(context=context, ask=ask, local=local, formal=formal,
+                             reply=reply, meaning=meaning, note=note, task=task,
+                             translation=translation, prompt=prompt, answer=answer,
+                             alternative=alternative, why=why)
+assert all("scene" in d for d in dlg)
+
 gram = []
 split = lambda s, sep: [x.strip() for x in s.split(sep) if x.strip()]
 for l in lines("grammar.txt"):
@@ -56,6 +69,18 @@ for l in lines("grammar.txt"):
         ask, w = r.split("|"); w = [x.split("=") for x in w.split(";")]; assert all(x[0] in ask for x in w), l
         g["q"].append(dict(k="G", t="parse", ask=ask, w=w))
     else: g["text"] += l + " "
+
+by_grammar_id = {g["id"]: g for g in gram}
+for line in lines("workshops.txt"):
+    (i, goal, model, meaning, cue, ask, answer, other, why, task,
+     standard, analysis, iraqi, note) = line.split("|")
+    g = by_grammar_id[i]
+    assert "work" not in g and answer != other and all(line.split("|"))
+    g["work"] = dict(goal=goal, model=model, meaning=meaning, cue=cue, task=task,
+                     standard=standard, analysis=analysis, iraqi=iraqi, note=note)
+    # Append to keep previously stored question numbers stable.
+    g["q"].append(dict(k="G", t="transfer", ask=ask, a=answer, opts=[other], why=why))
+assert all("work" in g for g in gram)
 
 transcripts = json.loads((D / "transcripts.json").read_text(encoding="utf-8"))
 def spoken(text):
@@ -191,6 +216,16 @@ for d in dlg:
         for index, enabled in enumerate(d["clips"]):
             assert enabled == (A / f"{name}_{index}.mp3").is_file(), (name, index)
 assert {"o_" + x["id"] for x in listen} == {p.stem for p in A.glob("o_*.mp3")}
-course = dict(letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
+syllables = json.loads((D / "syllables.json").read_text(encoding="utf-8"))
+assert {v["id"] for v in syllables.values()} == {p.stem for p in A.glob("cv*.mp3")}
+assert all(0 <= v["start"] < v["end"] for v in syllables.values())
+decoding = {}
+for line in lines("decoding.txt"):
+    i, goal, models, parts, word, meaning, other, why, task, phrase, translation, tip = line.split("|")
+    assert i not in decoding and word != other and set(models.split()) <= syllables.keys()
+    decoding[i] = dict(goal=goal, models=models.split(), parts=parts, word=word, meaning=meaning, other=other, why=why, task=task,
+                       phrase=phrase, translation=translation, tip=tip)
+assert decoding.keys() == {r["id"] for r in read}
+course = dict(decoding=decoding, syllables=syllables, letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
 (D / "course.js").write_text("window.COURSE=" + json.dumps(course, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print({k: len(v) for k, v in course.items()}, "line clips", sum(sum(c or []) for c in audio["clips"].values()), "of", sum(len(d["lines"]) for d in dlg))

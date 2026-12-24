@@ -111,6 +111,9 @@ const examDue = () => !!state.quizzes.exam || state.log.length > 60 && Date.now(
 /* ---------- error map: groups mistakes by what they have in common, then builds a repair session ---------- */
 function family(c) {
   const p = c.split(':')
+  if (p[0] === 'cv') return ['تشخیص هجاها', 'cv']
+  if (p[0] === 'blend') return ['ترکیب صداها و روخوانی', 'blend']
+  if (p[0] === 'tone' || p[0] === 'context') return ['لحن و موقعیت در عراقی', 'tone']
   if (p[0] === 'g') { const g = C.gram.find(x => x.id === p[1]); return g && ['دستور: ' + g.title, 'g:' + g.id] }
   return { study: ['مقایسهٔ شواهد', 'study'], p: ['تقابل صدای ' + p[1], 'p:' + p[1]], h: ['شنیدن گفتار آزاد', 'h'], d: ['شنیدن و ساختن جملهٔ بغدادی', 'd'], v: ['واژهٔ بغدادی', 'v'], w: ['روخوانی واژه', 'w'], q: ['واژهٔ قرآنی', 'q'], r: ['ریشه و وزن', 'r'], m: ['صرف فعل', 'm'], t: ['فهم متن', 't'], b: ['مقایسهٔ گونه‌ها', 'b'], j: ['تجوید', 'j'], z: ['تغییر جمله', 'z'] }[p[0]] || null
 }

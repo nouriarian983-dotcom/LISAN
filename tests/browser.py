@@ -74,6 +74,93 @@ with sync_playwright() as p:
         }""", kind)
         assert snapshot == resumed, [(a, b) for a, b in zip(snapshot, resumed) if a != b]
     g.evaluate("state = fresh(); save(); go('home')")
+    # Resume the previous release's numeric positions and check review prompts in isolation.
+    assert g.evaluate("""() => {
+      const check = (ok, label) => { if (!ok) throw Error(label) }
+      state = fresh()
+      check(plan().every(x => x.kind === 'read'), 'Skipped sound foundations')
+      for (const [kind, id, index, concept] of [
+        ['read', '1', 2, 'w0:0'], ['gram', '1', 1, 'g:1:0']
+      ]) {
+        const key = kind + ':' + id
+        state.attempts[key] = {results: {[index]: 'solo'}, round: 0}
+        state.pos[key] = index
+        state = validateBackup(JSON.parse(JSON.stringify(state)))
+        openRun(kind, id)
+        check(current().c === concept && run.results[run.i] === 'solo', 'Changed legacy question')
+        actions.leave()
+        delete state.attempts[key]
+        delete state.pos[key]
+        openRun(kind, id)
+        check(state.attempts[key].layout === 2 && run.i === 0, 'Missing new layout')
+        actions.leave()
+      }
+      for (const g of C.gram) {
+        const qs = grammarWorkshop(g, 0).filter(s => s.q)
+        check(qs.length === g.q.length, 'Missing workshop question ' + g.id)
+        const prompt = askCard(qs.at(-1).q.c + '#G').ask
+        check(prompt.includes(esc(g.work.model)), 'Missing reference example ' + g.id)
+      }
+      const x = C.listen.find(x => x.level === 1 && x.id.startsWith('3'))
+      const key = 'listen:' + x.id
+      openRun('listen', x.id)
+      check($('.transcript') && $('#app').innerText.includes(x.ar), 'Beginner transcript')
+      actions.step(1)
+      run.heard = true
+      actions.answer(current().a)
+      check(state.log.at(-1).s === 'helped', 'Credited guided response as solo')
+      check(!askCard(current().c + '#L').ask.includes(x.ar), 'Review transcript leak')
+      for (const round of [1, 2]) {
+        state.done[key] = Array(round).fill(Date.now())
+        openRun('listen', x.id, 0)
+        check(!$('.transcript') && !!$('.keywords') === (round === 1), 'Transcript did not fade')
+      }
+      return true
+    }""")
+    for width, theme in [(360, 'dark'), (1280, 'light')]:
+        g.set_viewport_size({"width": width, "height": 800})
+        assert g.evaluate("""theme => {
+          state = fresh()
+          state.set.dark = theme === 'dark'
+          for (const [kind, id] of [['read','1'], ['speak','1.1'], ['gram','10'], ['listen','3c055']]) {
+            openRun(kind, id, 0)
+            if (document.documentElement.dataset.theme !== theme || document.documentElement.scrollWidth > innerWidth + 1)
+              throw Error('Theme or width: ' + kind)
+          }
+          return true
+        }""", theme)
+    g.set_viewport_size({"width": 390, "height": 800})
+    # Observe the scheduled notes at the actual answer, skip and completion entry points.
+    assert g.evaluate("""() => {
+      state = fresh()
+      openRun('gram', '1')
+      const expect = event => {
+        const tones = Array.from(playingChimes, t => t.frequency.value)
+        if (String(tones) !== String(chimes[event] || [])) throw Error('Sound ' + event)
+      }
+      while (!current()) actions.step(1)
+      actions.answer(current().opts[0])
+      expect('retry')
+      actions.answer(current().a)
+      expect('right')
+      actions.step(1)
+      while (!current()) actions.step(1)
+      actions.skipQ('skipped')
+      expect('skip')
+      actions.toggleEffects($('.effect-switch'))
+      feedbackSound('right')
+      expect('muted')
+      if (validateBackup(JSON.parse(localStorage.getItem(KEY))).set.effects) throw Error('Lost mute')
+      actions.toggleEffects($('.effect-switch'))
+      openRun('gram', '1', 0)
+      while (run) {
+        if (current()) actions.answer(current().a)
+        actions.step(1)
+      }
+      expect('finish')
+      return true
+    }""")
+    g.evaluate("state = fresh(); save(); go('home')")
     # Solve every step of every unit through the page's own controls.
     r = g.evaluate("""async () => {
       const wide = [], bad = [], count = {}, texts = []
@@ -92,12 +179,15 @@ with sync_playwright() as p:
           }
           actions.step(1)
         }
+        // Let the browser release detached steps and completed audio nodes between lessons.
+        await new Promise(resolve => setTimeout(resolve, 0))
         count[k] = (count[k] || 0) + (state.done[k + ':' + id] ? 1 : 0)
       }
       return {count, bad, wide}
     }""".replace("AUDIO_OK(q.audio)", "(window.AUDIO_INLINE ? AUDIO_INLINE[q.audio] : true)"))
     assert sum(r["count"].values()) == g.evaluate("C.dlg.length + C.listen.length + C.read.length + C.suras.length + C.gram.length + C.lex.length + C.texts.length + UNIT.verb.ids().length + C.research.length")
     print("units finished:", r["count"]); print("problems:", r["bad"][:20], "overflow:", r["wide"][:10])
+    assert not r["wide"] and not r["bad"], r
     pages = ["home", "path", "practice", "me", "gram", "heard", "errors", "journal", "lab/bridge", "lab/sand", "baghdad", "role/2.1", "shadow/2.1", "quran/1", "quran/2:255", "lab/root", "lab/root/علم", "lab/ety", "lab/ety/صرط", "lab/verb/كتب", "lab/verb/قول", "lab/sound", "lab/traps", "library", "library/text/hikma1", "library/sahifa/19", "tutor", "progress", "settings"]
     page_failures = []
     for x in pages:
@@ -111,12 +201,13 @@ with sync_playwright() as p:
       state = fresh()
       const check = (condition, msg) => { if (!condition) throw Error(msg) }
       openRun('gram','1')
+      const firstQuestionIndex = run.steps.findIndex(step => step.q)
       while (run) current() ? actions.skipQ('skipped') : actions.step(1)
       openRun('gram','1')
       actions.skipQ('flawed')
       while (run) current() ? actions.skipQ('skipped') : actions.step(1)
       check(viewArg.flagged === 1 && !Object.keys(state.cards).length, 'Flagged question scored')
-      check(!state.done['gram:1'] && state.pos['gram:1'] === 1, 'Skipped unit credited')
+      check(!state.done['gram:1'] && state.pos['gram:1'] === firstQuestionIndex, 'Skipped unit credited')
       openRun('gram','1')
       actions.answer('غلط')
       actions.leave()
@@ -129,7 +220,7 @@ with sync_playwright() as p:
       actions.leave()
       state = normalizeProgress(JSON.parse(localStorage.getItem(KEY)))
       openRun('gram','1')
-      check(run.i === 2, 'Lost resume')
+      check(run.i === firstQuestionIndex + 1, 'Lost resume')
       while (run) {
         if (current()) actions.answer(current().a)
         actions.step(1)
@@ -165,7 +256,7 @@ with sync_playwright() as p:
       check(state.exams.length === 1, 'Duplicate exam')
       actions.step(1)
       openRun('gram','2')
-      actions.step(1)
+      while (!current()) actions.step(1)
       actions.hint()
       actions.leave()
       openRun('gram','2')

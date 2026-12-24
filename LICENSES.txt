@@ -7,7 +7,11 @@ Iraqi dialogues (text and audio): Defense Language Institute, Iraqi Arabic, 1983
   The archive page states no explicit redistribution licence. Selected and adapted dialogues,
   edited audio from the tapes listed in data/tapes.json. Cut points are approximate.
 Iraqi free speech (audio/o_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab, https://huggingface.co/datasets/facebook/omnilingual-asr-corpus, CC BY 4.0.
-  Changes: 55 clips selected, loudness normalised, converted to MP3; transcripts respelled and cleaned of fillers. Speakers' city is not given by the source.
+  Changes: 72 clips selected, loudness normalised, converted to MP3; transcripts respelled and cleaned of fillers. Speakers' city is not given by the source.
+Syllables (audio/cv*.mp3): Arabic Speech Corpus, Nawar Halabi, https://en.arabicspeechcorpus.com/
+  CC BY 4.0 is stated on the publisher's download page, https://creativecommons.org/licenses/by/4.0/
+  The README inside the ZIP separately mentions commercial restrictions. Check with the owner before commercial use.
+  Cut from connected speech using phone labels, faded, level adjusted and encoded. Original utterance and seconds in data/syllables.json.
 Word recordings: Lingua Libre / Wikimedia Commons. Speaker, licence and link of every file are in data/audio.json ("credit").
 Sahifa and sermons: Arabic Wikisource, CC BY-SA.
 Offline Al-Fatiha (audio/verse1.mp3 through verse7.mp3): Atcovi, CC0, via Wikimedia Commons.

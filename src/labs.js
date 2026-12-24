@@ -111,7 +111,7 @@ actions.pickVerb = f => {
 const labTraps = () => '<p>واژه‌هایی که فارسی‌زبان گمان می‌کند می‌شناسد.</p>' + C.lex.filter(x => x.trap && x.trap !== '—').map(x => `<div class="line">${btn(rootLetters(x.root), 'go', ['lab', 'ety/' + x.root], 'chip')} ${esc(x.trap)}</div>`).join('') + (() => { const n = state.log.filter(e => e.why === 'persian'); return n.length ? '<h2>جاهایی که خودت علامت زدی «فارسی گولم زد»</h2>' + n.slice(-20).map(e => `<div class="line">${ar(e.a)} <small>پاسخ تو: ${esc(e.g)}</small></div>`).join('') : '' })()
 
 /* ---------- pronunciation: measured comparison, never a score ---------- */
-const labSound = () => `<p>برنامه بلندی، کشش و آهنگ دو صدا را کنار هم می‌گذارد. درستی مخرج، لهجه یا تجوید را اندازه نمی‌گیرد؛ آن را با گوش و در صورت امکان با معلم بسنج.</p><h2>صداهای نزدیک</h2>${C.pairs.map((p, i) => `<details class="card"><summary><b class="ar">${p.k.replace('/', ' / ')}</b> <small>${fa(p.items.length)} جفت</small></summary>${[...new Set(p.k.split('/'))].map(l => C.letters.find(x => x.l === l)).filter(Boolean).map(l => `<p>${ar(l.l)} ${esc(l.how)}</p>`).join('')}${p.items.map(e => `<div class="line">${e.map(x => ar(x.w) + say(x.id) + recorder(x.id, x.w)).join('')}</div>`).join('')}${btn('آزمون گوش', 'ear', [i], 'primary')}</details>`).join('')}<h2>ضبط‌های من</h2><div id="mine"></div>`
+const labSound = () => `<p>برنامه بلندی، کشش و آهنگ دو صدا را کنار هم می‌گذارد. درستی مخرج، لهجه یا تجوید را اندازه نمی‌گیرد؛ آن را با گوش و در صورت امکان با معلم بسنج.</p><details class="card"><summary>الفبا و حرکت‌ها • فصیح</summary><p>هر صدا برشی از گفتار پیوسته است. در مرز آن ممکن است بخشی از صدای کناری را بشنوی.</p>${C.letters.map(letterCard).join('')}</details><h2>صداهای نزدیک</h2>${C.pairs.map((p, i) => `<details class="card"><summary><b class="ar">${p.k.replace('/', ' / ')}</b> <small>${fa(p.items.length)} جفت</small></summary>${[...new Set(p.k.split('/'))].map(l => C.letters.find(x => x.l === l)).filter(Boolean).map(l => `<p>${ar(l.l)} ${esc(l.how)}</p>`).join('')}${p.items.map(e => `<div class="line">${e.map(x => ar(x.w) + say(x.id) + recorder(x.id, x.w)).join('')}</div>`).join('')}${btn('آزمون گوش', 'ear', [i], 'primary')}</details>`).join('')}<h2>ضبط‌های من</h2><div id="mine"></div>`
 UNIT.ear = { ids: () => [], info: i => ({ title: 'آزمون گوش • ' + C.pairs[i].k }), steps: i => [...Array(8)].map(() => ({ title: 'کدام بود؟', q: askPair(C.pairs[i]) })) }
 actions.ear = i => openRun('ear', i, 0)
 after.lab = async arg => {
@@ -138,6 +138,7 @@ actions.record = async (id, label, b) => {
     if (rec.m?.state === 'recording') rec.m.stop()
     return
   }
+  stopFeedback()
   stopAudio()
   const me = rec = {}
   let s, m
@@ -323,7 +324,7 @@ function validateBackup(raw) {
     check(dictionary(s.set))
     if (s.set.min !== undefined) check(dictionary(s.set.min) && Object.entries(s.set.min).every(([k, v]) =>
       Object.hasOwn(TRACKS, k) && countValue(v) && v <= 120))
-    for (const flag of ['translit', 'busy', 'arabic', 'memorize', 'dark']) {
+    for (const flag of ['translit', 'busy', 'arabic', 'memorize', 'dark', 'effects']) {
       if (s.set[flag] != null) check(typeof s.set[flag] === 'boolean')
     }
     if (s.set.rate !== undefined) check([0.7, 0.85, 1].includes(s.set.rate))
@@ -352,7 +353,8 @@ function validateBackup(raw) {
       const [root, tense] = id.split('-')
       check(verbMeaning(root) && Object.hasOwn(TENSE, tense))
     }
-    const steps = UNIT[kind].steps(id, draft.round ?? 0)
+    check(draft.layout == null || draft.layout === 2)
+    const steps = UNIT[kind].steps(id, draft.round ?? 0, draft.layout == null)
     check(s.pos[key] < steps.length && Object.keys(draft.results).every(i => steps[i]?.q))
     if (draft.round != null) check(countValue(draft.round))
     for (const flags of [draft.hints, draft.errors, draft.flagged]) {
@@ -458,7 +460,7 @@ async function commitBackup({ s, blobs }) {
 }
 views.settings = () => `<h1>تنظیمات</h1>${durable ? '' : '<p class="note bad">مرورگر ذخیره نمی‌کند. قبل از بستن، پشتیبان بگیر.</p>'}
 ${card('زمان روزانه', Object.entries(TRACKS).map(([k, t]) => `<label>${t.name} <input type="number" min="0" max="120" data-change="min" data-k="${k}" value="${state.set.min[k]}"> دقیقه</label>`).join(''))}
-${card('نمایش', `<label>اندازهٔ نوشته <input type="range" min="14" max="24" data-change="font" value="${state.set.font}"></label><label>پوسته <select data-change="dark">${[['', 'مثل دستگاه'], ['0', 'روشن'], ['1', 'تیره']].map(([v, t]) => `<option value="${v}" ${(state.set.dark == null ? '' : +state.set.dark + '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${[['translit', 'خواندن با حروف فارسی زیر متن'], ['arabic', 'محیط عربی: منو به عربی'], ['memorize', 'ابزار حفظ قرآن']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-change="flag" data-k="${k}" ${state.set[k] ? 'checked' : ''}> ${t}</label>`).join('')}<label>سرعت صدا <select data-change="rate">${[0.7, 0.85, 1].map(r => `<option ${r === state.set.rate ? 'selected' : ''} value="${r}">${fa(r, 2)}</option>`).join('')}</select></label>`)}
+${card('نمایش', `<label>اندازهٔ نوشته <input type="range" min="14" max="24" data-change="font" value="${state.set.font}"></label><label>پوسته <select data-change="dark">${[['', 'مثل دستگاه'], ['0', 'روشن'], ['1', 'تیره']].map(([v, t]) => `<option value="${v}" ${(state.set.dark == null ? '' : +state.set.dark + '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${[['effects', 'صدای پاسخ درست، تلاش دوباره، رد کردن و پایان درس'], ['translit', 'خواندن با حروف فارسی زیر متن'], ['arabic', 'محیط عربی: منو به عربی'], ['memorize', 'ابزار حفظ قرآن']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-change="flag" data-k="${k}" ${state.set[k] ? 'checked' : ''}> ${t}</label>`).join('')}<label>سرعت صدا <select data-change="rate">${[0.7, 0.85, 1].map(r => `<option ${r === state.set.rate ? 'selected' : ''} value="${r}">${fa(r, 2)}</option>`).join('')}</select></label>`)}
 ${card('پشتیبان', `<p>سابقه در همین مرورگر است. ماهی یک بار فایل پشتیبان بگیر و با همان فایل به دستگاه دیگر برو.</p><div class="row">${btn('دریافت پشتیبان', 'backup', [false], 'primary')}${btn('همراه ضبط‌ها و کتاب‌ها', 'backup', [true], 'quiet')}</div><label>بازیابی <input type="file" accept=".json" data-change="restore"></label><div id="inc">${incoming ? incomingView() : ''}</div>`)}
 ${card('شروع از نو', btn('پاک کردن همهٔ سابقه', 'wipe', [], 'danger'))}
 ${card('منابع و مجوزها', sources())}`
@@ -545,6 +547,7 @@ const sources = () => `<table><tr><th>بخش</th><th>منبع</th><th>مجوز</
 <tr><td>فاتحهٔ آفلاین</td><td>${link('https://commons.wikimedia.org/wiki/File:Chapter_1,_Al-Fatiha_(Murattal)_-_Recitation_of_the_Holy_Qur%27an.mp3', 'Atcovi، CC0')}</td><td>هفت برش ماشینی از ترتیل. روایت و مرز آیه‌ها تأیید تخصصی نشده است.</td></tr>
 <tr><td>تلاوت</td><td>محمود خلیل حصری، ${link('https://everyayah.com', 'EveryAyah')}</td><td>پخش برخط؛ در برنامه بسته‌بندی نشده</td></tr>
 <tr><td>گفت‌وگوی عراقی</td><td>${link('https://archive.org/details/DLI_Iraqi_Arabic_audio', 'DLI Iraqi Arabic, 1983')}</td><td>مجوز صریح بازنشر در صفحهٔ منبع نیامده است</td></tr>
+<tr><td>هجاهای فصیح</td><td>${link('https://en.arabicspeechcorpus.com/', 'Nawar Halabi • Arabic Speech Corpus')}</td><td>برش از گفتار و تنظیم بلندی. CC BY 4.0 طبق صفحهٔ انتشار. راهنمای داخل بسته برای استفادهٔ تجاری شرط جداگانه دارد.</td></tr>
 <tr><td>گفتار آزاد عراقی</td><td>${link('https://huggingface.co/datasets/facebook/omnilingual-asr-corpus', 'Meta Omnilingual ASR Corpus، بخش acm_Arab')}</td><td>CC BY 4.0؛ برش، یکسان‌سازی بلندی و املای متن از ماست. شهر گوینده‌ها در منبع نیامده</td></tr>
 <tr><td>واژه‌های عربی</td><td>${link('https://lingualibre.org', 'Lingua Libre')} در ویکی‌انبار</td><td>برای هر فایل جدا</td></tr>
 <tr><td>صحیفه و خطبه‌ها</td><td>${link('https://ar.wikisource.org', 'ویکی‌نبشتهٔ عربی')}</td><td>CC BY-SA</td></tr></table>

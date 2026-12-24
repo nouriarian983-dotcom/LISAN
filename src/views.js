@@ -1,6 +1,9 @@
 'use strict'
 const SURA = 'الفاتحة البقرة آل_عمران النساء المائدة الأنعام الأعراف الأنفال التوبة يونس هود يوسف الرعد إبراهيم الحجر النحل الإسراء الكهف مريم طه الأنبياء الحج المؤمنون النور الفرقان الشعراء النمل القصص العنكبوت الروم لقمان السجدة الأحزاب سبأ فاطر يس الصافات ص الزمر غافر فصلت الشورى الزخرف الدخان الجاثية الأحقاف محمد الفتح الحجرات ق الذاريات الطور النجم القمر الرحمن الواقعة الحديد المجادلة الحشر الممتحنة الصف الجمعة المنافقون التغابن الطلاق التحريم الملك القلم الحاقة المعارج نوح الجن المزمل المدثر القيامة الإنسان المرسلات النبأ النازعات عبس التكوير الانفطار المطففين الانشقاق البروج الطارق الأعلى الغاشية الفجر البلد الشمس الليل الضحى الشرح التين العلق القدر البينة الزلزلة العاديات القارعة التكاثر العصر الهمزة الفيل قريش الماعون الكوثر الكافرون النصر المسد الإخلاص الفلق الناس'.split(' ').map(s => s.replace('_', ' '))
 const ICON = {
+  speaker: 'M4 9h4l5-5v16l-5-5H4zM16 8q4 4 0 8M19 5q7 7 0 14',
+  silent: 'M4 9h4l5-5v16l-5-5H4zM16 9l6 6M22 9l-6 6',
+  check: 'M4 12l5 5L20 6', retry: 'M4 5v6h6M4 11a8 8 0 1 1 2 7',
   home: 'M3 11 12 4l9 7v9h-6v-6H9v6H3z', practice: 'M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v6H4zM13 14h7v6h-7z', quran: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',
   library: 'M5 4h4v16H5zM10 4h4v16h-4zM15.5 5l3.8-1 3 15-3.800 1z', me: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-5 4-7 8-7s8 2 8 7z',
   speak: 'M4 5h16v11h-8l-5 4v-4H4z', listen: 'M5 14v-2a7 7 0 0 1 14 0v2M4 14h4v6H4zM16 14h4v6h-4z', read: 'M4 19 9 6l5 13M6 15h6M16 9h5M18.500 9v10', sura: 'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',
@@ -27,6 +30,7 @@ function go(name, arg = null, keep) {
 function draw() {
   document.documentElement.dataset.theme = state.set.dark == null ? '' : state.set.dark ? 'dark' : 'light'
   document.body.classList.toggle('running', view === 'run')
+  document.body.dataset.lesson = view === 'run' ? run?.kind || '' : ''
   document.documentElement.style.fontSize = state.set.font + 'px'
   $('#nav').innerHTML = NAV.map(([v, f, a]) => btn(icon(v) + '<span>' + (state.set.arabic ? a : f) + '</span>', 'go', [v], (PARENT[view] || view) === v ? 'on' : '')).join('')
   $('#nav .on')?.setAttribute('aria-current', 'page')
@@ -61,7 +65,7 @@ function home() {
   }).join('')
   return '<h1 class="sr">' + (state.set.arabic ? 'أهلًا وسهلًا' : 'خانه') + '</h1><div class="stats"><div><b>' + fa(streak()) + '</b><small>روز تمرین در زنجیره</small></div><div class="goal">' + ring(xp / goal) + '<span><b>' + fa(xp) + '</b><small>از ' + fa(goal) + ' امتیاز امروز</small></span></div><div><b>' + fa(dueCards().length) + '</b><small>آمادهٔ مرور</small></div></div>' +
   resume + '<div class="dashboard">' +
-  (next ? '<section class="hero lead"><small>' + (first ? 'درس اول' : 'قدم بعدی') + ' • حدود ' + fa(next.min) + ' دقیقه' + '</small><h2>' + esc(UNIT[next.kind].info(next.id).title) + '</h2><p>' + (hello || esc(next.why)) + '</p><div class="row">' + btn(next.resume ? 'ادامه' : 'شروع', 'open', [next.kind, next.id], 'primary big-btn') + (first ? btn('کمی بلدم، سطحم را بسنج', 'open', ['place', 'now'], 'quiet') : '') + '</div></section>' : card('تمرین آزاد', '<p>با زمان باقی‌مانده می‌توانی درسی را به انتخاب خودت مرور کنی.</p>' + btn('انتخاب تمرین', 'go', ['practice'], 'primary'))) +
+  (next ? '<section class="hero lead"><div class="hero-icon">' + icon(next.kind) + '</div><small>' + (first ? 'درس اول' : 'قدم بعدی') + ' • حدود ' + fa(next.min) + ' دقیقه' + '</small><h2>' + esc(UNIT[next.kind].info(next.id).title) + '</h2><p>' + (first ? esc(next.why) : hello || esc(next.why)) + '</p><div class="row">' + btn(next.resume ? 'ادامه' : 'شروع', 'open', [next.kind, next.id], 'primary big-btn') + (first ? btn('کمی بلدم، سطحم را بسنج', 'open', ['place', 'now'], 'quiet') : '') + '</div></section>' : card('تمرین آزاد', '<p>با زمان باقی‌مانده می‌توانی درسی را به انتخاب خودت مرور کنی.</p>' + btn('انتخاب تمرین', 'go', ['practice'], 'primary'))) +
   (examDue() && !active.includes('exam') ? '<div class="item" style="--c:var(--gold)"><span class="dot">' + icon('exam') + '</span><div class="grow"><b>آزمون هفتگی آماده است</b><small>با تمرین‌های درس‌های گذشته</small></div>' + btn('شروع', 'open', ['exam', 'now']) + '</div>' : '') +
   '<details class="today" open><summary><b>برنامهٔ امروز</b> <small>' + fa(used) + ' از ' + fa(limit) + ' دقیقهٔ تقریبی</small></summary>' + (limit ? '<progress aria-label="زمان تقریبی تمرین" value="' + Math.min(used, limit) + '" max="' + limit + '"></progress>' : '') + (P.length ? P.map(row).join('') : '<p>برای زمان باقی‌مانده درس دیگری پیشنهاد نشده. می‌توانی آزادانه تمرین کنی.</p>') + btn(state.set.busy ? 'برنامهٔ کامل' : 'امروز وقت کم دارم', 'busy', [], 'quiet') + '</details></div>' + continuing + path()
 }
@@ -77,7 +81,11 @@ const heardIds = n => C.listen.filter(x => x.level === n).map(x => x.id)
 const STAGES = () => {
   const d = C.dlg.map(x => x.id)
   return [
-    ['L0', 'حرف‌ها و اولین گفت‌وگو', weave([['read', C.read.map(r => r.id)], ['speak', d.slice(0, 5)], ['gram', gramIds('L0')]])],
+    ['L0', 'از اولین صدا تا احوال‌پرسی', [
+      ...C.read.slice(0, 10).map(r => ['read', r.id]),
+      ['speak', d[0]], ['read', '11'], ['read', '12'],
+      ...weave([['gram', gramIds('L0')], ['speak', d.slice(1, 5)], ['read', ['13', '14']]])
+    ]],
     ['L1', 'جملهٔ ساده و زندگی روزمره', weave([['gram', gramIds('L1')], ['speak', d.slice(5, 17)], ['listen', heardIds(1)], ['sura', C.suras.map(x => x.id)]])],
     ['L2', 'فعل، اعراب و گفتار آزاد', weave([['gram', gramIds('L2')], ['speak', d.slice(17)], ['listen', heardIds(2)], ['root', C.lex.map(x => x.root)]])],
     ['L3', 'بلاغت، متن و شنیدن بی‌کمک', weave([['gram', gramIds('L3')], ['listen', heardIds(3)], ['text', C.texts.filter(x => !x.dua).map(x => x.id)]])],
@@ -91,7 +99,28 @@ function path() {
     const n1 = U.filter(u => state.done[u.join(':')]).length
     const skipped = U.filter(u => state.skip[u.join(':')] && !state.done[u.join(':')]).length
     const at = U.findIndex(u => !did(u.join(':')))
-    return '<details class="stage s' + n + '" ' + (n === cur ? 'open' : '') + '><summary><span><small>' + l + '</small><b>' + t + '</b></span><small>' + fa(n1) + ' از ' + fa(U.length) + (skipped ? ' • ' + fa(skipped) + ' معاف' : '') + '</small></summary><div class="trail">' + U.map((u, i) => { const k = u.join(':'), c = state.done[k] ? 'ok' : state.skip[k] ? 'pass' : i === at ? 'now' : ''; return '<button class="node ' + c + '" style="--c:' + TRACKS[UNIT[u[0]].track].color + ';--x:' + Math.round(Math.sin(i * 0.9) * 100) / 100 + '" data-do="open" data-a="' + esc(JSON.stringify(u)) + '"><span class="disc">' + icon(u[0]) + '</span><span class="cap">' + esc(short(u)) + (c === 'pass' ? '<small>تعیین سطح</small>' : c === 'ok' ? '<small>تکمیل شد</small>' : state.pos[k] ? '<small>نیمه‌کاره</small>' : '') + '</span></button>' }).join('') + '</div></details>'
+    const sections = n ? {} : {
+      0: 'صدا و خط • از هجا تا اولین کلمه',
+      4: 'تمرین دهان و گوش • صداهای نزدیک',
+      10: 'ورود به مکالمه • سلام، وصل و وقف',
+      13: 'جمله‌های کوتاه • سؤال و جواب'
+    }
+    const nodes = U.map((u, i) => {
+      const key = u.join(':')
+      const status = state.done[key] ? 'ok' : state.skip[key] ? 'pass' : i === at && n === cur ? 'now' : ''
+      const label = { pass: 'تعیین سطح', ok: 'تکمیل شد', now: 'گام بعد' }[status]
+      const hint = state.pos[key] ? 'نیمه‌کاره' : label
+      const chapter = sections[i] ? '<h3>' + sections[i] + '</h3>' : ''
+      const content = '<span class="disc">' + icon(u[0]) + '</span><span class="cap">' + esc(short(u)) +
+        (hint ? '<small>' + hint + '</small>' : '') + '</span>'
+      return chapter + '<button class="node ' + status + '" style="--c:' + TRACKS[UNIT[u[0]].track].color +
+        ';--x:' + Math.round(Math.sin(i * .9) * 100) / 100 + '" data-do="open" data-a="' +
+        esc(JSON.stringify(u)) + '">' + content + '</button>'
+    }).join('')
+    const progress = fa(n1) + ' از ' + fa(U.length) + (skipped ? ' • ' + fa(skipped) + ' معاف' : '')
+    return '<details class="stage s' + n + '" ' + (n === cur ? 'open' : '') +
+      '><summary><span><small>' + l + '</small><b>' + t + '</b></span><small>' + progress +
+      '</small></summary><div class="trail">' + nodes + '</div></details>'
   }).join('') + '<section class="card"><b>پژوهش مستقل</b><p>یک ریشه را در دو آیه بررسی کن. تفاوت معنا را با شاهد در یادداشت‌ها بنویس و برای ادعای تاریخی منبع و درجهٔ اطمینان ذکر کن.</p>' + btn('کتابخانه', 'go', ['library']) + ' ' + btn('کاوش ریشه', 'go', ['lab', 'root']) + '</section>'
 }
 views.path = home
@@ -109,7 +138,7 @@ function searchLessons(value) {
     for (const [kind, id] of units) {
       const source = { gram: C.gram, speak: C.dlg, listen: C.listen, read: C.read, sura: C.suras, root: C.lex, text: C.texts, research: C.research }[kind]
       const lesson = source.find(x => (x.id || x.root) === id)
-      const extra = [lesson.ch, lesson.ctx, lesson.vocab, lesson.ph, lesson.ar, lesson.letters, lesson.fam,
+      const extra = [lesson.ch, lesson.ctx, Object.values(lesson.scene || {}), Object.values(lesson.work || {}), lesson.vocab, lesson.ph, lesson.ar, lesson.letters, lesson.fam,
         lesson.lines, lesson.words, lesson.ex, lesson.text, lesson.rule, lesson.w, lesson.fa, lesson.ref, lesson.prompt, lesson.id, Array.isArray(lesson.q) ? lesson.q.map(q => q.ask) : lesson.q]
       if (kind === 'sura') extra.push(...QURAN.suras[+id - 1].map(verse => simple(verse[0])))
       const title = UNIT[kind].info(id).title
@@ -136,11 +165,16 @@ views.practice = () => {
 const CHAPTERS = { پایه: 'جملهٔ بدون فعل، ضمیر، اضافه', فعل: 'گذشته، حال، نفی، باب‌ها، معتل', اسم: 'جمع، مشتق، مصدر، غیرمنصرف', جمله: 'إنّ و كان، شرط، موصول، حال', بغدادی: 'دستور گفتار بغداد', بلاغت: 'تقدیم، تشبیه، خبر و انشا' }
 const unitRow = (k, id, sub = '') => '<div class="item" style="--c:' + TRACKS[UNIT[k].track].color + '"><span class="dot">' + (state.done[k + ':' + id] ? '✓' : icon(k)) + '</span><div class="grow"><b>' + esc(short([k, id])) + '</b><small>' + sub + '</small></div>' + btn(state.pos[k + ':' + id] ? 'ادامه' : 'درس', 'open', [k, id]) + '</div>'
 views.gram = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>دستور زبان</h1><p>بعد از خواندن قاعده، جمله بساز، غلط پیدا کن، نقش واژه‌ها را تشخیص بده و حرکت آخر را در بافت انتخاب کن و شکل تازهٔ جمله را بنویس.</p>' + btn('جدول و تمرین صرف فعل', 'go', ['lab', 'verb/كتب']) + Object.entries(CHAPTERS).map(([ch, t]) => { const G = C.gram.filter(g => g.ch === ch), n = G.filter(g => did('gram:' + g.id)).length; return '<details class="card" ' + (n < G.length && n ? 'open' : '') + '><summary><b>' + ch + '</b> <small>' + t + ' • ' + fa(n) + ' از ' + fa(G.length) + '</small></summary>' + G.map(g => unitRow('gram', g.id, g.level + ' • ' + fa(g.q.length) + ' تمرین')).join('') + '</details>' }).join('')
-views.heard = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>شنیدن گفتار آزاد</h1><p>گویندگان عراقی‌اند، ولی منبع شهرشان را ننوشته است. بیشتر ضبط‌ها از یک گوینده است.</p>' + [1, 2, 3].map(n => '<h2>' + ['', 'کوتاه و روشن', 'میانه', 'تند یا طولانی'][n] + '</h2>' + heardIds(n).map(id => unitRow('listen', id, esc(C.listen.find(x => x.id === id).q))).join('')).join('')
+views.heard = () => btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>شنیدن گفتار آزاد</h1><p>گویندگان عراقی‌اند، ولی منبع شهرشان را ننوشته است. در دور دوم، کمک یک پله کمتر می‌شود. در مرور و آزمون ابتدا فقط صدا را می‌شنوی.</p>' + [1, 2, 3].map(n => '<h2>' + ['', 'کوتاه و روشن', 'میانه', 'تند یا طولانی'][n] + '</h2>' + heardIds(n).map(id => {
+  const key = 'listen:' + id
+  const round = state.attempts[key]?.round ?? state.done[key]?.length ?? 0
+  const help = ['', 'همراه متن', 'واژه‌های کلیدی', 'بدون متن'][Math.min(3, n + round)]
+  return unitRow('listen', id, 'گویندهٔ ' + fa(id[0]) + ' • ' + help)
+}).join('')).join('')
 views.me = () => '<h1>من</h1><div class="stats"><div><b>' + fa(streak()) + '</b><small>روز تمرین در زنجیره</small></div><div><b>' + fa(xpOf(state.log)) + '</b><small>امتیاز کل</small></div><div><b>' + fa(Object.keys(state.done).length) + '</b><small>درس تمام‌شده</small></div></div><div class="tiles">' + tile('exam', 'پیشرفت', 'شش مهارت جدا', 'go', ['progress'], TRACKS.form.color) + tile('repair', 'نقشهٔ خطاها', 'ضعف‌ها و تعمیر', 'go', ['errors'], TRACKS.review.color) + tile('journal', 'دفتر روزانه', 'نوشته‌های من', 'go', ['journal'], TRACKS.speak.color) + tile('settings', 'تنظیمات', 'پشتیبان، نمایش، منابع', 'go', ['settings'], TRACKS.quran.color) + '</div>' + (state.exams.length ? card('آزمون‌های هفتگی', state.exams.slice(-6).reverse().map(e => '<div class="line"><small>' + new Date(e.t).toLocaleDateString('fa-IR') + '</small> ' + Object.entries(e.by).map(([k, v]) => SKILLS[k] + ' ' + fa(v[0]) + '/' + fa(v[1])).join(' • ') + '</div>').join('')) : '')
 
 /* ---------- Baghdadi ---------- */
-views.baghdad = () => `${btn('← تمرین', 'go', ['practice'], 'quiet')}<h1>بغدادی</h1><p>گفت‌وگوها از دورهٔ عربی عراقی DLI (۱۹۸۳) است. گویندگان انسانی‌اند. زبان چهل سال پیش است و در بغداد امروز بعضی عبارت‌ها رسمی‌تر یا قدیمی‌تر شنیده می‌شوند.</p>
+views.baghdad = () => `${btn('← تمرین', 'go', ['practice'], 'quiet')}<h1>بغدادی</h1><p>تمرین‌های گفتار امروز تألیفی‌اند. نوارها و گفت‌وگوهای اصلی از دورهٔ عربی عراقی DLI (۱۹۸۳) است. گویندگان انسانی‌اند. زبان چهل سال پیش است و در بغداد امروز بعضی عبارت‌ها رسمی‌تر یا قدیمی‌تر شنیده می‌شوند.</p>
 ${recallCard()}
 ${C.dlg.map(d => `<div class="item" style="--c:${TRACKS.speak.color}"><div class="grow"><b>${esc(d.title)}</b><small>${esc(d.ctx)}</small><small>${d.clips ? fa(d.clips.filter(Boolean).length) + ' برش صوتی از ' + fa(d.lines.length) + ' سطر' : 'فقط متن'}</small></div>${d.clips ? btn('سایه‌خوانی', 'go', ['shadow', d.id], 'quiet') + btn('نقش', 'go', ['role', d.id], 'quiet') : btn('نقش متنی', 'go', ['role', d.id], 'quiet')}${btn('درس', 'open', ['speak', d.id])}</div>`).join('')}
 ${card('صرف فعل در بغدادی', baghdadiVerbs())}

@@ -1,0 +1,992 @@
+{
+  "أَ": {
+    "id": "cv00_a",
+    "source": "ARA NORM  0054",
+    "start": 2.9204,
+    "end": 3.09
+  },
+  "إِ": {
+    "id": "cv00_i",
+    "source": "ARA NORM  1003",
+    "start": 4.727,
+    "end": 4.888
+  },
+  "أُ": {
+    "id": "cv00_u",
+    "source": "ARA NORM  0389",
+    "start": 2.147,
+    "end": 2.298
+  },
+  "بَ": {
+    "id": "cv01_a",
+    "source": "ARA NORM  0076",
+    "start": 13.8138,
+    "end": 13.9929
+  },
+  "بِ": {
+    "id": "cv01_i",
+    "source": "ARA NORM  1084",
+    "start": 12.997,
+    "end": 13.158
+  },
+  "بُ": {
+    "id": "cv01_u",
+    "source": "ARA NORM  1005",
+    "start": 4.677,
+    "end": 4.838
+  },
+  "بَا": {
+    "id": "cv01_aa",
+    "source": "ARA NORM  0023",
+    "start": 9.3946,
+    "end": 9.6349
+  },
+  "بِي": {
+    "id": "cv01_ii",
+    "source": "ARA NORM  0466",
+    "start": 21.017,
+    "end": 21.248
+  },
+  "بُو": {
+    "id": "cv01_uu",
+    "source": "ARA NORM  0957",
+    "start": 5.247,
+    "end": 5.478
+  },
+  "تَ": {
+    "id": "cv02_a",
+    "source": "ARA NORM  1032",
+    "start": 0.087,
+    "end": 0.258
+  },
+  "تِ": {
+    "id": "cv02_i",
+    "source": "ARA NORM  1749",
+    "start": 3.337,
+    "end": 3.528
+  },
+  "تُ": {
+    "id": "cv02_u",
+    "source": "ARA NORM  1503",
+    "start": 3.497,
+    "end": 3.688
+  },
+  "تَا": {
+    "id": "cv02_aa",
+    "source": "ARA NORM  0921",
+    "start": 10.907,
+    "end": 11.168
+  },
+  "تِي": {
+    "id": "cv02_ii",
+    "source": "ARA NORM  1625",
+    "start": 0.087,
+    "end": 0.378
+  },
+  "تُو": {
+    "id": "cv02_uu",
+    "source": "ARA NORM  0179",
+    "start": 3.6088,
+    "end": 3.8204
+  },
+  "ثَ": {
+    "id": "cv03_a",
+    "source": "ARA NORM  0034",
+    "start": 3.1597,
+    "end": 3.3454
+  },
+  "ثِ": {
+    "id": "cv03_i",
+    "source": "ARA NORM  1073",
+    "start": 0.067,
+    "end": 0.228
+  },
+  "ثُ": {
+    "id": "cv03_u",
+    "source": "ARA NORM  0270",
+    "start": 0.267,
+    "end": 0.458
+  },
+  "ثَا": {
+    "id": "cv03_aa",
+    "source": "ARA NORM  0988",
+    "start": 14.327,
+    "end": 14.598
+  },
+  "ثِي": {
+    "id": "cv03_ii",
+    "source": "ARA NORM  0482",
+    "start": 2.367,
+    "end": 2.668
+  },
+  "ثُو": {
+    "id": "cv03_uu",
+    "source": "ARA NORM  1629",
+    "start": 6.807,
+    "end": 7.068
+  },
+  "جَ": {
+    "id": "cv04_a",
+    "source": "ARA NORM  0416",
+    "start": 9.827,
+    "end": 9.978
+  },
+  "جِ": {
+    "id": "cv04_i",
+    "source": "ARA NORM  0039",
+    "start": 2.9778,
+    "end": 3.1575
+  },
+  "جُ": {
+    "id": "cv04_u",
+    "source": "ARA NORM  1436",
+    "start": 3.867,
+    "end": 4.028
+  },
+  "جَا": {
+    "id": "cv04_aa",
+    "source": "ARA NORM  0997",
+    "start": 13.677,
+    "end": 13.948
+  },
+  "جِي": {
+    "id": "cv04_ii",
+    "source": "ARA NORM  0076",
+    "start": 16.967,
+    "end": 17.223
+  },
+  "جُو": {
+    "id": "cv04_uu",
+    "source": "ARA NORM  0543",
+    "start": 2.827,
+    "end": 3.078
+  },
+  "حَ": {
+    "id": "cv05_a",
+    "source": "ARA NORM  0397",
+    "start": 6.857,
+    "end": 7.038
+  },
+  "حِ": {
+    "id": "cv05_i",
+    "source": "ARA NORM  0387",
+    "start": 4.067,
+    "end": 4.278
+  },
+  "حُ": {
+    "id": "cv05_u",
+    "source": "ARA NORM  0187",
+    "start": 2.112,
+    "end": 2.316
+  },
+  "حَا": {
+    "id": "cv05_aa",
+    "source": "ARA NORM  0089",
+    "start": 1.5232,
+    "end": 1.8111
+  },
+  "حِي": {
+    "id": "cv05_ii",
+    "source": "ARA NORM  0173",
+    "start": 6.3044,
+    "end": 6.5655
+  },
+  "حُو": {
+    "id": "cv05_uu",
+    "source": "ARA NORM  0203",
+    "start": 1.0903,
+    "end": 1.363
+  },
+  "خَ": {
+    "id": "cv06_a",
+    "source": "ARA NORM  0362",
+    "start": 3.417,
+    "end": 3.598
+  },
+  "خِ": {
+    "id": "cv06_i",
+    "source": "ARA NORM  0596",
+    "start": 9.627,
+    "end": 9.798
+  },
+  "خُ": {
+    "id": "cv06_u",
+    "source": "ARA NORM  1446",
+    "start": 0.097,
+    "end": 0.258
+  },
+  "خَا": {
+    "id": "cv06_aa",
+    "source": "ARA NORM  0036",
+    "start": 0.0806,
+    "end": 0.3578
+  },
+  "خِي": {
+    "id": "cv06_ii",
+    "source": "ARA NORM  0850",
+    "start": 0.107,
+    "end": 0.308
+  },
+  "خُو": {
+    "id": "cv06_uu",
+    "source": "ARA NORM  1448",
+    "start": 0.077,
+    "end": 0.368
+  },
+  "دَ": {
+    "id": "cv07_a",
+    "source": "ARA NORM  0076",
+    "start": 14.8643,
+    "end": 15.0319
+  },
+  "دِ": {
+    "id": "cv07_i",
+    "source": "ARA NORM  0968",
+    "start": 0.767,
+    "end": 0.938
+  },
+  "دُ": {
+    "id": "cv07_u",
+    "source": "ARA NORM  0146",
+    "start": 0.637,
+    "end": 0.798
+  },
+  "دَا": {
+    "id": "cv07_aa",
+    "source": "ARA NORM  0090",
+    "start": 2.6887,
+    "end": 2.928
+  },
+  "دِي": {
+    "id": "cv07_ii",
+    "source": "ARA NORM  0349",
+    "start": 8.237,
+    "end": 8.478
+  },
+  "دُو": {
+    "id": "cv07_uu",
+    "source": "ARA NORM  0446",
+    "start": 14.417,
+    "end": 14.668
+  },
+  "ذَ": {
+    "id": "cv08_a",
+    "source": "ARA NORM  0993",
+    "start": 0.137,
+    "end": 0.308
+  },
+  "ذِ": {
+    "id": "cv08_i",
+    "source": "ARA NORM  0214",
+    "start": 28.8633,
+    "end": 29.0376
+  },
+  "ذُ": {
+    "id": "cv08_u",
+    "source": "ARA NORM  0852",
+    "start": 0.137,
+    "end": 0.348
+  },
+  "ذَا": {
+    "id": "cv08_aa",
+    "source": "ARA NORM  0876",
+    "start": 0.107,
+    "end": 0.348
+  },
+  "ذِي": {
+    "id": "cv08_ii",
+    "source": "ARA NORM  0534",
+    "start": 5.007,
+    "end": 5.258
+  },
+  "ذُو": {
+    "id": "cv08_uu",
+    "source": "ARA NORM  1460",
+    "start": 0.107,
+    "end": 0.418
+  },
+  "رَ": {
+    "id": "cv09_a",
+    "source": "ARA NORM  0168",
+    "start": 7.027,
+    "end": 7.1915
+  },
+  "رِ": {
+    "id": "cv09_i",
+    "source": "ARA NORM  1062",
+    "start": 2.297,
+    "end": 2.458
+  },
+  "رُ": {
+    "id": "cv09_u",
+    "source": "ARA NORM  1087",
+    "start": 2.617,
+    "end": 2.768
+  },
+  "رَا": {
+    "id": "cv09_aa",
+    "source": "ARA NORM  0010",
+    "start": 0.5531,
+    "end": 0.7991
+  },
+  "رِي": {
+    "id": "cv09_ii",
+    "source": "ARA NORM  0129",
+    "start": 8.737,
+    "end": 8.968
+  },
+  "رُو": {
+    "id": "cv09_uu",
+    "source": "ARA NORM  0358",
+    "start": 4.097,
+    "end": 4.328
+  },
+  "زَ": {
+    "id": "cv10_a",
+    "source": "ARA NORM  0661",
+    "start": 3.127,
+    "end": 3.318
+  },
+  "زِ": {
+    "id": "cv10_i",
+    "source": "ARA NORM  0429",
+    "start": 6.697,
+    "end": 6.928
+  },
+  "زُ": {
+    "id": "cv10_u",
+    "source": "ARA NORM  1673",
+    "start": 0.107,
+    "end": 0.298
+  },
+  "زَا": {
+    "id": "cv10_aa",
+    "source": "ARA NORM  1096",
+    "start": 2.877,
+    "end": 3.118
+  },
+  "زِي": {
+    "id": "cv10_ii",
+    "source": "ARA NORM  1677",
+    "start": 0.117,
+    "end": 0.418
+  },
+  "زُو": {
+    "id": "cv10_uu",
+    "source": "ARA NORM  1675",
+    "start": 0.117,
+    "end": 0.418
+  },
+  "سَ": {
+    "id": "cv11_a",
+    "source": "ARA NORM  0189",
+    "start": 8.213,
+    "end": 8.4019
+  },
+  "سِ": {
+    "id": "cv11_i",
+    "source": "ARA NORM  0214",
+    "start": 11.6527,
+    "end": 11.8819
+  },
+  "سُ": {
+    "id": "cv11_u",
+    "source": "ARA NORM  1482",
+    "start": 4.157,
+    "end": 4.348
+  },
+  "سَا": {
+    "id": "cv11_aa",
+    "source": "ARA NORM  0158",
+    "start": 5.0423,
+    "end": 5.3081
+  },
+  "سِي": {
+    "id": "cv11_ii",
+    "source": "ARA NORM  0925",
+    "start": 7.267,
+    "end": 7.558
+  },
+  "سُو": {
+    "id": "cv11_uu",
+    "source": "ARA NORM  1484",
+    "start": 0.107,
+    "end": 0.428
+  },
+  "شَ": {
+    "id": "cv12_a",
+    "source": "ARA NORM  1688",
+    "start": 0.097,
+    "end": 0.308
+  },
+  "شِ": {
+    "id": "cv12_i",
+    "source": "ARA NORM  1014",
+    "start": 7.457,
+    "end": 7.698
+  },
+  "شُ": {
+    "id": "cv12_u",
+    "source": "ARA NORM  1689",
+    "start": 0.097,
+    "end": 0.248
+  },
+  "شَا": {
+    "id": "cv12_aa",
+    "source": "ARA NORM  0961",
+    "start": 8.657,
+    "end": 8.948
+  },
+  "شِي": {
+    "id": "cv12_ii",
+    "source": "ARA NORM  0964",
+    "start": 31.337,
+    "end": 31.578
+  },
+  "شُو": {
+    "id": "cv12_uu",
+    "source": "ARA NORM  1691",
+    "start": 0.117,
+    "end": 0.408
+  },
+  "صَ": {
+    "id": "cv13_a",
+    "source": "ARA NORM  1514",
+    "start": 3.867,
+    "end": 4.058
+  },
+  "صِ": {
+    "id": "cv13_i",
+    "source": "ARA NORM  0935",
+    "start": 4.887,
+    "end": 5.128
+  },
+  "صُ": {
+    "id": "cv13_u",
+    "source": "ARA NORM  1498",
+    "start": 4.417,
+    "end": 4.598
+  },
+  "صَا": {
+    "id": "cv13_aa",
+    "source": "ARA NORM  0171",
+    "start": 1.8432,
+    "end": 2.104
+  },
+  "صِي": {
+    "id": "cv13_ii",
+    "source": "ARA NORM  0290",
+    "start": 8.197,
+    "end": 8.518
+  },
+  "صُو": {
+    "id": "cv13_uu",
+    "source": "ARA NORM  1758",
+    "start": 3.707,
+    "end": 3.968
+  },
+  "ضَ": {
+    "id": "cv14_a",
+    "source": "ARA NORM  1703",
+    "start": 0.097,
+    "end": 0.288
+  },
+  "ضِ": {
+    "id": "cv14_i",
+    "source": "ARA NORM  0504",
+    "start": 2.027,
+    "end": 2.198
+  },
+  "ضُ": {
+    "id": "cv14_u",
+    "source": "ARA NORM  1704",
+    "start": 0.097,
+    "end": 0.298
+  },
+  "ضَا": {
+    "id": "cv14_aa",
+    "source": "ARA NORM  0148",
+    "start": 3.557,
+    "end": 3.818
+  },
+  "ضِي": {
+    "id": "cv14_ii",
+    "source": "ARA NORM  1707",
+    "start": 0.087,
+    "end": 0.408
+  },
+  "ضُو": {
+    "id": "cv14_uu",
+    "source": "ARA NORM  0323",
+    "start": 2.267,
+    "end": 2.538
+  },
+  "طَ": {
+    "id": "cv15_a",
+    "source": "ARA NORM  0961",
+    "start": 1.997,
+    "end": 2.188
+  },
+  "طِ": {
+    "id": "cv15_i",
+    "source": "ARA NORM  0158",
+    "start": 14.3568,
+    "end": 14.5427
+  },
+  "طُ": {
+    "id": "cv15_u",
+    "source": "ARA NORM  0519",
+    "start": 1.377,
+    "end": 1.558
+  },
+  "طَا": {
+    "id": "cv15_aa",
+    "source": "ARA NORM  0012",
+    "start": 1.3813,
+    "end": 1.6501
+  },
+  "طِي": {
+    "id": "cv15_ii",
+    "source": "ARA NORM  1051",
+    "start": 3.197,
+    "end": 3.468
+  },
+  "طُو": {
+    "id": "cv15_uu",
+    "source": "ARA NORM  0016",
+    "start": 5.1179,
+    "end": 5.3742
+  },
+  "ظَ": {
+    "id": "cv16_a",
+    "source": "ARA NORM  0987",
+    "start": 9.067,
+    "end": 9.258
+  },
+  "ظِ": {
+    "id": "cv16_i",
+    "source": "ARA NORM  0159",
+    "start": 3.3938,
+    "end": 3.6164
+  },
+  "ظُ": {
+    "id": "cv16_u",
+    "source": "ARA NORM  0312",
+    "start": 11.617,
+    "end": 11.788
+  },
+  "ظَا": {
+    "id": "cv16_aa",
+    "source": "ARA NORM  0661",
+    "start": 7.427,
+    "end": 7.698
+  },
+  "ظِي": {
+    "id": "cv16_ii",
+    "source": "ARA NORM  1043",
+    "start": 8.107,
+    "end": 8.368
+  },
+  "ظُو": {
+    "id": "cv16_uu",
+    "source": "ARA NORM  1720",
+    "start": 0.117,
+    "end": 0.478
+  },
+  "عَ": {
+    "id": "cv17_a",
+    "source": "ARA NORM  0191",
+    "start": 4.9944,
+    "end": 5.1596
+  },
+  "عِ": {
+    "id": "cv17_i",
+    "source": "ARA NORM  0485",
+    "start": 1.517,
+    "end": 1.688
+  },
+  "عُ": {
+    "id": "cv17_u",
+    "source": "ARA NORM  0540",
+    "start": 6.797,
+    "end": 6.928
+  },
+  "عَا": {
+    "id": "cv17_aa",
+    "source": "ARA NORM  0097",
+    "start": 14.1575,
+    "end": 14.4322
+  },
+  "عِي": {
+    "id": "cv17_ii",
+    "source": "ARA NORM  0124",
+    "start": 8.437,
+    "end": 8.648
+  },
+  "عُو": {
+    "id": "cv17_uu",
+    "source": "ARA NORM  0060",
+    "start": 8.5877,
+    "end": 8.8498
+  },
+  "غَ": {
+    "id": "cv18_a",
+    "source": "ARA NORM  0474",
+    "start": 8.317,
+    "end": 8.478
+  },
+  "غِ": {
+    "id": "cv18_i",
+    "source": "ARA NORM  1733",
+    "start": 0.117,
+    "end": 0.308
+  },
+  "غُ": {
+    "id": "cv18_u",
+    "source": "ARA NORM  1732",
+    "start": 0.107,
+    "end": 0.238
+  },
+  "غَا": {
+    "id": "cv18_aa",
+    "source": "ARA NORM  1730",
+    "start": 3.357,
+    "end": 3.618
+  },
+  "غِي": {
+    "id": "cv18_ii",
+    "source": "ARA NORM  1533",
+    "start": 0.107,
+    "end": 0.398
+  },
+  "غُو": {
+    "id": "cv18_uu",
+    "source": "ARA NORM  0232",
+    "start": 6.807,
+    "end": 7.0379
+  },
+  "فَ": {
+    "id": "cv19_a",
+    "source": "ARA NORM  0227",
+    "start": 0.0909,
+    "end": 0.2776
+  },
+  "فِ": {
+    "id": "cv19_i",
+    "source": "ARA NORM  0338",
+    "start": 10.067,
+    "end": 10.208
+  },
+  "فُ": {
+    "id": "cv19_u",
+    "source": "ARA NORM  0156",
+    "start": 7.4517,
+    "end": 7.6256
+  },
+  "فَا": {
+    "id": "cv19_aa",
+    "source": "ARA NORM  0554",
+    "start": 4.317,
+    "end": 4.538
+  },
+  "فِي": {
+    "id": "cv19_ii",
+    "source": "ARA NORM  0651",
+    "start": 4.797,
+    "end": 5.058
+  },
+  "فُو": {
+    "id": "cv19_uu",
+    "source": "ARA NORM  1741",
+    "start": 0.087,
+    "end": 0.398
+  },
+  "قَ": {
+    "id": "cv20_a",
+    "source": "ARA NORM  0376",
+    "start": 16.227,
+    "end": 16.408
+  },
+  "قِ": {
+    "id": "cv20_i",
+    "source": "ARA NORM  0139",
+    "start": 7.767,
+    "end": 7.938
+  },
+  "قُ": {
+    "id": "cv20_u",
+    "source": "ARA NORM  0138",
+    "start": 6.927,
+    "end": 7.128
+  },
+  "قَا": {
+    "id": "cv20_aa",
+    "source": "ARA NORM  0625",
+    "start": 0.077,
+    "end": 0.308
+  },
+  "قِي": {
+    "id": "cv20_ii",
+    "source": "ARA NORM  1034",
+    "start": 0.957,
+    "end": 1.228
+  },
+  "قُو": {
+    "id": "cv20_uu",
+    "source": "ARA NORM  0897",
+    "start": 4.227,
+    "end": 4.508
+  },
+  "كَ": {
+    "id": "cv21_a",
+    "source": "ARA NORM  0073",
+    "start": 0.7707,
+    "end": 0.963
+  },
+  "كِ": {
+    "id": "cv21_i",
+    "source": "ARA NORM  0286",
+    "start": 6.577,
+    "end": 6.778
+  },
+  "كُ": {
+    "id": "cv21_u",
+    "source": "ARA NORM  0074",
+    "start": 4.5653,
+    "end": 4.7341
+  },
+  "كَا": {
+    "id": "cv21_aa",
+    "source": "ARA NORM  0286",
+    "start": 9.167,
+    "end": 9.418
+  },
+  "كِي": {
+    "id": "cv21_ii",
+    "source": "ARA NORM  1555",
+    "start": 0.077,
+    "end": 0.338
+  },
+  "كُو": {
+    "id": "cv21_uu",
+    "source": "ARA NORM  0347",
+    "start": 3.757,
+    "end": 4.038
+  },
+  "لَ": {
+    "id": "cv22_a",
+    "source": "ARA NORM  0289",
+    "start": 4.937,
+    "end": 5.088
+  },
+  "لِ": {
+    "id": "cv22_i",
+    "source": "ARA NORM  0905",
+    "start": 0.087,
+    "end": 0.258
+  },
+  "لُ": {
+    "id": "cv22_u",
+    "source": "ARA NORM  0498",
+    "start": 6.847,
+    "end": 6.988
+  },
+  "لَا": {
+    "id": "cv22_aa",
+    "source": "ARA NORM  0212",
+    "start": 3.5811,
+    "end": 3.7907
+  },
+  "لِي": {
+    "id": "cv22_ii",
+    "source": "ARA NORM  0502",
+    "start": 0.967,
+    "end": 1.208
+  },
+  "لُو": {
+    "id": "cv22_uu",
+    "source": "ARA NORM  1764",
+    "start": 0.097,
+    "end": 0.388
+  },
+  "مَ": {
+    "id": "cv23_a",
+    "source": "ARA NORM  0009",
+    "start": 12.032,
+    "end": 12.1928
+  },
+  "مِ": {
+    "id": "cv23_i",
+    "source": "ARA NORM  0351",
+    "start": 0.107,
+    "end": 0.268
+  },
+  "مُ": {
+    "id": "cv23_u",
+    "source": "ARA NORM  0545",
+    "start": 8.507,
+    "end": 8.668
+  },
+  "مَا": {
+    "id": "cv23_aa",
+    "source": "ARA NORM  0156",
+    "start": 6.024,
+    "end": 6.27
+  },
+  "مِي": {
+    "id": "cv23_ii",
+    "source": "ARA NORM  1071",
+    "start": 14.277,
+    "end": 14.508
+  },
+  "مُو": {
+    "id": "cv23_uu",
+    "source": "ARA NORM  0380",
+    "start": 0.097,
+    "end": 0.328
+  },
+  "نَ": {
+    "id": "cv24_a",
+    "source": "ARA NORM  0210",
+    "start": 0.1033,
+    "end": 0.2574
+  },
+  "نِ": {
+    "id": "cv24_i",
+    "source": "ARA NORM  0467",
+    "start": 12.907,
+    "end": 13.068
+  },
+  "نُ": {
+    "id": "cv24_u",
+    "source": "ARA NORM  0628",
+    "start": 0.107,
+    "end": 0.258
+  },
+  "نَا": {
+    "id": "cv24_aa",
+    "source": "ARA NORM  0204",
+    "start": 3.576,
+    "end": 3.8108
+  },
+  "نِي": {
+    "id": "cv24_ii",
+    "source": "ARA NORM  0266",
+    "start": 3.357,
+    "end": 3.578
+  },
+  "نُو": {
+    "id": "cv24_uu",
+    "source": "ARA NORM  0944",
+    "start": 14.687,
+    "end": 14.928
+  },
+  "هَ": {
+    "id": "cv25_a",
+    "source": "ARA NORM  0222",
+    "start": 4.417,
+    "end": 4.598
+  },
+  "هِ": {
+    "id": "cv25_i",
+    "source": "ARA NORM  0447",
+    "start": 3.337,
+    "end": 3.528
+  },
+  "هُ": {
+    "id": "cv25_u",
+    "source": "ARA NORM  0249",
+    "start": 0.0873,
+    "end": 0.248
+  },
+  "هَا": {
+    "id": "cv25_aa",
+    "source": "ARA NORM  0957",
+    "start": 7.007,
+    "end": 7.278
+  },
+  "هِي": {
+    "id": "cv25_ii",
+    "source": "ARA NORM  1585",
+    "start": 0.147,
+    "end": 0.438
+  },
+  "هُو": {
+    "id": "cv25_uu",
+    "source": "ARA NORM  1787",
+    "start": 0.117,
+    "end": 0.348
+  },
+  "وَ": {
+    "id": "cv26_a",
+    "source": "ARA NORM  1654",
+    "start": 2.807,
+    "end": 2.978
+  },
+  "وِ": {
+    "id": "cv26_i",
+    "source": "ARA NORM  1793",
+    "start": 3.347,
+    "end": 3.508
+  },
+  "وُ": {
+    "id": "cv26_u",
+    "source": "ARA NORM  1792",
+    "start": 0.087,
+    "end": 0.248
+  },
+  "وَا": {
+    "id": "cv26_aa",
+    "source": "ARA NORM  1790",
+    "start": 0.087,
+    "end": 0.318
+  },
+  "وِي": {
+    "id": "cv26_ii",
+    "source": "ARA NORM  0931",
+    "start": 9.497,
+    "end": 9.728
+  },
+  "وُو": {
+    "id": "cv26_uu",
+    "source": "ARA NORM  1592",
+    "start": 0.097,
+    "end": 0.358
+  },
+  "يَ": {
+    "id": "cv27_a",
+    "source": "ARA NORM  0250",
+    "start": 0.0954,
+    "end": 0.2725
+  },
+  "يِ": {
+    "id": "cv27_i",
+    "source": "ARA NORM  0437",
+    "start": 18.487,
+    "end": 18.628
+  },
+  "يُ": {
+    "id": "cv27_u",
+    "source": "ARA NORM  0421",
+    "start": 1.387,
+    "end": 1.558
+  },
+  "يَا": {
+    "id": "cv27_aa",
+    "source": "ARA NORM  0989",
+    "start": 9.897,
+    "end": 10.128
+  },
+  "يِي": {
+    "id": "cv27_ii",
+    "source": "ARA NORM  0158",
+    "start": 3.0634,
+    "end": 3.2972
+  },
+  "يُو": {
+    "id": "cv27_uu",
+    "source": "ARA NORM  0266",
+    "start": 3.737,
+    "end": 3.958
+  }
+}

@@ -21,12 +21,14 @@ function openRun(kind, id, step) {
   const course = !!UNIT[kind].track
   const prior = course && step == null && state.attempts[key]
   const round = course ? prior?.round ?? state.done[key]?.length ?? 0 : undefined
-  const steps = UNIT[kind].steps(id, round)
+  // Attempts saved before the classroom redesign use the former numeric step order.
+  const legacy = !!prior && prior.layout == null
+  const steps = UNIT[kind].steps(id, round, legacy)
   const i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
   run = { kind, id, key, steps, i, course, heard: false, state: 'open', picked: [], exam: [],
     results: prior?.results || {}, t0: state.log.length, back: view === 'run' || view === 'done' ? 'home' : view, backArg: viewArg }
   if (course) {
-    state.attempts[key] = { results: run.results, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
+    state.attempts[key] = { layout: legacy ? undefined : 2, results: run.results, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
     run.helped = !!prior?.hints?.[i]
     run.missed = !!prior?.errors?.[i]
     state.pos[key] = i
@@ -38,15 +40,15 @@ function openRun(kind, id, step) {
 function runView() {
   if (!run) return home()
   const s = run.steps[run.i], u = UNIT[run.kind].info(run.id)
-  const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small></div>`
-  if (!s.q) return bar + `<section class="step"><h1>${s.title}</h1>${typeof s.html === 'function' ? s.html() : s.html}<div class="foot">${run.i && !run.exam.length ? btn('قبلی', 'step', [-1], 'quiet') : ''}${btn(run.i === run.steps.length - 1 ? 'پایان' : 'ادامه', 'step', [1], 'primary')}</div></section>`
+  const bar = `<div class="runbar">${btn('✕ خروج', 'leave', [], 'quiet')}<div class="grow"><small>${esc(u.title)}</small><progress aria-label="پیشرفت درس" max="${run.steps.length}" value="${run.i + 1}"></progress></div><small>${fa(run.i + 1)}/${fa(run.steps.length)}</small>${soundSwitch()}</div>`
+  if (!s.q) return bar + `<section class="step">${stepHeading(s)}${typeof s.html === 'function' ? s.html() : s.html}<div class="foot">${run.i && !run.exam.length ? btn('قبلی', 'step', [-1], 'quiet') : ''}${btn(run.i === run.steps.length - 1 ? 'پایان' : 'ادامه', 'step', [1], 'primary')}</div></section>`
   if (run.course && run.results[run.i]) {
-    return bar + `<section class="step"><h1>${s.title}</h1><div class="ask">${s.q.ask}</div>
+    return bar + `<section class="step">${stepHeading(s)}<div class="ask">${s.q.ask}</div>
       <div class="note good">پاسخ ثبت شد • ${STATUS[run.results[run.i]]}
       <div class="answer">${ar(s.q.a)}</div>${esc(s.q.why)}${s.q.after || ''}</div>
       ${btn('ادامه', 'step', [1], 'primary')}</section>`
   }
-  return bar + `<section class="step" id="qbox"><small class="tag">${SKILLS[s.q.k]}</small><h1>${s.title}</h1>${questionHtml(s.q, run.key + run.i)}</section>`
+  return bar + `<section class="step" id="qbox">${stepHeading(s)}${questionHtml(s.q, run.key + run.i)}</section>`
 }
 function questionHtml(q, seed) {
   let body = ''
@@ -94,6 +96,7 @@ function finishRun() {
   const next = incomplete ? { kind, id } : nextActivity()
   const solo = Object.values(results).filter(x => x === 'solo').length
   run = null
+  if (course && !incomplete) feedbackSound('finish')
   if (roleAfter && !incomplete) return go('role', roleAfter)
   go('done', { title: UNIT[kind].info(id).title, next, incomplete, flagged, solo, all: questions.length - flagged, xp: xpOf(mine) })
 }
@@ -133,8 +136,9 @@ actions.answer = v => {
   if (q.audio && q.k === 'L' && !run.heard) return toast('اول صدا را تا آخر گوش کن.')
   const ok = correct(q, v)
   if (q.exam) return submitQuiz(q, v, ok ? 'solo' : 'wrong')
+  feedbackSound(ok ? 'right' : 'retry')
   if (!ok && run.course) (state.attempts[run.key].errors ||= {})[run.i] = true
-  const status = !ok ? 'wrong' : run.missed ? 'fixed' : run.helped ? 'helped' : 'solo'
+  const status = !ok ? 'wrong' : run.missed ? 'fixed' : (run.helped || q.guided) ? 'helped' : 'solo'
   if (ok) {
     run.results[run.i] ||= status
     if (run.course) delete state.attempts[run.key].flagged?.[run.i]
@@ -143,7 +147,7 @@ actions.answer = v => {
   if (!ok) {
     run.missed = true
     $$('#qbox .opt').forEach(b => b.textContent === v && (b.disabled = true))
-    $('#fb').innerHTML = `<div class="note bad"><b>هنوز نه.</b> ${q.why ? esc(q.why) : ''}<br><small>کجا گیر کردی؟</small> <span class="row">${Object.entries(CAUSES).map(([k, t]) => btn(t, 'cause', [k], 'chip')).join('')}</span><small>بعد دوباره امتحان کن.</small></div>`
+    $('#fb').innerHTML = `<div class="note bad">${icon('retry')} <b>یک بار دیگر امتحان کن.</b> ${q.why ? esc(q.why) : ''}<br><small>کجا گیر کردی؟</small> <span class="row">${Object.entries(CAUSES).map(([k, t]) => btn(t, 'cause', [k], 'chip')).join('')}</span></div>`
     if (q.tiles) actions.untile()
     if (!q.opts) {
       const left = answerKey(v).split(' '), right = answerKey(q.a).split(' ')
@@ -155,7 +159,7 @@ actions.answer = v => {
   }
   run.state = 'closed'
   $('#qbox').querySelectorAll('.opts,form,.kb,.foot').forEach(n => n.remove())
-  $('#fb').innerHTML = `<div class="note good"><b>${status === 'solo' ? 'درست، بدون کمک' : 'درست شد'}</b><div class="answer">${ar(q.a)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}</div>${btn('ادامه', 'step', [1], 'primary')}`
+  $('#fb').innerHTML = `<div class="note good">${icon('check')} <b>${STATUS[status]}</b><div class="answer">${ar(q.a)}</div>${q.why ? esc(q.why) : ''}${q.after || ''}</div>${btn('ادامه', 'step', [1], 'primary')}`
   $('#fb .primary').focus()
 }
 const CAUSES = { meaning: 'معنا را نمی‌دانستم', form: 'شکل واژه', rule: 'قاعدهٔ جمله', sound: 'صدا را اشتباه شنیدم', context: 'موقعیت', persian: 'فارسی گولم زد' }
@@ -166,6 +170,7 @@ actions.cause = (k, b) => {
 }
 actions.skipQ = s => {
   const q = current()
+  feedbackSound('skip')
   if (q.exam) return submitQuiz(q, '', s)
   if (run.course && s === 'flawed') (state.attempts[run.key].flagged ||= {})[run.i] = true
   record(q.c, q.k, s, q.a, '', q.extra)
@@ -177,6 +182,7 @@ function candidates() {
   const out = []
   for (const [kind, u] of Object.entries(UNIT)) {
     if (!u.track || (u.ready && !u.ready())) continue
+    if (!readyForTrack(kind)) continue
     const ids = u.ids(), next = ids.find(id => !did(kind + ':' + id))
     if (next) out.push({ kind, id: next, track: u.track, min: u.min, fresh: true, resume: state.pos[kind + ':' + next] > 0 })
     // A finished unit is offered again only when enough of its items are fading.
@@ -219,13 +225,14 @@ function plan() {
   }
   // Rank once per candidate. Repeated sorting should not rescan the full history.
   const all = candidates().map(a => ({ ...a, score: utility(a) })).sort((a, b) => b.score - a.score)
-  const tracks = did('read:4') ? ['speak', 'quran', 'form'] : ['quran', 'speak', 'form']
+  const tracks = foundationReady() ? ['speak', 'quran', 'form'] : ['quran', 'speak', 'form']
   for (const t of tracks) {
-    let left = Math.min(min[t] - used[t], remaining)
-    const options = all.filter(x => x.track === t && (did('read:4') || t !== 'form' || x.kind === 'gram')).sort((a, b) => Number(b.resume) - Number(a.resume))
+    // During the sound course, borrow time from tracks waiting for their prerequisites.
+    let left = t === 'quran' && min.quran && !foundationReady() ? remaining : Math.min(min[t] - used[t], remaining)
+    const options = all.filter(x => x.track === t).sort((a, b) => Number(b.resume) - Number(a.resume))
     for (const a of options) {
       if (a.min > left || out.some(x => x.kind === a.kind)) continue
-      out.push({ ...a, why: a.resume ? 'ادامه از آخرین تمرین' : a.fresh ? TRACKS[t].name : 'یادآوری بعد از چند روز' })
+      out.push({ ...a, why: a.resume ? 'ادامه از آخرین تمرین' : a.fresh ? learningGoal(a.kind, a.id) : 'یادآوری بعد از چند روز' })
       left -= a.min
       remaining -= a.min
     }

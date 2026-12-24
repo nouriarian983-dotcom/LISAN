@@ -41,7 +41,7 @@ const STATUS = {
 }
 const fresh = () => ({
   version: 2, created: Date.now(), log: [], cards: {}, done: {}, skip: {}, exams: [], pos: {}, attempts: {}, quizzes: {}, practice: {}, items: [], sessions: {},
-  set: { min: { speak: 20, quran: 15, form: 15, review: 10 }, font: 17, dark: null, translit: false, busy: false, arabic: false, memorize: false, reminder: '', rate: 1 },
+  set: { min: { speak: 20, quran: 15, form: 15, review: 10 }, font: 17, effects: true, dark: null, translit: false, busy: false, arabic: false, memorize: false, reminder: '', rate: 1 },
   ai: { url: '', model: '' }
 })
 let state = fresh()
@@ -177,6 +177,7 @@ const src = id => (window.AUDIO_INLINE && AUDIO_INLINE[id]) || 'audio/' + id + '
 function stopAudio() { if (player) { player.onended = null; player.pause(); player = null } }
 /** Plays bundled ids or absolute URLs; resolves true only if the clip reached its end. */
 function play(id, { rate = state.set.rate, times = 1, from = 0, to = 0 } = {}) {
+  stopFeedback()
   stopAudio()
   return new Promise(done => {
     const a = (player = new Audio(/^(https?|blob|data):/.test(id) ? id : src(id)))
