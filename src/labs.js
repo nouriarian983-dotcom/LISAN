@@ -21,10 +21,10 @@ function graph(root) {
   const W = 640, H = 420, pos = N.map((_, i) => { const t = (2 * Math.PI * i) / N.length - Math.PI / 2; return [W / 2 + Math.cos(t) * 235, H / 2 + Math.sin(t) * 165] })
   return `<svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="گراف خانوادهٔ ${rootLetters(root)}">${pos.map(([a, b], i) => `<line x1="${W / 2}" y1="${H / 2}" x2="${a}" y2="${b}" stroke="${N[i][2]}"/>`).join('')}<circle cx="${W / 2}" cy="${H / 2}" r="46" class="core"/><text x="${W / 2}" y="${H / 2 + 8}" class="gr">${rootLetters(root)}</text>${pos.map(([a, b], i) => `<g ${N[i][3] ? `data-do="go" data-a="${esc(JSON.stringify(N[i][3]))}" class="hot"` : ''}><rect x="${a - 72}" y="${b - 26}" width="144" height="52" rx="12" stroke="${N[i][2]}"/><text x="${a}" y="${b}" class="gn">${esc(N[i][0])}</text><text x="${a}" y="${b + 18}" class="gs">${esc(N[i][1])}</text></g>`).join('')}</svg>`
 }
-const LABS = [['root', 'کاوش ریشه'], ['ety', 'ریشه‌شناسی'], ['verb', 'صرف فعل'], ['sound', 'تلفظ'], ['traps', 'دام‌های فارسی']]
+const LABS = [['bridge', 'چهار گونه'], ['sand', 'جمله‌ساز'], ['root', 'کاوش ریشه'], ['ety', 'ریشه‌شناسی'], ['verb', 'صرف فعل'], ['sound', 'تلفظ'], ['traps', 'دام‌های فارسی']]
 views.lab = arg => {
   const [k, v] = String(arg || 'root').split('/')
-  return `<h1>آزمایشگاه</h1><div class="tabs">${LABS.map(([x, t]) => btn(t, 'go', ['lab', x], x === k ? 'on' : '')).join('')}</div>` + { root: labRoot, ety: labEty, verb: labVerb, sound: labSound, traps: labTraps }[k](v)
+  return `${btn('← تمرین', 'go', ['practice'], 'quiet')}<h1>آزمایشگاه</h1><div class="tabs">${LABS.map(([x, t]) => btn(t, 'go', ['lab', x], x === k ? 'on' : '')).join('')}</div>` + { bridge: labBridge, sand: labSand, root: labRoot, ety: labEty, verb: labVerb, sound: labSound, traps: labTraps }[k](v)
 }
 actions.findRoot = f => { const q = norm(f.get('q')), r = QURAN.roots.find(x => x && norm(x) === q) || C.lex.find(x => norm(x.root) === q)?.root || C.lex.find(x => x.fam.some(y => norm(y[0]) === q))?.root || (index().get(bareWord(f.get('q'))) || []).map(h => ana(...h).root).find(Boolean); r ? go('lab', 'root/' + r) : toast('این ریشه یا واژه در دادهٔ برنامه نیست.') }
 function labRoot(r = 'سلم') {
@@ -219,6 +219,7 @@ function merge(a, b) {
   for (const [k, c] of Object.entries(b.cards)) if (!out.cards[k] || (c.last || 0) > (out.cards[k].last || 0)) out.cards[k] = c
   for (const [k, d] of Object.entries(b.done)) out.done[k] = [...new Set([...(out.done[k] || []), ...d])].sort()
   for (const k of Object.keys(out.pos)) if (!a.pos[k] && a.done[k]) delete out.pos[k]
+  out.skip = { ...b.skip, ...a.skip }; out.exams = [...new Map([...(b.exams || []), ...(a.exams || [])].map(e => [e.t, e])).values()].sort((p, q) => p.t - q.t)
   for (const [k, n] of Object.entries(b.sessions || {})) out.sessions[k] = Math.max(n, out.sessions[k] || 0)
   if (b.v1 && !a.v1) out.v1 = b.v1
   return out
@@ -247,6 +248,7 @@ const sources = () => `<table><tr><th>بخش</th><th>منبع</th><th>مجوز</
 <tr><td>ترجمه</td><td>محمدمهدی فولادوند، از تنزیل</td><td>غیرتجاری</td></tr>
 <tr><td>تلاوت</td><td>محمود خلیل حصری، ${link('https://everyayah.com', 'EveryAyah')}</td><td>پخش برخط؛ در برنامه بسته‌بندی نشده</td></tr>
 <tr><td>گفت‌وگوی عراقی</td><td>${link('https://archive.org/details/DLI_Iraqi_Arabic_audio', 'DLI Iraqi Arabic, 1983')}</td><td>اثر دولت آمریکا؛ مجوز صریح ثبت نشده</td></tr>
+<tr><td>گفتار آزاد عراقی</td><td>${link('https://huggingface.co/datasets/facebook/omnilingual-asr-corpus', 'Meta Omnilingual ASR Corpus، بخش acm_Arab')}</td><td>CC BY 4.0؛ برش، یکسان‌سازی بلندی و املای متن از ماست. شهر گوینده‌ها در منبع نیامده</td></tr>
 <tr><td>واژه‌های عربی</td><td>${link('https://lingualibre.org', 'Lingua Libre')} در ویکی‌انبار</td><td>برای هر فایل جدا</td></tr>
 <tr><td>صحیفه و خطبه‌ها</td><td>${link('https://ar.wikisource.org', 'ویکی‌نبشتهٔ عربی')}</td><td>CC BY-SA</td></tr></table>
 <p><small>درس‌ها، ترجمه‌ها و توضیح‌های دستوری را Devin نوشته است و استاد عربی یا گویشور بغدادی هنوز بازبینی‌شان نکرده است.</small></p>

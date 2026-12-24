@@ -40,7 +40,7 @@ const STATUS = {
   flawed: 'اشکال سؤال', skipped: 'شواهد ناکافی', self: 'خودسنجی'
 }
 const fresh = () => ({
-  version: 2, created: Date.now(), log: [], cards: {}, done: {}, pos: {}, items: [], sessions: {},
+  version: 2, created: Date.now(), log: [], cards: {}, done: {}, skip: {}, exams: [], pos: {}, items: [], sessions: {},
   set: { min: { speak: 20, quran: 15, form: 15, review: 10 }, font: 17, dark: null, translit: true, busy: false, arabic: false, memorize: false, reminder: '', rate: 1 },
   ai: { url: '', model: '' }
 })
@@ -124,6 +124,9 @@ function fsrs(card, grade, now = Date.now()) {
   S = clamp(S, 0.1, 36500)
   return { ...card, S, D, last: now, due: grade === 1 ? now + 600000 : now + Math.max(0.5, S) * DAY, n: (card.n || 0) + 1, lapses: (card.lapses || 0) + (grade === 1 ? 1 : 0) }
 }
+
+/** Finished, or passed over after the placement test. */
+const did = k => state.done[k] || state.skip[k]
 
 /* ---------- learner model: every concept keeps six separate skills ---------- */
 function record(concept, skill, status, answer = '', given = '', extra = {}) {

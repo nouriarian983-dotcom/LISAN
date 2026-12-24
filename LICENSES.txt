@@ -5,6 +5,8 @@ Morphology: Quranic Arabic Corpus, https://corpus.quran.com, GNU GPL. Packed by 
 Persian translation: Mohammad Mahdi Fooladvand, via Tanzil. Non-commercial use only.
 Iraqi dialogues (text and audio): Defense Language Institute, Iraqi Arabic, 1983, via https://archive.org/details/DLI_Iraqi_Arabic_audio
   Believed to be a US Government work; the archive page states no explicit licence.
+Iraqi free speech (audio/o_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab, https://huggingface.co/datasets/facebook/omnilingual-asr-corpus, CC BY 4.0.
+  Changes: 35 clips selected, loudness normalised, converted to MP3; transcripts respelled and cleaned of fillers. Speakers' city is not given by the source.
 Word recordings: Lingua Libre / Wikimedia Commons. Speaker, licence and link of every file are in data/audio.json ("credit").
 Sahifa and sermons: Arabic Wikisource, CC BY-SA.
 Recitation by Mahmoud Khalil al-Husary is streamed from everyayah.com and is not included.

@@ -29,12 +29,28 @@ const UNIT = {
       mix(mine, id + 'a').slice(0, 3).forEach(v => out.push({ title: 'معنا', q: askVocab(v, 'R') }))
       mix(heardLines, id + 'b').slice(0, 3).forEach(i => out.push({ title: 'بشنو و بفهم', q: askLine(d, i, 'L') }))
       mix(d.lines.map((l, i) => i).filter(i => { const n = d.lines[i][1].split(' ').length; return n > 2 && n < 9 }), id + 'c').slice(0, 2).forEach(i => out.push({ title: 'جمله را بساز', q: askLine(d, i, 'W') }))
+      heardLines.filter(i => { const n = d.lines[i][1].split(' ').length; return n > 1 && n < 5 }).slice(0, 1).forEach(i => out.push({ title: 'دیکته', q: askDict(d, i) }))
       out.push({ title: 'پل بغدادی و فصیح', q: askVocab(mix(mine, id + 'd')[0], 'G') })
       // Second completed run swaps the learner's role.
       const mineIs = (state.done['speak:' + id] || []).length % 2 ? 0 : 1, sp = [...new Set(d.lines.map(l => l[0]))]
       out.push({ title: 'نقش تو: ' + (sp[mineIs] || sp[0]), html: '<p>هر بار جملهٔ طرف مقابل را بشنو، بلند جواب بده، بعد متن را باز کن.</p>' + d.lines.map((l, i) => (l[0] === (sp[mineIs] || sp[0]) ? `<div class="line me"><small>${esc(l[2])}</small>${recorder(lineClip(d, i), l[1])}<details><summary>متن</summary>${ar(l[1])}${lineClip(d, i) ? say(lineClip(d, i)) : ''}</details></div>` : `<div class="line"><b>${esc(l[0])}</b>${lineClip(d, i) ? say(lineClip(d, i)) : ar(l[1])}</div>`)).join('') })
       mix(mine, id + 'e').slice(0, 2).forEach(v => out.push({ title: 'خودت بگو', q: askVocab(v, 'S') }))
       return out
+    }
+  },
+  listen: {
+    track: 'speak', min: 4, owns: c => /^h:/.test(c), ready: () => C.dlg.filter(d => did('speak:' + d.id)).length > 1,
+    ids: () => [...C.listen].sort((a, b) => a.level - b.level).map(x => x.id),
+    info: id => ({ title: 'شنیدن • ' + C.listen.find(x => x.id === id).title }),
+    steps(id) {
+      const x = C.listen.find(y => y.id === id), a = 'o_' + id
+      return [
+        { title: x.title, html: '<p>یک عراقی دارد آزاد حرف می‌زند، نه آرام و نه از روی متن. بار اول فقط موضوع را بگیر.</p><div class="row">' + say(a) + '</div><details><summary>واژه‌های کلیدی</summary>' + x.w.map(w => '<div class="line">' + ar(w[0]) + '<small>' + esc(w[1]) + '</small></div>').join('') + '</details>' },
+        { title: 'بشنو و بفهم', q: askHeard(x, 'q') },
+        ...(x.ph ? [{ title: 'تکهٔ گفتار', q: askHeard(x, 't') }] : []),
+        { title: 'متن و سایه‌خوانی', html: '<div class="row">' + say(a) + btn('سه بار', 'loop', [a], 'quiet') + '</div>' + ar(x.ar) + '<details><summary>ترجمه</summary>' + esc(x.fa) + '</details><p><small>مکث‌ها و تکرارهای گوینده در متن نیامده است.</small></p>' + recorder(a, x.title) },
+        ...x.w.slice(0, 2).map((_, i) => ({ title: 'واژه', q: askHeard(x, 'v' + i) })),
+        { title: 'نوبت تو', html: '<p>دربارهٔ همین موضوع دو جمله دربارهٔ خودت بگو. این واژه‌ها کمک می‌کنند:</p><div class="row">' + x.w.map(w => ar(w[0])).join(' • ') + '</div>' + recorder('', 'گفتار آزاد: ' + x.title) }]
     }
   },
   read: {
@@ -56,7 +72,7 @@ const UNIT = {
   sura: {
     track: 'quran', min: 8, owns: c => /^q:/.test(c),
     // Recitation of whole suras opens only after the reading course reaches Quranic orthography.
-    ids: () => (state.done['read:13'] ? C.suras.map(q => q.id) : state.done['read:6'] ? ['1'] : []),
+    ids: () => (did('read:13') ? C.suras.map(q => q.id) : did('read:6') ? ['1'] : []),
     info: id => ({ title: 'قرآن • ' + SURA[id - 1] }),
     steps(id) {
       const q = C.suras.find(x => x.id === id), A = QURAN.suras[id - 1], out = []
@@ -74,7 +90,7 @@ const UNIT = {
     info: id => ({ title: 'ساختار • ' + C.gram.find(g => g.id === id).title }),
     steps(id) {
       const g = C.gram.find(x => x.id === id)
-      return [{ title: g.title, html: `<p>${esc(g.text)}</p>` + g.ex.map(e => `<div class="line">${ar(e[0])}${translit(e[0])}<span>${esc(e[1])}</span></div>`).join('') },
+      return [{ title: g.title, html: `<p>${esc(g.text)}</p>` + g.tab.map(gramTable).join('') + g.ex.map(e => `<div class="line">${ar(e[0])}${translit(e[0])}<span>${esc(e[1])}</span></div>`).join('') },
         ...g.q.map((q, i) => ({ title: 'تمرین ' + fa(i + 1), q: askGram(g, i) })),
         { title: 'خودت توضیح بده', html: `<p>بدون نگاه کردن، قاعدهٔ «${esc(g.title)}» را در دو جمله برای خودت توضیح بده و یک مثال تازه بساز.</p><form data-do="teachBack"><input type="hidden" name="t" value="${esc(g.title)}"><textarea name="v" required></textarea><button>ثبت در دفتر</button></form><details><summary>مقایسه با توضیح درس</summary><p>${esc(g.text)}</p></details>` }]
     }
@@ -90,7 +106,7 @@ const UNIT = {
   },
   text: {
     track: 'form', min: 5, owns: c => /^t:/.test(c),
-    ids: () => (state.done['gram:9'] ? C.texts.map(t => t.id) : []),
+    ids: () => (did('gram:9') ? C.texts.map(t => t.id) : []),
     info: id => ({ title: 'متن • ' + C.texts.find(t => t.id === id).title }),
     steps(id) {
       const t = C.texts.find(x => x.id === id)
@@ -119,6 +135,15 @@ function askLine(d, i, k) {
   if (k === 'L') return { c, k, audio: lineClip(d, i), ask: '<p>چه گفت؟</p>', a: l[2], opts: distract(l[2], d.lines.map(x => x[2]), 2, c), after: translit(l[1]) + ar(l[1]) }
   return { c, k: 'W', ask: `<p>${esc(l[2])}</p>`, tiles: l[1].split(' '), a: l[1] }
 }
+const askDict = (d, i) => ({ c: 'd:' + d.id + ':' + i + ':dict', k: 'L', audio: lineClip(d, i), ask: '<p>هرچه شنیدی بنویس. حرکت لازم نیست.</p>', a: d.lines[i][1], also: [d.lines[i][1].replace(/گ/g, 'ق').replace(/چ/g, 'ك')], after: '<p>' + esc(d.lines[i][2]) + '</p>' })
+/** Free-speech clips. part: q = main question, t = rebuild a phrase that is verbatim in the source transcript, v<i> = key word. */
+function askHeard(x, part) {
+  const c = 'h:' + x.id + ':' + part, audio = 'o_' + x.id
+  if (part === 'q') return { c, k: 'L', audio, ask: '<p>' + esc(x.q) + '</p>', a: x.a, opts: x.opts, after: ar(x.ar) + '<p>' + esc(x.fa) + '</p>' }
+  if (part === 't') return { c, k: 'L', audio, ask: '<p>این تکه را همان‌طور که می‌شنوی بچین.</p>', tiles: x.ph.split(' '), a: x.ph }
+  const w = x.w[+part.slice(1)]
+  return { c, k: 'R', ask: ar(w[0]) + '<p>اینجا یعنی چه؟</p>', a: w[1], opts: distract(w[1], C.listen.flatMap(y => y.w.map(z => z[1])), 3, c) }
+}
 function askWord(w, k, r) {
   const c = 'w:' + strip(w[0]), pool = C.read.slice(0, C.read.indexOf(r) + 2).flatMap(x => x.words)
   if (k === 'L') return { c, k, audio: HUMAN(w[0])[0].id, ask: '<p>کدام را شنیدی؟</p>', a: w[0], optAr: true, opts: distract(w[0], pool.map(x => x[0]), 2, c), after: esc(w[1]) }
@@ -133,7 +158,18 @@ function askQuran(s, a, i) {
   const q = C.suras.find(x => x.id === String(s)), w = ayahWords(s, a)
   return { c: `q:${s}:${a}:${i}`, k: 'R', ask: `<div class="ar q">${w.map((x, j) => (j === i ? '<mark>' + esc(x) + '</mark>' : esc(x))).join(' ')}</div>`, a: q.w[a - 1][i], opts: distract(q.w[a - 1][i], C.suras.flatMap(x => x.w.flat()), 3, s + ':' + a + ':' + i) }
 }
-const askGram = (g, i) => { const q = g.q[i]; return { c: `g:${g.id}:${i}`, k: q.k, ask: '<p>' + esc(q.ask) + '</p>', a: q.a, why: q.why, optAr: /[\u064b-\u0652]/.test(q.a), ...(q.opts.length ? { opts: q.opts } : {}) } }
+const plain = w => String(w).replace(/[،.؟!:؛«»]/g, '')
+function askGram(g, i) {
+  const q = g.q[i], c = 'g:' + g.id + ':' + i, k = q.k
+  if (q.t === 'build') return { c, k, ask: '<p>با این واژه‌ها بساز: <b>' + esc(q.ask) + '</b></p>', tiles: q.a.split(' '), a: q.a, why: q.why }
+  if (q.t === 'fix') return { c, k, ask: '<p>کدام واژه غلط است؟</p>' + ar(q.ask), a: q.a, optAr: true, opts: [...new Set(q.ask.split(' '))].filter(w => w !== q.a), why: 'درستش: ' + q.fix + '. ' + q.why }
+  if (q.t === 'parse') {
+    const j = (state.cards[c + '#' + k]?.n || 0) % q.w.length, [w, role] = q.w[j]
+    return { c, k, ask: '<p>نقش <b class="ar">' + esc(w) + '</b> در این جمله چیست؟</p>' + ar(q.ask), a: role, opts: distract(role, C.gram.flatMap(x => x.q.flatMap(y => (y.w || []).map(z => z[1]))), 3, c + j), why: q.w.map(x => x[0] + ': ' + x[1]).join(' • ') }
+  }
+  return { c, k, ask: '<p>' + esc(q.ask) + '</p>', a: q.a, why: q.why, optAr: /[ً-ْ]/.test(q.a), ...(q.opts.length ? { opts: q.opts } : {}) }
+}
+const gramTable = t => '<div class="tablewrap"><table>' + t.map((r, i) => '<tr>' + r.map(x => (i ? '<td>' : '<th>') + esc(x) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table></div>'
 function askRoot(x, i) {
   const f = x.fam[i], c = `r:${x.root}:${i}`
   return { c, k: 'R', ask: `<p>از ریشهٔ ${[...x.root].join(' ')}، وزن ${esc(f[2])}</p>${ar(f[0])}`, a: f[1], opts: distract(f[1], C.lex.flatMap(y => y.fam.map(z => z[1])), 3, c) }
@@ -141,6 +177,8 @@ function askRoot(x, i) {
 function askCard(id) {
   const [c, k] = id.split('#'), p = c.split(':')
   if (p[0] === 'v') return askVocab(allVocab().find(v => v.id === c), k)
+  if (p[0] === 'h') return askHeard(C.listen.find(x => x.id === p[1]), p[2])
+  if (p[0] === 'd' && p[3] === 'dict') return askDict(C.dlg.find(d => d.id === p[1]), +p[2])
   if (p[0] === 'd') return askLine(C.dlg.find(d => d.id === p[1]), +p[2], k)
   if (p[0] === 'w') { const r = C.read.find(r => r.words.some(w => strip(w[0]) === p[1])); return askWord(r.words.find(w => strip(w[0]) === p[1]), k, r) }
   if (p[0] === 'p') return askPair(C.pairs.find(x => x.k === p[1]))

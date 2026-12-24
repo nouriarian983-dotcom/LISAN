@@ -46,7 +46,7 @@ function askVerb(id) {
 }
 UNIT.verb = {
   track: 'form', min: 5, owns: c => /^m:/.test(c),
-  ids: () => [['past', 9], ['present', 11], ['imperative', 13]].filter(x => state.done['gram:' + x[1]]).flatMap(x => VERBS.slice(0, 4).map(v => v[0] + '-' + x[0])),
+  ids: () => [['past', 9], ['present', 11], ['imperative', 13]].filter(x => did('gram:' + x[1])).flatMap(x => VERBS.slice(0, 4).map(v => v[0] + '-' + x[0])),
   info: id => { const [r, t] = id.split('-'); return { title: 'صرف ' + TENSE[t] + ' • ' + verbOf(r)[3] } },
   steps(id) {
     const [r, t] = id.split('-'), P = PERSONS.filter(p => t !== 'imperative' || p[0] === '2')

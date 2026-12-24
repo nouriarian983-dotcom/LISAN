@@ -30,13 +30,28 @@ for l in lines("dialogues.txt"):
         f = l.split("|"); assert len(f) == 3, l; dlg[-1]["lines"].append(f)
 
 gram = []
+split = lambda s, sep: [x.strip() for x in s.split(sep) if x.strip()]
 for l in lines("grammar.txt"):
-    if l.startswith("# "):
-        i, t, lev = l[2:].split("|"); gram.append(dict(id=i, title=t, level=lev, text="", ex=[], q=[]))
-    elif l[:2] == "= ": gram[-1]["ex"].append(l[2:].split("|"))
-    elif l[:2] == "? ":
-        k, ask, a, o, why = l[2:].split("|"); gram[-1]["q"].append(dict(k=k, ask=ask, a=a, opts=[x for x in o.split(";") if x], why=why))
-    else: gram[-1]["text"] += l + " "
+    k, r = l[:2], l[2:]
+    if k == "# ":
+        i, t, lev, ch = r.split("|"); g = dict(id=i, title=t, level=lev, ch=ch, text="", tab=[], ex=[], q=[]); gram.append(g)
+    elif k == "$ ": g["tab"].append([split(x, ";") for x in r.split(" / ")]); assert len({len(x) for x in g["tab"][-1]}) == 1, l
+    elif k == "= ": g["ex"].append(r.split("|"))
+    elif k == "? ":
+        k, ask, a, o, why = r.split("|"); g["q"].append(dict(k=k, ask=ask, a=a, opts=[x for x in o.split(";") if x], why=why))
+    elif k == "> ": ask, a, why = r.split("|"); g["q"].append(dict(k="W", t="build", ask=ask, a=a, why=why))
+    elif k == "x ":
+        ask, a, fix, why = r.split("|"); assert a in ask.split(), l; g["q"].append(dict(k="G", t="fix", ask=ask, a=a, fix=fix, why=why))
+    elif k == ": ":
+        ask, w = r.split("|"); w = [x.split("=") for x in w.split(";")]; assert all(x[0] in ask for x in w), l
+        g["q"].append(dict(k="G", t="parse", ask=ask, w=w))
+    else: g["text"] += l + " "
+
+listen = []
+for l in lines("listen.txt"):
+    if l.startswith("#"): continue
+    i, lev, t, ar, tr, q, a, o, w, ph = l.split("|")
+    listen.append(dict(id=i, level=int(lev), title=t, ar=ar, fa=tr, q=q, a=a, opts=o.split(";"), w=[x.split("=") for x in w.split(";")], ph=ph))
 
 lex = []
 for l in lines("lexicon.txt"):
@@ -55,6 +70,15 @@ for l in lines("texts.txt"):
     else: texts[-1]["lines"].append(l.split("|"))
 
 quran = json.loads((D / "quran.js").read_text(encoding="utf-8")[len("window.QURAN="):])
+skel = lambda s: re.sub("[^\u0621-\u064a]|[\u0640أإآٱاىیيوؤئء]", "", s)
+for g in gram:
+    for e in g["ex"]:
+        if len(e) > 2: s, y = map(int, e[2].split(":")); assert skel(e[0]) in skel(quran["suras"][s - 1][y - 1][0]), e
+bridge = []
+for l in lines("bridge.txt"):
+    if l.startswith("#"): continue
+    x = l.split("|"); s, y = map(int, x[4].split(":")); assert skel(x[3]) in skel(quran["suras"][s - 1][y - 1][0]), x
+    bridge.append(x)
 suras = []
 for l in lines("quran_units.txt"):
     if l.startswith("#"): continue
@@ -98,6 +122,7 @@ if len(sys.argv) > 1:
     groups = {}
     for k, x, y, a, b in ll["pairs"]:
         if a[0] == b[0] and use(a) and use(b): groups.setdefault(k, []).append([dict(id=use(a), w=x, by=a[0]), dict(id=use(b), w=y, by=b[0])])
+    for f in (work / "omni" / "mp3").glob("o_*.mp3"): shutil.copy(f, A)
     (D / "audio.json").write_text(json.dumps(dict(clips=clips, words=words, pairs=[dict(k=k, items=v) for k, v in groups.items()], credit=credit), ensure_ascii=False, indent=0), encoding="utf-8")
 
 audio = json.loads((D / "audio.json").read_text(encoding="utf-8"))
@@ -106,6 +131,6 @@ duas = []
 for part in re.split(r"^==(?!=)", (D / "sahifa.txt").read_text(encoding="utf-8"), flags=re.M)[1:]:
     head, body = part.split("\n", 1); t = re.sub(r"'''|=+\s*$", "", head).strip()
     duas.append([t, re.sub(r"\{\{.*?\}\}|\[\[|\]\]|'''|<[^>]+>", "", body).strip()])
-course = dict(letters=letters, read=read, dlg=dlg, gram=gram, suras=suras, lex=lex, texts=texts, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
+course = dict(letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
 (D / "course.js").write_text("window.COURSE=" + json.dumps(course, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print({k: len(v) for k, v in course.items()}, "line clips", sum(sum(c or []) for c in audio["clips"].values()), "of", sum(len(d["lines"]) for d in dlg))
