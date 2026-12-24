@@ -1,53 +1,33 @@
-"""Build a self-contained offline edition with the Python standard library."""
-
-import base64
-import json
+"""Build Lisan.html (one offline file) and sw.js (offline cache for the hosted copy). Standard library only."""
+import base64, hashlib, json, re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+R = Path(__file__).resolve().parent
+rd = lambda n: (R / n).read_text(encoding="utf-8")
+uri = lambda p, m: f"data:{m};base64," + base64.b64encode((R / p).read_bytes()).decode()
+html = rd("index.html")
+css = re.sub(r"url\((.*?)\)", lambda m: f"url({uri(m[1], 'font/woff2')})", rd("style.css"))
+html = html.replace('<link rel="stylesheet" href="style.css">', "<style>" + css + "</style>")
+html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', "").replace('href="icon.svg"', f'href="{uri("icon.svg", "image/svg+xml")}"')
+inline = {p.stem: uri(f"audio/{p.name}", "audio/mpeg") for p in sorted((R / "audio").glob("*.mp3"))}
+pdf = {"lib": uri("vendor/pdf.min.mjs", "text/javascript"), "worker": uri("vendor/pdf.worker.min.mjs", "text/javascript")}
+first = "<script>window.AUDIO_INLINE=" + json.dumps(inline) + ";window.PDF_INLINE=" + json.dumps(pdf) + "</script>\n"
+names = re.findall(r'<script src="(.*?)"></script>', html)
+for i, n in enumerate(names):
+    code = rd(n).replace("</script", "<\\/script").replace("<!--", "<\\!--")
+    html = html.replace(f'<script src="{n}"></script>', (first if i == 0 else "") + "<script>" + code + "</script>")
+html += "\n<!--\n" + rd("LICENSES.txt").replace("--", "- -") + "\n-->\n"
+(R / "Lisan.html").write_text(html, encoding="utf-8")
 
-
-def read(name):
-    return (ROOT / name).read_text(encoding="utf-8")
-
-
-def uri(name, mime):
-    encoded = base64.b64encode((ROOT / name).read_bytes()).decode("ascii")
-    return f"data:{mime};base64,{encoded}"
-
-
-rows = [line.split("|") for line in read("lessons.txt").splitlines()]
-quran = read("quran.txt").splitlines()
-human = {
-    "0-1": ("Ar-سلام.ogg", "audio/ogg"),
-    "1-1": ("Ar-أهلا.oga", "audio/ogg"),
-    "4-1": ("Ar-شُكْرًا.ogg", "audio/ogg"),
-    "3-3": ("good.wav", "audio/wav"),
-    "5-1": ("good.wav", "audio/wav"),
-}
-sounds = {key: uri(key + ".wav", "audio/wav") for key in ("how", "good")}
-for index, row in enumerate(rows):
-    if len(row) != 23:
-        raise ValueError(f"Invalid lesson {index + 1}")
-    verse, word = map(int, row[19:21])
-    if not 1 <= verse <= 7 or not 0 <= word < len(quran[verse - 1].split()):
-        raise ValueError(f"Invalid verse reference in lesson {index + 1}")
-    for field in (1, 3):
-        clip = f"{index}-{field}"
-        sounds[clip] = uri(*human.get(clip, (clip + ".mp3", "audio/mpeg")))
-
-for number in range(1, 8):
-    sounds[f"verse{number}"] = uri(f"verse{number}.mp3", "audio/mpeg")
-data = dict(rows=rows, sounds=sounds, q=quran)
-for name in ("pdf.min.mjs", "pdf.worker.min.mjs"):
-    data[name] = uri(name, "text/javascript")
-
-html = read("shell.html")
-html = html.replace("VAZ", uri("vaz.woff2", "font/woff2"))
-html = html.replace("AMIRI", uri("amiri.woff2", "font/woff2"))
-html = html.replace("/*LIB*/", read("fflate.js"))
-html = html.replace("/*DATA*/", json.dumps(data, ensure_ascii=False).replace("<", r"\u003c"))
-scripts = ("app.js", "extras.js", "library.js")
-html = html.replace("/*APP*/", "\n".join(map(read, scripts)))
-html += "\n<!--" + read("LICENSES.txt").replace("--", "- -") + "-->"
-(ROOT / "Lisan.html").write_text(html, encoding="utf-8")
+files = ["index.html", "style.css", "manifest.webmanifest", "icon.svg", *names, "vendor/vaz.woff2", "vendor/amiri.woff2", "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs", *(f"audio/{p.name}" for p in sorted((R / "audio").glob("*.mp3")))]
+version = hashlib.sha256(b"".join((R / f).read_bytes() for f in files)).hexdigest()[:12]
+(R / "sw.js").write_text(f"""const V = 'lisan-{version}'
+const FILES = {json.dumps(files)}
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())))
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('lisan-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())))
+self.addEventListener('fetch', e => {{
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return
+  e.respondWith(caches.open(V).then(c => c.match(e.request, {{ ignoreSearch: true }})).then(r => r || fetch(e.request)))
+}})
+""", encoding="utf-8")
+print("Lisan.html", (R / "Lisan.html").stat().st_size, "version", version)

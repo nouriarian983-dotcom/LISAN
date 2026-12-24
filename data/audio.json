@@ -1,0 +1,2256 @@
+{
+"clips": {
+"1.1": [
+false,
+false,
+true,
+false,
+true,
+true
+],
+"2.1": [
+true,
+true,
+true,
+true,
+true,
+true,
+true
+],
+"2.2": [
+false,
+false,
+false,
+true,
+true,
+true,
+true
+],
+"3.1": [
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true,
+true
+],
+"3.2": [
+false,
+false,
+false,
+false,
+true
+],
+"4.1": [
+false,
+true,
+true,
+true,
+true,
+true
+],
+"4.2": [
+false,
+false,
+false,
+false,
+false,
+true
+]
+},
+"words": {
+"بيت": [
+{
+"id": "w63e9ffd6",
+"by": "Zinou2go"
+},
+{
+"id": "w413c2717",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"باب": [
+{
+"id": "w47c3f385",
+"by": "Zinou2go"
+},
+{
+"id": "wc6c4a435",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"كتاب": [
+{
+"id": "wce0afdfd",
+"by": "Zinou2go"
+},
+{
+"id": "w59e680ca",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"ماء": [
+{
+"id": "wad10b1c5",
+"by": "Zinou2go"
+},
+{
+"id": "w8e7ad3ce",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"خبز": [
+{
+"id": "w3f250593",
+"by": "Zinou2go"
+}
+],
+"نور": [
+{
+"id": "wc135d190",
+"by": "Zinou2go"
+}
+],
+"شمس": [
+{
+"id": "wb67b326b",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"قمر": [
+{
+"id": "w092fb012",
+"by": "Zinou2go"
+},
+{
+"id": "w01f45834",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"رجل": [
+{
+"id": "w75043ce0",
+"by": "Zinou2go"
+},
+{
+"id": "wa3810bd8",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"ولد": [
+{
+"id": "w48c0c53b",
+"by": "Zinou2go"
+},
+{
+"id": "wf497e8da",
+"by": "AdrianAbdulBaha"
+}
+],
+"بنت": [
+{
+"id": "w86b7d00e",
+"by": "Zinou2go"
+},
+{
+"id": "w53cd2837",
+"by": "AlNatiq"
+}
+],
+"أب": [
+{
+"id": "w8635800f",
+"by": "Spotless Mind1988"
+},
+{
+"id": "webd7a977",
+"by": "Zakaria Mimouni"
+}
+],
+"أم": [
+{
+"id": "w765fb0f4",
+"by": "Zinou2go"
+},
+{
+"id": "w63b024cf",
+"by": "Spotless Mind1988"
+}
+],
+"أخت": [
+{
+"id": "w58533b39",
+"by": "Fenakhay"
+}
+],
+"صديق": [
+{
+"id": "wcabb7813",
+"by": "Zinou2go"
+}
+],
+"طالب": [
+{
+"id": "w2d32f26b",
+"by": "Zinou2go"
+},
+{
+"id": "wd9a98373",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"مدرسة": [
+{
+"id": "w02462563",
+"by": "Zinou2go"
+}
+],
+"مسجد": [
+{
+"id": "w1d7e5efb",
+"by": "Zinou2go"
+},
+{
+"id": "w51ef8a49",
+"by": "AlNatiq"
+}
+],
+"يوم": [
+{
+"id": "w55e74b5a",
+"by": "Zinou2go"
+},
+{
+"id": "w51fee851",
+"by": "Fjmustak"
+}
+],
+"صباح": [
+{
+"id": "w636f0b27",
+"by": "Zinou2go"
+}
+],
+"قلب": [
+{
+"id": "w9516865e",
+"by": "Ov3for"
+}
+],
+"عين": [
+{
+"id": "wf7a777ef",
+"by": "Kareem (Akbarali)"
+},
+{
+"id": "w57333b24",
+"by": "Lamya (Akbarali)"
+}
+],
+"لسان": [
+{
+"id": "wd222961f",
+"by": "Shahjina"
+}
+],
+"علم": [
+{
+"id": "weec2bca2",
+"by": "Spotless Mind1988"
+}
+],
+"رحمة": [
+{
+"id": "wea8b637b",
+"by": "Rashed Aljahdali"
+}
+],
+"سلام": [
+{
+"id": "wa0f04602",
+"by": "Shahjina"
+},
+{
+"id": "w15e5654a",
+"by": "Spotless Mind1988"
+}
+],
+"خير": [
+{
+"id": "w298142a9",
+"by": "Fjmustak"
+},
+{
+"id": "w42e15b77",
+"by": "Shahjina"
+}
+],
+"صبر": [
+{
+"id": "w7f5848cc",
+"by": "Zinou2go"
+}
+],
+"حمد": [
+{
+"id": "wd4abd69a",
+"by": "Rashed Aljahdali"
+}
+],
+"رب": [
+{
+"id": "wc3c9a184",
+"by": "Fjmustak"
+},
+{
+"id": "wb5f0325c",
+"by": "XANA000"
+}
+],
+"عبد": [
+{
+"id": "w0dd34044",
+"by": "Zinou2go"
+},
+{
+"id": "w68fe0709",
+"by": "Fjmustak"
+}
+],
+"كتب": [
+{
+"id": "w428e0727",
+"by": "Spotless Mind1988"
+}
+],
+"قرأ": [
+{
+"id": "wa20c933a",
+"by": "Zinou2go"
+},
+{
+"id": "w0b936468",
+"by": "Spotless Mind1988"
+}
+],
+"ذهب": [
+{
+"id": "w0baaae6d",
+"by": "Kadimi hasna"
+},
+{
+"id": "w0258f94f",
+"by": "Spotless Mind1988"
+}
+],
+"جاء": [
+{
+"id": "w24951a66",
+"by": "Zinou2go"
+}
+],
+"قال": [
+{
+"id": "w70949504",
+"by": "Zinou2go"
+},
+{
+"id": "wdd2eb3cc",
+"by": "Fjmustak"
+}
+],
+"عمل": [
+{
+"id": "wb009b349",
+"by": "Zinou2go"
+},
+{
+"id": "wcdb4db97",
+"by": "Nehaoua"
+}
+],
+"أكل": [
+{
+"id": "wfb36e236",
+"by": "Spotless Mind1988"
+}
+],
+"خرج": [
+{
+"id": "wdeb795cd",
+"by": "Zinou2go"
+}
+],
+"جلس": [
+{
+"id": "w31f0f242",
+"by": "Spotless Mind1988"
+}
+],
+"كبير": [
+{
+"id": "w6d762f94",
+"by": "Zinou2go"
+},
+{
+"id": "w13098c24",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"صغير": [
+{
+"id": "w5b157739",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"جديد": [
+{
+"id": "wbf7e6c29",
+"by": "Zinou2go"
+},
+{
+"id": "w2f851546",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"قديم": [
+{
+"id": "wdbcc602a",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"قريب": [
+{
+"id": "w965379e7",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"بعيد": [
+{
+"id": "w96d72ac5",
+"by": "Zinou2go"
+},
+{
+"id": "wf2e6f0a9",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"جميل": [
+{
+"id": "wa4cbb3fd",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"حسن": [
+{
+"id": "waeb219d3",
+"by": "Raghda (Akbarali)"
+}
+],
+"واحد": [
+{
+"id": "w613d9fa5",
+"by": "Zinou2go"
+},
+{
+"id": "wbc8832bf",
+"by": "Ov3for"
+}
+],
+"اثنان": [
+{
+"id": "w1fea8126",
+"by": "Zinou2go"
+},
+{
+"id": "w0af4fe25",
+"by": "Ov3for"
+}
+],
+"ثلاثة": [
+{
+"id": "wc8c31222",
+"by": "Zinou2go"
+},
+{
+"id": "w380814e1",
+"by": "Nehaoua"
+}
+],
+"أربعة": [
+{
+"id": "w4ed22461",
+"by": "Zinou2go"
+},
+{
+"id": "w442141f9",
+"by": "Fenakhay"
+}
+],
+"خمسة": [
+{
+"id": "w2ca75356",
+"by": "Zinou2go"
+},
+{
+"id": "wef47bfbe",
+"by": "Ov3for"
+}
+],
+"ستة": [
+{
+"id": "we2cc3c96",
+"by": "Zinou2go"
+},
+{
+"id": "w2da153c2",
+"by": "Ov3for"
+}
+],
+"سبعة": [
+{
+"id": "w95327d6e",
+"by": "Zinou2go"
+},
+{
+"id": "wc72bb6fb",
+"by": "Ov3for"
+}
+],
+"ثمانية": [
+{
+"id": "wcef69055",
+"by": "Zinou2go"
+},
+{
+"id": "wf44a0782",
+"by": "Ov3for"
+}
+],
+"تسعة": [
+{
+"id": "wfb899783",
+"by": "Zinou2go"
+},
+{
+"id": "w80901dd5",
+"by": "Ov3for"
+}
+],
+"عشرة": [
+{
+"id": "w095f6fd7",
+"by": "Zinou2go"
+},
+{
+"id": "w13de14f6",
+"by": "Ov3for"
+}
+],
+"في": [
+{
+"id": "w0399f400",
+"by": "Zinou2go"
+},
+{
+"id": "wed0d7f85",
+"by": "Ali (Opsylac)"
+}
+],
+"من": [
+{
+"id": "w550bf716",
+"by": "Zinou2go"
+},
+{
+"id": "w79d36443",
+"by": "Besma05"
+}
+],
+"إلى": [
+{
+"id": "wa5c67b3d",
+"by": "Zinou2go"
+},
+{
+"id": "w8936a79a",
+"by": "Besma05"
+}
+],
+"على": [
+{
+"id": "w7700ce54",
+"by": "Zinou2go"
+},
+{
+"id": "w14fa87e7",
+"by": "Besma05"
+}
+],
+"عن": [
+{
+"id": "w17269ced",
+"by": "Zinou2go"
+},
+{
+"id": "w96c71ea9",
+"by": "Besma05"
+}
+],
+"مع": [
+{
+"id": "wa603a491",
+"by": "Zinou2go"
+},
+{
+"id": "w91ecc9b2",
+"by": "Besma05"
+}
+],
+"هذا": [
+{
+"id": "w8f4cc700",
+"by": "Zinou2go"
+},
+{
+"id": "w7a50a00a",
+"by": "Ali (Opsylac)"
+}
+],
+"هذه": [
+{
+"id": "wed9ce125",
+"by": "Zinou2go"
+},
+{
+"id": "wca32dda1",
+"by": "Besma05"
+}
+],
+"ما": [
+{
+"id": "w49cca66f",
+"by": "Zinou2go"
+},
+{
+"id": "w50f5b371",
+"by": "Besma05"
+}
+],
+"هل": [
+{
+"id": "w850f31dd",
+"by": "Zinou2go"
+},
+{
+"id": "w6cc08421",
+"by": "Nehaoua"
+}
+],
+"أين": [
+{
+"id": "wf65fe448",
+"by": "Zinou2go"
+},
+{
+"id": "w34b6cf4f",
+"by": "Rashed Aljahdali"
+}
+],
+"كيف": [
+{
+"id": "w4cd3ced1",
+"by": "Zinou2go"
+}
+],
+"لماذا": [
+{
+"id": "w15a04ec6",
+"by": "Fjmustak"
+}
+],
+"نعم": [
+{
+"id": "we7d96b00",
+"by": "Zinou2go"
+}
+],
+"لا": [
+{
+"id": "wec261826",
+"by": "Zinou2go"
+},
+{
+"id": "w140ed269",
+"by": "Besma05"
+}
+],
+"سيف": [
+{
+"id": "w377c749b",
+"by": "Zinou2go"
+}
+],
+"تين": [
+{
+"id": "w0e75a99d",
+"by": "Fjmustak"
+}
+],
+"كلب": [
+{
+"id": "w105d0a03",
+"by": "Zinou2go"
+},
+{
+"id": "w8682d77b",
+"by": "Annisa Tiara Ramadhani"
+}
+],
+"حرم": [
+{
+"id": "w3b449318",
+"by": "Rashed Aljahdali"
+},
+{
+"id": "w9d07bbbb",
+"by": "Spotless Mind1988"
+}
+],
+"بحر": [
+{
+"id": "w48c9d01b",
+"by": "Zinou2go"
+}
+],
+"نهر": [
+{
+"id": "w901b0fb8",
+"by": "Zinou2go"
+}
+],
+"تفاح": [
+{
+"id": "w67b5851d",
+"by": "Fjmustak"
+}
+],
+"مدينة": [
+{
+"id": "w7fe3d5b7",
+"by": "Zinou2go"
+},
+{
+"id": "w0cca4cc6",
+"by": "Fjmustak"
+}
+],
+"طريق": [
+{
+"id": "w8570b751",
+"by": "Zinou2go"
+},
+{
+"id": "wd23d4197",
+"by": "Nehaoua"
+}
+],
+"صوت": [
+{
+"id": "w30243bac",
+"by": "Zinou2go"
+},
+{
+"id": "wf6ca9d79",
+"by": "Spotless Mind1988"
+}
+],
+"حال": [
+{
+"id": "wa80d9aa1",
+"by": "Zinou2go"
+},
+{
+"id": "wa9a35c0c",
+"by": "Spotless Mind1988"
+}
+]
+},
+"pairs": [
+{
+"k": "ح/ه",
+"items": [
+[
+{
+"id": "wdaa22de2",
+"w": "حجرة",
+"by": "Fjmustak"
+},
+{
+"id": "wa3990567",
+"w": "هجرة",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "w24dd043f",
+"w": "نحر",
+"by": "Zinou2go"
+},
+{
+"id": "w901b0fb8",
+"w": "نهر",
+"by": "Zinou2go"
+}
+],
+[
+{
+"id": "w20e879c5",
+"w": "حل",
+"by": "Zinou2go"
+},
+{
+"id": "w850f31dd",
+"w": "هل",
+"by": "Zinou2go"
+}
+]
+]
+},
+{
+"k": "ع/ء",
+"items": [
+[
+{
+"id": "w68fe0709",
+"w": "عبد",
+"by": "Fjmustak"
+},
+{
+"id": "w7e68fb65",
+"w": "أبد",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "wb563b3c4",
+"w": "عبد",
+"by": "Spotless Mind1988"
+},
+{
+"id": "w4ea29666",
+"w": "أبد",
+"by": "Spotless Mind1988"
+}
+],
+[
+{
+"id": "w96c71ea9",
+"w": "عن",
+"by": "Besma05"
+},
+{
+"id": "wc10c90d0",
+"w": "أن",
+"by": "Besma05"
+}
+],
+[
+{
+"id": "wa2de70c2",
+"w": "عن",
+"by": "Fjmustak"
+},
+{
+"id": "wa6c69107",
+"w": "أن",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "wd280e1dd",
+"w": "عم",
+"by": "Zinou2go"
+},
+{
+"id": "w765fb0f4",
+"w": "أم",
+"by": "Zinou2go"
+}
+],
+[
+{
+"id": "wb212a62d",
+"w": "عمة",
+"by": "Fjmustak"
+},
+{
+"id": "wadab8e61",
+"w": "أمة",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "w6c80ac8e",
+"w": "عبر",
+"by": "Fjmustak"
+},
+{
+"id": "w7a61fcf9",
+"w": "أبر",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "wd98e7bd4",
+"w": "عبر",
+"by": "Spotless Mind1988"
+},
+{
+"id": "w0f5242fe",
+"w": "أبر",
+"by": "Spotless Mind1988"
+}
+]
+]
+},
+{
+"k": "ث/س",
+"items": [
+[
+{
+"id": "w6d862580",
+"w": "ثورة",
+"by": "Fjmustak"
+},
+{
+"id": "wc96efc25",
+"w": "سورة",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "w8410997e",
+"w": "أثر",
+"by": "Fenakhay"
+},
+{
+"id": "w25d3efb8",
+"w": "أسر",
+"by": "Fenakhay"
+}
+]
+]
+},
+{
+"k": "ص/س",
+"items": [
+[
+{
+"id": "w16c93924",
+"w": "صفر",
+"by": "Zinou2go"
+},
+{
+"id": "w4e4a0c50",
+"w": "سفر",
+"by": "Zinou2go"
+}
+],
+[
+{
+"id": "wd1e814c3",
+"w": "نصر",
+"by": "Zinou2go"
+},
+{
+"id": "wcc901eb3",
+"w": "نسر",
+"by": "Zinou2go"
+}
+],
+[
+{
+"id": "we71e39ad",
+"w": "صور",
+"by": "Fjmustak"
+},
+{
+"id": "w0e93af5e",
+"w": "سور",
+"by": "Fjmustak"
+}
+]
+]
+},
+{
+"k": "ض/د",
+"items": [
+[
+{
+"id": "w46d7206a",
+"w": "بعض",
+"by": "Fjmustak"
+},
+{
+"id": "w02964643",
+"w": "بعد",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "wf9cce4c2",
+"w": "بعض",
+"by": "Nehaoua"
+},
+{
+"id": "wd9e90916",
+"w": "بعد",
+"by": "Nehaoua"
+}
+],
+[
+{
+"id": "w56faba08",
+"w": "مضى",
+"by": "Zinou2go"
+},
+{
+"id": "wbc3f6e4c",
+"w": "مدى",
+"by": "Zinou2go"
+}
+]
+]
+},
+{
+"k": "خ/ح",
+"items": [
+[
+{
+"id": "wfe57d0ee",
+"w": "خمر",
+"by": "Fjmustak"
+},
+{
+"id": "wed4cf673",
+"w": "حمر",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "w2da58bbd",
+"w": "بخار",
+"by": "Zinou2go"
+},
+{
+"id": "w12bdd781",
+"w": "بحار",
+"by": "Zinou2go"
+}
+],
+[
+{
+"id": "w9296e1e6",
+"w": "خال",
+"by": "Zinou2go"
+},
+{
+"id": "wa80d9aa1",
+"w": "حال",
+"by": "Zinou2go"
+}
+],
+[
+{
+"id": "w61e02889",
+"w": "خلال",
+"by": "Fjmustak"
+},
+{
+"id": "w4cdebabb",
+"w": "حلال",
+"by": "Fjmustak"
+}
+]
+]
+},
+{
+"k": "غ/ق",
+"items": [
+[
+{
+"id": "w24f354d7",
+"w": "غال",
+"by": "Fjmustak"
+},
+{
+"id": "wdd2eb3cc",
+"w": "قال",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "we0bc14a9",
+"w": "غرب",
+"by": "Zinou2go"
+},
+{
+"id": "w9be126ed",
+"w": "قرب",
+"by": "Zinou2go"
+}
+]
+]
+},
+{
+"k": "غ/ع",
+"items": [
+[
+{
+"id": "weace955e",
+"w": "بلغ",
+"by": "Fjmustak"
+},
+{
+"id": "w66d16525",
+"w": "بلع",
+"by": "Fjmustak"
+}
+],
+[
+{
+"id": "w9f7bbcb6",
+"w": "غلى",
+"by": "Fjmustak"
+},
+{
+"id": "wa239670d",
+"w": "على",
+"by": "Fjmustak"
+}
+]
+]
+}
+],
+"credit": {
+"w63e9ffd6": [
+"Zinou2go",
+"بَيْت",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-بَيْت.wav"
+],
+"w413c2717": [
+"Annisa Tiara Ramadhani",
+"بيت",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-بيت.wav"
+],
+"w47c3f385": [
+"Zinou2go",
+"بَاب",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-بَاب.wav"
+],
+"wc6c4a435": [
+"Annisa Tiara Ramadhani",
+"باب",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-باب.wav"
+],
+"wce0afdfd": [
+"Zinou2go",
+"كتاب",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-كتاب.wav"
+],
+"w59e680ca": [
+"Annisa Tiara Ramadhani",
+"كتاب",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-كتاب.wav"
+],
+"wad10b1c5": [
+"Zinou2go",
+"مَاء",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-مَاء.wav"
+],
+"w8e7ad3ce": [
+"Annisa Tiara Ramadhani",
+"ماء",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-ماء.wav"
+],
+"w3f250593": [
+"Zinou2go",
+"خَبْز",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-خَبْز.wav"
+],
+"wc135d190": [
+"Zinou2go",
+"نور",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-نور.wav"
+],
+"wb67b326b": [
+"Annisa Tiara Ramadhani",
+"شمس",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-شمس.wav"
+],
+"w092fb012": [
+"Zinou2go",
+"قَمَر",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-قَمَر.wav"
+],
+"w01f45834": [
+"Annisa Tiara Ramadhani",
+"قمر",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-قمر.wav"
+],
+"w75043ce0": [
+"Zinou2go",
+"رجل",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-رجل.wav"
+],
+"wa3810bd8": [
+"Annisa Tiara Ramadhani",
+"رجل",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-رجل.wav"
+],
+"w48c0c53b": [
+"Zinou2go",
+"ولد",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-ولد.wav"
+],
+"wf497e8da": [
+"AdrianAbdulBaha",
+"ولد",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AdrianAbdulBaha-ولد.wav"
+],
+"w86b7d00e": [
+"Zinou2go",
+"بنت",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-بنت.wav"
+],
+"w53cd2837": [
+"AlNatiq",
+"بنت",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-بنت.wav"
+],
+"w8635800f": [
+"Spotless Mind1988",
+"أب",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-أب.wav"
+],
+"webd7a977": [
+"Zakaria Mimouni",
+"أَب",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zakaria_Mimouni-أَب.wav"
+],
+"w765fb0f4": [
+"Zinou2go",
+"أم",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-أم.wav"
+],
+"w63b024cf": [
+"Spotless Mind1988",
+"أَمَّ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-أَمَّ.wav"
+],
+"w58533b39": [
+"Fenakhay",
+"أخت",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fenakhay-أخت.wav"
+],
+"wcabb7813": [
+"Zinou2go",
+"صَدِيْق",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-صَدِيْق.wav"
+],
+"w2d32f26b": [
+"Zinou2go",
+"طالب",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-طالب.wav"
+],
+"wd9a98373": [
+"Annisa Tiara Ramadhani",
+"طالب",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-طالب.wav"
+],
+"w02462563": [
+"Zinou2go",
+"مَدْرَسَة",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-مَدْرَسَة.wav"
+],
+"w1d7e5efb": [
+"Zinou2go",
+"مسجد",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-مسجد.wav"
+],
+"w51ef8a49": [
+"AlNatiq",
+"مسجد",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-AlNatiq-مسجد.wav"
+],
+"w55e74b5a": [
+"Zinou2go",
+"يوم",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-يوم.wav"
+],
+"w51fee851": [
+"Fjmustak",
+"يوم",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-يوم.wav"
+],
+"w636f0b27": [
+"Zinou2go",
+"صباح",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-صباح.wav"
+],
+"w9516865e": [
+"Ov3for",
+"قلب",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ov3for-قلب.wav"
+],
+"wf7a777ef": [
+"Kareem (Akbarali)",
+"عين",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Kareem_(Akbarali)-عين.wav"
+],
+"w57333b24": [
+"Lamya (Akbarali)",
+"عين",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Lamya_(Akbarali)-عين.wav"
+],
+"wd222961f": [
+"Shahjina",
+"لسان",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Shahjina-لسان.wav"
+],
+"weec2bca2": [
+"Spotless Mind1988",
+"عَلَمَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-عَلَمَ.wav"
+],
+"wea8b637b": [
+"Rashed Aljahdali",
+"رحمة",
+"CC BY 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Rashed_Aljahdali-رحمة.wav"
+],
+"wa0f04602": [
+"Shahjina",
+"سلام",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Shahjina-سلام.wav"
+],
+"w15e5654a": [
+"Spotless Mind1988",
+"سلام",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-سلام.wav"
+],
+"w298142a9": [
+"Fjmustak",
+"خير",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-خير.wav"
+],
+"w42e15b77": [
+"Shahjina",
+"خير",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Shahjina-خير.wav"
+],
+"w7f5848cc": [
+"Zinou2go",
+"صبر",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-صبر.wav"
+],
+"wd4abd69a": [
+"Rashed Aljahdali",
+"حمد",
+"CC BY 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Rashed_Aljahdali-حمد.wav"
+],
+"wc3c9a184": [
+"Fjmustak",
+"رب",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-رب.wav"
+],
+"wb5f0325c": [
+"XANA000",
+"رَبِّ",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-XANA000-رَبِّ.wav"
+],
+"w0dd34044": [
+"Zinou2go",
+"عبد",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-عبد.wav"
+],
+"w68fe0709": [
+"Fjmustak",
+"عبد",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-عبد.wav"
+],
+"w428e0727": [
+"Spotless Mind1988",
+"كَتَبَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-كَتَبَ.wav"
+],
+"wa20c933a": [
+"Zinou2go",
+"قَرَأَ",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-قَرَأَ.wav"
+],
+"w0b936468": [
+"Spotless Mind1988",
+"قَرَأَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-قَرَأَ.wav"
+],
+"w0baaae6d": [
+"Kadimi hasna",
+"ذهب",
+"CC BY 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Kadimi_hasna-ذهب.wav"
+],
+"w0258f94f": [
+"Spotless Mind1988",
+"ذَهَبَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-ذَهَبَ.wav"
+],
+"w24951a66": [
+"Zinou2go",
+"جاء",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-جاء.wav"
+],
+"w70949504": [
+"Zinou2go",
+"قال",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-قال.wav"
+],
+"wdd2eb3cc": [
+"Fjmustak",
+"قال",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-قال.wav"
+],
+"wb009b349": [
+"Zinou2go",
+"عمل",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-عمل.wav"
+],
+"wcdb4db97": [
+"Nehaoua",
+"عمل",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Nehaoua-عمل.wav"
+],
+"wfb36e236": [
+"Spotless Mind1988",
+"أَكَلَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-أَكَلَ.wav"
+],
+"wdeb795cd": [
+"Zinou2go",
+"خرج",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-خرج.wav"
+],
+"w31f0f242": [
+"Spotless Mind1988",
+"جَلَسَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-جَلَسَ.wav"
+],
+"w6d762f94": [
+"Zinou2go",
+"كبير",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-كبير.wav"
+],
+"w13098c24": [
+"Annisa Tiara Ramadhani",
+"كبير",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-كبير.wav"
+],
+"w5b157739": [
+"Annisa Tiara Ramadhani",
+"صغير",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-صغير.wav"
+],
+"wbf7e6c29": [
+"Zinou2go",
+"جديد",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-جديد.wav"
+],
+"w2f851546": [
+"Annisa Tiara Ramadhani",
+"جديد",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-جديد.wav"
+],
+"wdbcc602a": [
+"Annisa Tiara Ramadhani",
+"قديم",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-قديم.wav"
+],
+"w965379e7": [
+"Annisa Tiara Ramadhani",
+"قريب",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-قريب.wav"
+],
+"w96d72ac5": [
+"Zinou2go",
+"بَعِيْد",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-بَعِيْد.wav"
+],
+"wf2e6f0a9": [
+"Annisa Tiara Ramadhani",
+"بعيد",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-بعيد.wav"
+],
+"wa4cbb3fd": [
+"Annisa Tiara Ramadhani",
+"جميل",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-جميل.wav"
+],
+"waeb219d3": [
+"Raghda (Akbarali)",
+"حسن",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Raghda_(Akbarali)-حسن.wav"
+],
+"w613d9fa5": [
+"Zinou2go",
+"واحد",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-واحد.wav"
+],
+"wbc8832bf": [
+"Ov3for",
+"واحد",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ov3for-واحد.wav"
+],
+"w1fea8126": [
+"Zinou2go",
+"اثنان",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-اثنان.wav"
+],
+"w0af4fe25": [
+"Ov3for",
+"اثنان",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ov3for-اثنان.wav"
+],
+"wc8c31222": [
+"Zinou2go",
+"ثلاثة",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-ثلاثة.wav"
+],
+"w380814e1": [
+"Nehaoua",
+"ثلاثة",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Nehaoua-ثلاثة.wav"
+],
+"w4ed22461": [
+"Zinou2go",
+"أربعة",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-أربعة.wav"
+],
+"w442141f9": [
+"Fenakhay",
+"أربعة",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fenakhay-أربعة.wav"
+],
+"w2ca75356": [
+"Zinou2go",
+"خمسة",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-خمسة.wav"
+],
+"wef47bfbe": [
+"Ov3for",
+"خمسة",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ov3for-خمسة.wav"
+],
+"we2cc3c96": [
+"Zinou2go",
+"ستة",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-ستة.wav"
+],
+"w2da153c2": [
+"Ov3for",
+"ستة",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ov3for-ستة.wav"
+],
+"w95327d6e": [
+"Zinou2go",
+"سبعة",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-سبعة.wav"
+],
+"wc72bb6fb": [
+"Ov3for",
+"سبعة",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ov3for-سبعة.wav"
+],
+"wcef69055": [
+"Zinou2go",
+"ثمانية",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-ثمانية.wav"
+],
+"wf44a0782": [
+"Ov3for",
+"ثمانية",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ov3for-ثمانية.wav"
+],
+"wfb899783": [
+"Zinou2go",
+"تسعة",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-تسعة.wav"
+],
+"w80901dd5": [
+"Ov3for",
+"تسعة",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ov3for-تسعة.wav"
+],
+"w095f6fd7": [
+"Zinou2go",
+"عشرة",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-عشرة.wav"
+],
+"w13de14f6": [
+"Ov3for",
+"عشرة",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ov3for-عشرة.wav"
+],
+"w0399f400": [
+"Zinou2go",
+"في",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-في.wav"
+],
+"wed0d7f85": [
+"Ali (Opsylac)",
+"في",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ali_(Opsylac)-في.wav"
+],
+"w550bf716": [
+"Zinou2go",
+"من",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-من.wav"
+],
+"w79d36443": [
+"Besma05",
+"من",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Besma05-من.wav"
+],
+"wa5c67b3d": [
+"Zinou2go",
+"إلى",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-إلى.wav"
+],
+"w8936a79a": [
+"Besma05",
+"إلى",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Besma05-إلى.wav"
+],
+"w7700ce54": [
+"Zinou2go",
+"على",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-على.wav"
+],
+"w14fa87e7": [
+"Besma05",
+"على",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Besma05-على.wav"
+],
+"w17269ced": [
+"Zinou2go",
+"عن",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-عن.wav"
+],
+"w96c71ea9": [
+"Besma05",
+"عن",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Besma05-عن.wav"
+],
+"wa603a491": [
+"Zinou2go",
+"مع",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-مع.wav"
+],
+"w91ecc9b2": [
+"Besma05",
+"مع",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Besma05-مع.wav"
+],
+"w8f4cc700": [
+"Zinou2go",
+"هذا",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-هذا.wav"
+],
+"w7a50a00a": [
+"Ali (Opsylac)",
+"هذا",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Ali_(Opsylac)-هذا.wav"
+],
+"wed9ce125": [
+"Zinou2go",
+"هذه",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-هذه.wav"
+],
+"wca32dda1": [
+"Besma05",
+"هذه",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Besma05-هذه.wav"
+],
+"w49cca66f": [
+"Zinou2go",
+"ما",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-ما.wav"
+],
+"w50f5b371": [
+"Besma05",
+"ما",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Besma05-ما.wav"
+],
+"w850f31dd": [
+"Zinou2go",
+"هل",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-هل.wav"
+],
+"w6cc08421": [
+"Nehaoua",
+"هل",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Nehaoua-هل.wav"
+],
+"wf65fe448": [
+"Zinou2go",
+"أين",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-أين.wav"
+],
+"w34b6cf4f": [
+"Rashed Aljahdali",
+"أين",
+"CC BY 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Rashed_Aljahdali-أين.wav"
+],
+"w4cd3ced1": [
+"Zinou2go",
+"كيف",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-كيف.wav"
+],
+"w15a04ec6": [
+"Fjmustak",
+"لماذا",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-لماذا.wav"
+],
+"we7d96b00": [
+"Zinou2go",
+"نَعَم",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-نَعَم.wav"
+],
+"wec261826": [
+"Zinou2go",
+"لا",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-لا.wav"
+],
+"w140ed269": [
+"Besma05",
+"لا",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Besma05-لا.wav"
+],
+"w377c749b": [
+"Zinou2go",
+"سيف",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-سيف.wav"
+],
+"w0e75a99d": [
+"Fjmustak",
+"تين",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-تين.wav"
+],
+"w105d0a03": [
+"Zinou2go",
+"كَلْب",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-كَلْب.wav"
+],
+"w8682d77b": [
+"Annisa Tiara Ramadhani",
+"كلب",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Annisa_Tiara_Ramadhani-كلب.wav"
+],
+"w3b449318": [
+"Rashed Aljahdali",
+"حرم",
+"CC BY 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Rashed_Aljahdali-حرم.wav"
+],
+"w9d07bbbb": [
+"Spotless Mind1988",
+"حَرَمَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-حَرَمَ.wav"
+],
+"w48c9d01b": [
+"Zinou2go",
+"بَحْر",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-بَحْر.wav"
+],
+"w901b0fb8": [
+"Zinou2go",
+"نَهْر",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-نَهْر.wav"
+],
+"w67b5851d": [
+"Fjmustak",
+"تفاح",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-تفاح.wav"
+],
+"w7fe3d5b7": [
+"Zinou2go",
+"مدينة",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-مدينة.wav"
+],
+"w0cca4cc6": [
+"Fjmustak",
+"مدينة",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-مدينة.wav"
+],
+"w8570b751": [
+"Zinou2go",
+"طريق",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-طريق.wav"
+],
+"wd23d4197": [
+"Nehaoua",
+"طريق",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Nehaoua-طريق.wav"
+],
+"w30243bac": [
+"Zinou2go",
+"صَوَّتَ",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-صَوَّتَ.wav"
+],
+"wf6ca9d79": [
+"Spotless Mind1988",
+"صَوَّتَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-صَوَّتَ.wav"
+],
+"wa80d9aa1": [
+"Zinou2go",
+"حال",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-حال.wav"
+],
+"wa9a35c0c": [
+"Spotless Mind1988",
+"حَالّ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-حَالّ.wav"
+],
+"wdaa22de2": [
+"Fjmustak",
+"حجرة",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-حجرة.wav"
+],
+"wa3990567": [
+"Fjmustak",
+"هجرة",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-هجرة.wav"
+],
+"w24dd043f": [
+"Zinou2go",
+"نَحَرَ",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-نَحَرَ.wav"
+],
+"w20e879c5": [
+"Zinou2go",
+"حل",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-حل.wav"
+],
+"w7e68fb65": [
+"Fjmustak",
+"أبد",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-أبد.wav"
+],
+"wb563b3c4": [
+"Spotless Mind1988",
+"عبد",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-عبد.wav"
+],
+"w4ea29666": [
+"Spotless Mind1988",
+"أَبَدَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-أَبَدَ.wav"
+],
+"wc10c90d0": [
+"Besma05",
+"أن",
+"CC0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Besma05-أن.wav"
+],
+"wa2de70c2": [
+"Fjmustak",
+"عن",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-عن.wav"
+],
+"wa6c69107": [
+"Fjmustak",
+"أن",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-أن.wav"
+],
+"wd280e1dd": [
+"Zinou2go",
+"عم",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-عم.wav"
+],
+"wb212a62d": [
+"Fjmustak",
+"عمة",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-عمة.wav"
+],
+"wadab8e61": [
+"Fjmustak",
+"أمة",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-أمة.wav"
+],
+"w6c80ac8e": [
+"Fjmustak",
+"عبر",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-عبر.wav"
+],
+"w7a61fcf9": [
+"Fjmustak",
+"أبر",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-أبر.wav"
+],
+"wd98e7bd4": [
+"Spotless Mind1988",
+"عبر",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-عبر.wav"
+],
+"w0f5242fe": [
+"Spotless Mind1988",
+"أَبَرَ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Spotless_Mind1988-أَبَرَ.wav"
+],
+"w6d862580": [
+"Fjmustak",
+"ثورة",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-ثورة.wav"
+],
+"wc96efc25": [
+"Fjmustak",
+"سورة",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-سورة.wav"
+],
+"w8410997e": [
+"Fenakhay",
+"أثر",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fenakhay-أثر.wav"
+],
+"w25d3efb8": [
+"Fenakhay",
+"أسر",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fenakhay-أسر.wav"
+],
+"w16c93924": [
+"Zinou2go",
+"صفر",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-صفر.wav"
+],
+"w4e4a0c50": [
+"Zinou2go",
+"سفر",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-سفر.wav"
+],
+"wd1e814c3": [
+"Zinou2go",
+"نَصَرَ",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-نَصَرَ.wav"
+],
+"wcc901eb3": [
+"Zinou2go",
+"نسر",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-نسر.wav"
+],
+"we71e39ad": [
+"Fjmustak",
+"صور",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-صور.wav"
+],
+"w0e93af5e": [
+"Fjmustak",
+"سور",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-سور.wav"
+],
+"w46d7206a": [
+"Fjmustak",
+"بعض",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-بعض.wav"
+],
+"w02964643": [
+"Fjmustak",
+"بعد",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-بعد.wav"
+],
+"wf9cce4c2": [
+"Nehaoua",
+"بعض",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Nehaoua-بعض.wav"
+],
+"wd9e90916": [
+"Nehaoua",
+"بعد",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Nehaoua-بعد.wav"
+],
+"w56faba08": [
+"Zinou2go",
+"مَضَى",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-مَضَى.wav"
+],
+"wbc3f6e4c": [
+"Zinou2go",
+"مدى",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-مدى.wav"
+],
+"wfe57d0ee": [
+"Fjmustak",
+"خمر",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-خمر.wav"
+],
+"wed4cf673": [
+"Fjmustak",
+"حمر",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-حمر.wav"
+],
+"w2da58bbd": [
+"Zinou2go",
+"بُخَار",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-بُخَار.wav"
+],
+"w12bdd781": [
+"Zinou2go",
+"بِحَار",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-بِحَار.wav"
+],
+"w9296e1e6": [
+"Zinou2go",
+"خَال",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-خَال.wav"
+],
+"w61e02889": [
+"Fjmustak",
+"خلال",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-خلال.wav"
+],
+"w4cdebabb": [
+"Fjmustak",
+"حلال",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-حلال.wav"
+],
+"w24f354d7": [
+"Fjmustak",
+"غال",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-غال.wav"
+],
+"we0bc14a9": [
+"Zinou2go",
+"غرب",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-غرب.wav"
+],
+"w9be126ed": [
+"Zinou2go",
+"قرب",
+"CC BY-SA 3.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Zinou2go-قرب.wav"
+],
+"weace955e": [
+"Fjmustak",
+"بلغ",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-بلغ.wav"
+],
+"w66d16525": [
+"Fjmustak",
+"بلع",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-بلع.wav"
+],
+"w9f7bbcb6": [
+"Fjmustak",
+"غلى",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-غلى.wav"
+],
+"wa239670d": [
+"Fjmustak",
+"على",
+"CC BY-SA 4.0",
+"https://commons.wikimedia.org/wiki/File:LL-Q13955_(ara)-Fjmustak-على.wav"
+]
+}
+}
