@@ -331,6 +331,14 @@ with sync_playwright() as p:
         check(!correct(q, q.opts[0]) && askCard(q.c + '#L').audio === q.audio, 'Phrase review')
       }
       check(['علم', 'كتب', 'خبز', 'مِنْ', 'مَنْ'].every(w => !HUMAN(w)), 'Ambiguous audio')
+      const contrasts = ['6', '14'].flatMap(id => UNIT.read.steps(id).filter(s => s.practiceOnly && s.q.k === 'R'))
+      check(contrasts.length === 3, 'Missing reading contrasts')
+      for (const {q} of contrasts) {
+        const repair = askCard(q.c + '#R')
+        check(q.extra.noCard && !q.audio && repair.ask === q.ask && repair.a === q.a, 'Reading contrast repair')
+        const base = askCard(q.c.replace(':contrast', '') + '#R')
+        check(q.ask !== base.ask, 'Repeated reading prompt')
+      }
       check(ana(37, 130, 2).lemma === ana(37, 130, 3).lemma && QURAN.suras[36][129][3].length === 9, 'Shared name')
       const form = step => $('form[data-step="' + step + '"]')
       const submit = async (step, text = '') => {

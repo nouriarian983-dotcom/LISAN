@@ -94,7 +94,7 @@ const UNIT = {
         r.words.filter(v => strip(v[0]) === strip(w[0])).length === 1)
       mix(sounded, id).slice(0, 2).forEach(w => out.push(HUMAN(w[0])
         ? { title: 'از روی صدا', q: askWord(w, 'L', r) }
-        : { title: 'از روی متن', practiceOnly: true, q: askWord(w, 'R', r) }))
+        : { title: 'قرینهٔ خوانش', practiceOnly: true, q: readingContrast(w, r) }))
       L.forEach(l => { const p = C.pairs.find(p => !p.syllable && p.k.includes(l.l) && known(n).includes(p.k[0]) && known(n).includes(p.k[2])); if (p) out.push({ title: 'دو صدای نزدیک', q: askPair(p, round % 2, (n + round) % p.items.length) }) })
       if (n < 13) mix(r.words, id + 'w').slice(0, 2).forEach(w => out.push({ title: 'نوشتن', q: askWord(w, 'W', r) }))
       if (legacy) return out
@@ -234,6 +234,22 @@ const contextualReadings = {
   علم: ['في هذا الكتاب علم نافع', 'عِلْم • دانش', 'عَلَم • پرچم', 'نافع اینجا صفت علم است. در «علم الطالب الجواب» فعل عَلِمَ (دانست) داریم.'],
   من: ['من فتح الباب؟', 'مَنْ • چه کسی', 'مِنْ • از', 'جمله پرسش از انجام‌دهنده است. در «خرج من البيت» مِنْ مبدأ را نشان می‌دهد.']
 }
+function readingContrast(w, lesson) {
+  const key = strip(w[0])
+  const c = 'w:' + key + ':' + lesson.id + ':' + lesson.words.indexOf(w) + ':contrast'
+  const prompt = {
+    '6:علم': ['عَلَّمَ الأَبُ ابْنَهُ القِرَاءَةَ', 'یاد داد', 'دانست',
+      'پدر خواندن را به پسرش یاد داد. لام در عَلَّمَ مشدد و مفتوح است. در عَلِمَ لام ساده و مکسور است.'],
+    '14:كتب': ['هذه كتب جديدة على الرف', 'كُتُب • کتاب‌ها', 'كَتَبَ • نوشت',
+      'هذه به کتاب‌ها اشاره می‌کند. صفتِ جمع غیرعاقل در اینجا مفرد مؤنث است. «جديدة» با «كُتُب» هماهنگ است.'],
+    '14:علم': ['رفع الفريق علم بلاده فوق الملعب', 'عَلَم • پرچم', 'عِلْم • دانش',
+      'فعل «رفع» و مکان «فوق الملعب» قرینه‌اند. تیم پرچم کشورش را بالای ورزشگاه برافراشت.']
+  }[lesson.id + ':' + key]
+  if (!prompt) return { ...askWord(w, 'R', lesson), extra: { noCard: true } }
+  const [sentence, a, other, why] = prompt
+  return { c, k: 'R', ask: ar(sentence) + '<p>«' + ar(w[0]) + '» را بخوان. پیش از انتخاب، قرینه‌ات را بلند بگو.</p>',
+    a, opts: [other], why, extra: { noCard: true } }
+}
 function askWord(w, k, r) {
   const c = 'w:' + strip(w[0]) + ':' + r.id + ':' + r.words.indexOf(w), pool = C.read.slice(0, C.read.indexOf(r) + 1).flatMap(x => x.words)
   if (k === 'R' && r.id === '14' && Object.hasOwn(contextualReadings, w[0])) {
@@ -344,6 +360,7 @@ function askCard(id) {
   if (p[0] === 'w') {
     const lesson = C.read.find(r => r.id === p[2]) || C.read.find(r => r.words.some(w => strip(w[0]) === p[1]))
     const word = lesson.words[p[3]] || lesson.words.find(w => strip(w[0]) === p[1])
+    if (p[4] === 'contrast') return readingContrast(word, lesson)
     return { ...askWord(word, k, lesson), c }
   }
   if (p[0] === 'p') return askPair(C.pairs.find(x => x.k === p[1]))
