@@ -68,7 +68,13 @@ with sync_playwright() as p:
         check(question.a === model.target && question.ask.includes('…'), 'Verb in context: ' + id)
       }
       for (const t of C.texts.filter(t => t.term)) {
-        const question = readingSteps(t, 0).find(s => s.q?.c.endsWith(':register')).q
+        const steps = readingSteps(t, 0)
+        const clip = listeningItem(t.clip)
+        const listening = steps.find(s => s.q?.c.endsWith(':context')).q
+        check(listening.k === 'L' && listening.audio && !listening.ask.includes(clip.ar) &&
+          listening.a === clip.a, 'Transcript in listening: ' + t.id)
+        check(steps.some(s => s.q?.k === 'G' && s.q.c.endsWith(':analysis')), 'Missing analysis')
+        const question = steps.find(s => s.q?.c.endsWith(':register')).q
         check(strip(question.a) !== strip(question.opts[0]), 'Ambiguous register: ' + t.id)
       }
       for (const t of checkpoints) {

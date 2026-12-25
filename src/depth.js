@@ -284,9 +284,10 @@ function readingSteps(t, round) {
       c: prefix + 'fill', k: voice ? 'L' : 'W', audio: voice, a: t.term,
       ask: ar(quote.replace(t.term, '…')) + '<p>عبارت حذف‌شده را با حروف خود متن بنویس. حرکت لازم نیست.</p>' +
         (voice ? '' : '<small>' + esc(t.gloss) + '</small>'), why: explanation, after: ar(quote) } },
+    { title: 'درک گفتار عراقی', q: { ...askHeard(clip, 'q'), c: prefix + 'context' } },
     { title: 'از متن به گفتار', html: '<p>در ضبط عراقی به این عبارت گوش بده و آن را با لحن گوینده تکرار کن.</p>' +
       ar(clip.analysis.phrase) + replay(clip) + recorder('o_' + clip.id, clip.title) },
-    { title: 'نشانهٔ گفتاری', q: { ...askHeard(clip, 'analysis'), c: prefix + 'context', k: 'L' } },
+    { title: 'نشانهٔ گفتاری', practiceOnly: true, q: askHeard(clip, 'analysis') },
     ...(t.retelling ? [{
       title: 'بازنویسیِ متن کلاسیک', q: {
         c: prefix + 'retell', k: 'R', optAr: true,
