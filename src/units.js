@@ -94,7 +94,7 @@ const UNIT = {
         r.words.filter(v => strip(v[0]) === strip(w[0])).length === 1)
       mix(sounded, id).slice(0, 2).forEach(w => out.push(HUMAN(w[0])
         ? { title: 'از روی صدا', q: askWord(w, 'L', r) }
-        : { title: 'قرینهٔ خوانش', practiceOnly: true, q: readingContrast(w, r) }))
+        : { title: 'قرینهٔ خوانش', practiceOnly: true, q: { ...readingContrast(w, r), revised: true } }))
       L.forEach(l => { const p = C.pairs.find(p => !p.syllable && p.k.includes(l.l) && known(n).includes(p.k[0]) && known(n).includes(p.k[2])); if (p) out.push({ title: 'دو صدای نزدیک', q: askPair(p, round % 2, (n + round) % p.items.length) }) })
       if (n < 13) mix(r.words, id + 'w').slice(0, 2).forEach(w => out.push({ title: 'نوشتن', q: askWord(w, 'W', r) }))
       if (legacy) return out
@@ -254,7 +254,7 @@ function askWord(w, k, r) {
   const c = 'w:' + strip(w[0]) + ':' + r.id + ':' + r.words.indexOf(w), pool = C.read.slice(0, C.read.indexOf(r) + 1).flatMap(x => x.words)
   if (k === 'R' && r.id === '14' && Object.hasOwn(contextualReadings, w[0])) {
     const [phrase, a, other, why] = contextualReadings[w[0]]
-    return { c, k, ask: ar(phrase) + '<p>بلند بخوان. خوانش و معنای واژهٔ مشخص‌شده را از بافت پیدا کن.</p>' + ar(w[0]),
+    return { c, k, revised: true, ask: ar(phrase) + '<p>بلند بخوان. خوانش و معنای واژهٔ مشخص‌شده را از بافت پیدا کن.</p>' + ar(w[0]),
       a, opts: [other], why }
   }
   if (k === 'L' && readingPhrases[w[0]]) {
@@ -293,7 +293,8 @@ function askGram(g, i, round) {
     const j = (round ?? state.cards[c + '#' + k]?.n ?? 0) % q.w.length, [w, role] = q.w[j]
     return { c, k, ask: '<p>نقش <b class="ar">' + esc(w) + '</b> در این جمله چیست؟</p>' + ar(q.ask), a: role, opts: distract(role, q.w.map(z => z[1]), 3, c + j), why: q.w.map(x => x[0] + ': ' + x[1]).join(' • ') }
   }
-  return { c, k, ask: '<p>' + esc(q.ask) + '</p>', a: q.a, why: q.why, optAr: /[ً-ْ]/.test(q.a), ...(q.opts.length ? { opts: q.opts } : {}) }
+  return { c, k, revised: c === 'g:13:0', ask: '<p>' + esc(q.ask) + '</p>', a: q.a, why: q.why,
+    optAr: /[ً-ْ]/.test(q.a), ...(q.opts.length ? { opts: q.opts } : {}) }
 }
 const gramTable = t => '<div class="tablewrap"><table>' + t.map((r, i) => '<tr>' + r.map(x => (i ? '<td>' : '<th>') + esc(x) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table></div>'
 function wordHistory(study) {

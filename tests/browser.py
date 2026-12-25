@@ -249,6 +249,22 @@ with sync_playwright() as p:
         check(state.attempts[key].layout === 2 && run.i === 0, 'Missing new layout')
         actions.leave()
       }
+      for (const [kind, id] of [['read', '6'], ['read', '14'], ['gram', '13']]) {
+        const key = kind + ':' + id
+        const steps = UNIT[kind].steps(id, 0)
+        const changed = steps.findIndex(s => s.q?.revised)
+        const same = steps.findIndex(s => s.q && !s.q.revised)
+        state.attempts[key] = {layout: 2, results: {[changed]: 'solo', [same]: 'solo'}, hints: {[changed]: true}, round: 0}
+        state.pos[key] = Math.max(changed, same)
+        state = validateBackup(JSON.parse(JSON.stringify(state)))
+        openRun(kind, id)
+        check(run.i === changed && $('#qbox') && !run.helped && run.results[same] === 'solo', 'Stale slot in ' + key)
+        actions.answer(current().a)
+        actions.leave()
+        openRun(kind, id)
+        check(run.results[changed] === 'solo', 'Lost new answer in ' + key)
+        actions.leave()
+      }
       for (const g of C.gram) {
         const qs = grammarWorkshop(g, 0).filter(s => s.q)
         check(qs.length === g.q.length, 'Missing workshop question ' + g.id)

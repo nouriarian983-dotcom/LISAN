@@ -27,13 +27,24 @@ function openRun(kind, id, step) {
   const layout = prior ? prior.layout : (UNIT[kind].layout || 2)
   const legacy = layout == null || layout < (UNIT[kind].layout || 2)
   const steps = UNIT[kind].steps(id, round, legacy)
-  const i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
+  let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
+  const draft = { layout, results: prior?.results || {}, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
+  if (course && steps.some(s => s.q?.revised)) {
+    // Older drafts attach answers and help to numeric slots. Reopen the
+    // replaced questions in those slots and keep the other answers.
+    if (prior && prior.questionRevision !== 1) steps.forEach((s, index) => {
+      if (!s.q?.revised) return
+      for (const entries of [draft.results, draft.hints, draft.errors, draft.flagged]) delete entries[index]
+      i = Math.min(i, index)
+    })
+    draft.questionRevision = 1
+  }
   run = { kind, id, key, steps, i, course, heard: false, state: 'open', picked: [], exam: [],
-    results: prior?.results || {}, t0: state.log.length, back: view === 'run' || view === 'done' ? 'home' : view, backArg: viewArg }
+    results: draft.results, t0: state.log.length, back: view === 'run' || view === 'done' ? 'home' : view, backArg: viewArg }
   if (course) {
-    state.attempts[key] = { layout, results: run.results, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
-    run.helped = !!prior?.hints?.[i]
-    run.missed = !!prior?.errors?.[i]
+    state.attempts[key] = draft
+    run.helped = !!draft.hints[i]
+    run.missed = !!draft.errors[i]
     state.pos[key] = i
   }
   if (kind === 'place' || kind === 'exam' || kind === 'checkpoint') startQuiz()
