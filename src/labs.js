@@ -580,6 +580,12 @@ addEventListener('storage', e => {
   if (e.key !== KEY || !e.newValue) return
   const previous = state
   load()
+  // A reset or a different learner's backup starts a separate history.
+  if (state.created !== previous.created) {
+    studyClock = null
+    run = null
+    return go('home')
+  }
   if (studyClock?.owner === previous) {
     for (const [key, ms] of Object.entries(previous.study)) {
       if (key.split('|')[1] === studyPage) state.study[key] = Math.max(ms, state.study[key] || 0)

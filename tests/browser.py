@@ -141,6 +141,12 @@ with sync_playwright() as p:
       go('settings')
       $('#app [data-k="gates"]').click()
       check(!state.set.gates && !JSON.parse(localStorage.getItem(KEY)).set.gates, 'Switch not persisted')
+      openRun('text', 'n40')
+      const reset = fresh()
+      reset.created = state.created + 1
+      localStorage.setItem(KEY, JSON.stringify(reset))
+      dispatchEvent(new StorageEvent('storage', {key: KEY, newValue: localStorage.getItem(KEY)}))
+      check(!run && !studyClock && !Object.keys(state.study).length, 'Study time crossed histories')
       return true
     }""")
     g.evaluate("state = fresh(); state.set.gates = false; save(); go('home')")
