@@ -670,7 +670,8 @@ function plan() {
     const [kind, id] = dueCheck ? ['checkpoint', pending.id] : unit
     const track = dueCheck ? 'review' : UNIT[kind].track
     const minutes = dueCheck ? (pending.final ? 10 : 5) : UNIT[kind].min
-    if (min[track] && minutes <= remaining && (dueCheck || used[track] < min[track] || (kind === 'read' && !foundationReady()))) {
+    const withinBudget = used[track] < min[track] || (min[track] && kind === 'read' && !foundationReady())
+    if (minutes <= remaining && (dueCheck || withinBudget)) {
       out.push({ kind, id, track, min: minutes, resume: !!(state.quizzes[key] || state.attempts[kind + ':' + id]),
         why: dueCheck ? 'برای باز شدن مسیر ۸۰٪ بگیر' : pending.title })
       remaining -= minutes
@@ -2085,11 +2086,13 @@ function readingSteps(t, round) {
       (voice ? '<p>بار اول به جای مکث‌ها گوش بده. سپس با همان آهنگ بخوان و صدایت را مقایسه کن.</p>' + recorder(voice, t.title) : '') },
     { title: voice ? 'از روی صدا بنویس' : 'بازیابی واژه', q: {
       c: prefix + 'fill', k: voice ? 'L' : 'W', audio: voice, a: t.term,
-      ask: ar(quote.replace(t.term, '…')) + '<p>عبارت حذف‌شده را با حروف خود متن بنویس. حرکت لازم نیست.</p>' +
+      ask: ar(quote.replaceAll(t.term, '…')) +
+        '<p>عبارت حذف‌شده را یک بار با حروف خود متن بنویس. حرکت لازم نیست.</p>' +
         (voice ? '' : '<small>' + esc(t.gloss) + '</small>'), why: explanation, after: ar(quote) } },
+    { title: 'درک گفتار عراقی', q: { ...askHeard(clip, 'q'), c: prefix + 'context' } },
     { title: 'از متن به گفتار', html: '<p>در ضبط عراقی به این عبارت گوش بده و آن را با لحن گوینده تکرار کن.</p>' +
       ar(clip.analysis.phrase) + replay(clip) + recorder('o_' + clip.id, clip.title) },
-    { title: 'نشانهٔ گفتاری', q: { ...askHeard(clip, 'analysis'), c: prefix + 'context', k: 'L' } },
+    { title: 'نشانهٔ گفتاری', practiceOnly: true, q: askHeard(clip, 'analysis') },
     ...(t.retelling ? [{
       title: 'بازنویسیِ متن کلاسیک', q: {
         c: prefix + 'retell', k: 'R', optAr: true,
@@ -3262,7 +3265,29 @@ const sources = () => `<table><tr><th>بخش</th><th>منبع</th><th>مجوز</
 <details><summary>فهرست ${fa(Object.keys(C.credit).length)} ضبط واژه</summary>${Object.values(C.credit).map(c => `<div>${link(c[3], c[1])} • ${esc(c[0])} • ${esc(c[2])}</div>`).join('')}</details><details><summary>اطلاعیهٔ تنزیل</summary><pre dir="ltr">${esc(QURAN.notice)}</pre></details>`
 
 load()
-addEventListener('storage', e => { if (e.key === KEY && e.newValue) { load(); if (view !== 'run') draw() } })
+addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return
+  const previous = state
+  load()
+  if (studyClock?.owner === previous) {
+    for (const [key, ms] of Object.entries(previous.study)) {
+      if (key.split('|')[1] === studyPage) state.study[key] = Math.max(ms, state.study[key] || 0)
+    }
+    studyClock.owner = state
+  }
+  if (view !== 'run') return draw()
+  // load() replaced the objects that the runner writes into. If the same
+  // attempt changed elsewhere, reopen from storage instead of mixing answers.
+  const field = run.draft ? 'quizzes' : 'attempts'
+  const key = run.quizKey || run.key
+  const currentAttempt = state[field][key]
+  if (JSON.stringify(currentAttempt) !== JSON.stringify(previous[field][key])) {
+    go('home')
+    return toast('این تمرین در زبانهٔ دیگری تغییر کرده است. برای ادامه دوباره بازش کن.')
+  }
+  if (run.draft && currentAttempt) run.draft = currentAttempt
+  if (run.course && currentAttempt) run.results = currentAttempt.results
+})
 addEventListener('beforeunload', stopRecording)
 {
   const [v, a] = location.hash.slice(1).split(/\/(.*)/s)
