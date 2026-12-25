@@ -104,7 +104,12 @@ function goalReport(events = goalEvents()) {
   )])
   const skipped = responses.filter(e => e.s === 'skipped').length
   const familiar = responses.filter(e => answered(e) && e.familiar).length
-  const practice = responses.filter(e => answered(e) && !goalAssessments.includes(e.c.split(':')[1])).length
+  const recalls = goalChecks.filter(id => id.startsWith('check-')).map(id => id.replace('check-', 'recall-'))
+  const recalled = recalls.filter(id => goalCompleted(events, id)).length
+  const practice = responses.filter(e => {
+    const id = e.c.split(':')[1]
+    return answered(e) && !goalAssessments.includes(id) && !recalls.includes(id)
+  }).length
   const outcomes = Object.entries(goalTracks).map(([track, title]) => {
     const counts = groups.map(ids => fa(ids.filter(id => {
       const rating = goalEvent(events, id, track, 'rating')
@@ -127,7 +132,8 @@ function goalReport(events = goalEvents()) {
     '<ul class="goal-outcomes">' + outcomes.join('') + '</ul>' +
     '<p>جدول زیر تعداد پاسخ‌های پیش از نمونه و بدون علامت آشنایی یا کمک را با هر نتیجه‌ای نشان می‌دهد. گفتار و قرائت را خودت گزارش می‌کنی.</p>' +
     gramTable([['مهارت', 'هفتگی از ۴', 'بافت تازه از ۴', 'پایانی از ۱'], ...counts]) +
-    '<p>تمرین روزانه، بازیابی و کارگاه‌های پیشرفته · ' + fa(practice) + ' پاسخ</p>' +
+    '<p>بازیابی یک‌روزه با همان شاهد · ' + fa(recalled) + ' از ۴ جلسهٔ خودسنجی‌شده</p>' +
+    '<p>تمرین روزانه و کارگاه‌های پیشرفته · ' + fa(practice) + ' پاسخ</p>' +
     '<p>کل مسیر · ' + fa(familiar) + ' پاسخ با علامت آشنایی یا کمک و ' + fa(skipped) + ' مرحلهٔ انجام‌نشده</p>' +
     (repeat.length ? '<details><summary>نیاز به تکرار یا شاهد بیشتر</summary><ul>' + repeat.join('') + '</ul></details>' : '') +
     '<p>برای داوری دربارهٔ درستی قرائت و طبیعی بودن مکالمه از قاری یا شریک مکالمه بازخورد بگیر.</p>' +
