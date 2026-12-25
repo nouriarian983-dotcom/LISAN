@@ -48,7 +48,7 @@ function readingWorkshop(r, letters, round, practice) {
     const [first, second] = groups[0].split(' ')
     steps.push({ title: 'تقلید و مقایسه', html: '<p>دو صدا را به نوبت پخش کن. هر بار گوش بده، خودت بگو و ضبطت را با همان نمونه مقایسه کن.</p>' +
       [first, second].map(sound => '<div class="line row">' + audioTiles([sound]) +
-        recorder(C.syllables[sound].id, sound)).join('') })
+        recorder(C.syllables[sound].id, sound) + '</div>').join('') })
   }
   groups.forEach((group, i) => {
     const turn = round + i + Number(r.id)

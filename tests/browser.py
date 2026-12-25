@@ -99,6 +99,13 @@ with sync_playwright() as p:
       const saved = validateBackup(JSON.parse(JSON.stringify(partial))).quizzes['checkpoint:L0']
       const resumed = checkpointSteps(checkById.get('L0'), 1, saved)
       check(resumed.every(({q}, i) => q.c === rebuilt[i].q.c), 'Changed order on resume')
+      saved.questions[3].a = 'old reading'
+      saved.questions[16].a = 'old unanswered question'
+      partial.quizzes['checkpoint:L0'] = saved
+      const updated = validateBackup(JSON.parse(JSON.stringify(partial))).quizzes['checkpoint:L0']
+      check(updated.responses.length === 10 && updated.responses[3].v === saved.responses[4].v &&
+        updated.questions[16].a !== 'old unanswered question', 'Reading replacement lost later responses')
+      check(restoreQuestion({ c: 'g:13:0', k: 'G', a: 'اِفْتَحْ' }).q.a === 'اِفْتَحْ', 'Old imperative question')
       const prompts = retake.map(({q}) => JSON.stringify([q.audio, q.ask, q.a]))
       check(new Set(prompts).size === 20, 'Repeated question in first retake')
       for (const t of checkpoints) {
@@ -315,8 +322,89 @@ with sync_playwright() as p:
       return true
     }""")
     g.evaluate("state = fresh(); state.set.gates = false; save(); go('home')")
+    # Independent attempts must survive reload without becoming review cards.
+    assert g.evaluate("""async () => {
+      const check = (value, message) => { if (!value) throw Error(message) }
+      const phrases = UNIT.read.steps('2').filter(s => s.q?.audio?.startsWith('phrase_'))
+      check(phrases.length === 2 && new Set(phrases.map(s => s.q.audio)).size === 2, 'Vowel contrast')
+      for (const {q} of phrases) {
+        check(!correct(q, q.opts[0]) && askCard(q.c + '#L').audio === q.audio, 'Phrase review')
+      }
+      check(['علم', 'كتب', 'خبز', 'مِنْ', 'مَنْ'].every(w => !HUMAN(w)), 'Ambiguous audio')
+      check(ana(37, 130, 2).lemma === ana(37, 130, 3).lemma && QURAN.suras[36][129][3].length === 9, 'Shared name')
+      const form = step => $('form[data-step="' + step + '"]')
+      const submit = async (step, text = '') => {
+        form(step).elements.response.value = text
+        form(step).requestSubmit()
+        await Promise.resolve()
+      }
+      go('goals', 'check-1')
+      await submit('listen', 'early')
+      check(!goalEvents().size, 'Accepted unheard question')
+      await actions.goalHear('check-1', 1)
+      form('text').elements.response.value = 'draft'
+      form('listen').elements.familiar.checked = true
+      await submit('listen', '۲۵')
+      check(form('text').elements.response.value === 'draft', 'Lost other answer')
+      const item = C.goals['check-1']
+      check(!$('#app').textContent.includes(item.S[1]), 'Change revealed before first reply')
+      await submit('speak')
+      check($('#app').textContent.includes(item.S[1]), 'Missing change')
+      await submit('respond')
+      await submit('read')
+      await submit('meaning', 'answer')
+      await submit('text', 'answer')
+      check(!$('#app').textContent.includes(item.T[3]), 'Text key leaked into research')
+      await submit('evidence', 'answer')
+      for (let i = 0; i < 4; i++) {
+        $('[data-do="goalRate"]').click()
+        await Promise.resolve()
+      }
+      const events = goalEvents(), t = goalCompleted(events, 'check-1')
+      check(t && goalEvent(events, 'check-1', 'S', 'respond').familiar, 'Lost prior help')
+      check(!goalAllowed(events, 'recall-1'), 'Recall opened early')
+      for (const e of state.log) e.t -= DAY
+      check(goalAllowed(events, 'recall-1') && !goalAllowed(events, 'repeat-1'), 'Day one')
+      for (const e of state.log) e.t -= 6 * DAY
+      check(goalAllowed(events, 'repeat-1'), 'Day seven')
+      for (const id of ['repeat-1', 'level-5', 'final']) {
+        if (id === 'final') {
+          $('#app button[data-a*=final]').click()
+          await Promise.resolve()
+        } else go('goals', id)
+        check(viewArg === id && $$('.goal-task form').length === 4, 'Missing tasks ' + id)
+        check(!$('.goal-task .note'), 'Early models ' + id)
+        for (const [track, steps] of Object.entries(goalSteps)) {
+          for (const step of steps) writeGoal(id, track, step, 'test')
+        }
+        for (const track in goalTracks) writeGoal(id, track, 'rating', goalRatings[0])
+      }
+      const backup = await decodeBackup(JSON.parse(JSON.stringify(state)))
+      state = fresh()
+      await commitBackup(backup)
+      await commitBackup(backup)
+      check(goalEvents().size === 44 && !Object.keys(state.cards).length, 'Goal merge')
+      go('goals')
+      const rows = $$('#app table tr').slice(1).map(r => [...r.cells].slice(1).map(c => c.textContent).join(''))
+      check(rows.length === 7 && rows.every((r, i) => r === (i < 3 ? '۰۱۱' : '۱۱۱')), 'Assessment counts ' + rows)
+      const outcomes = $$('.goal-outcomes li')
+      check(outcomes.length === 4 && outcomes[0].textContent.includes('هفتگی ۰') &&
+        outcomes[1].textContent.includes('هفتگی ۱'), 'Helped result counted as success')
+      const partial = goalEvents()
+      partial.set(goalKey('final', 'T', 'rating'), { ...goalEvent(partial, 'final', 'T', 'rating'), g: goalRatings[1] })
+      const report = document.createElement('div')
+      report.innerHTML = goalReport(partial)
+      check(report.querySelectorAll('.goal-outcomes li')[2].textContent.includes('پایانی ۰'), 'Partial result counted as success')
+      return true
+    }""")
+    g.reload(); g.wait_for_selector("#nav button")
+    assert g.evaluate("goalEvents().size === 44 && !!goalCompleted(goalEvents(), 'final')")
+    g.evaluate("state = fresh(); state.set.gates = false; save(); go('home')")
     # Solve every step of every unit through the page's own controls.
     r = g.evaluate("""async () => {
+      // Feedback playback is tested separately. Avoid queuing thousands of
+      // oscillators while running the whole course faster than real time.
+      state.set.effects = false
       const wide = [], bad = [], count = {}, texts = []
       Object.keys(state.done).length; ['read:13','read:6','gram:9','gram:11','gram:13','gram:18'].forEach(k => state.done[k] = [1])
       const kinds = {speak: C.dlg.map(d=>d.id), listen: C.listen.map(d=>d.id), read: C.read.map(d=>d.id), sura: C.suras.map(d=>d.id), gram: C.gram.map(d=>d.id), root: C.lex.map(d=>d.root), text: C.texts.map(d=>d.id), verb: UNIT.verb.ids(), research: UNIT.research.ids()}
@@ -373,6 +461,8 @@ with sync_playwright() as p:
     assert sum(r["count"].values()) == g.evaluate("C.dlg.length + C.listen.length + C.read.length + C.suras.length + C.gram.length + C.lex.length + C.texts.length + UNIT.verb.ids().length + C.research.length + C.syntax.length + C.senses.length + C.exchanges.length + C.duets.length")
     print("units finished:", r["count"]); print("problems:", r["bad"][:20], "overflow:", r["wide"][:10])
     assert not r["wide"] and not r["bad"], r
+    # Release detached lesson views before opening the library in the bundle.
+    g.reload(); g.wait_for_selector("#nav button")
     pages = ["home", "path", "practice", "me", "gram", "heard", "errors", "journal", "lab/context", "lab/context/justice", "lab/voices", "lab/voices/values", "lab/bridge", "lab/sand", "baghdad", "role/2.1", "shadow/2.1", "quran/1", "quran/2:255", "lab/root", "lab/root/علم", "lab/ety", "lab/ety/صرط", "lab/verb/كتب", "lab/verb/قول", "lab/sound", "lab/traps", "library", "library/text/hikma1", "library/text/n10", "library/text/pairpolicy", "library/text/f1230", "library/sahifa/19", "tutor", "progress", "settings"]
     page_failures = []
     for x in pages:

@@ -29,9 +29,11 @@ const Q = w.QURAN, real = x => /[\u0621-\u064a\u0671]/.test(x)
 // doubling in the Quran spelling in either order, keeping the vowel.
 const n = s => s.normalize('NFC').replace(/ٱ/g, 'ا').replace(/آ$/, 'ا').replace(/ى/g, 'ي').replace(/^(.[َُِ]?)ّ/, '$1').replace(/دت/g, 'تت').replace(/تّ(?=ُم|َ|ُ)/g, 'تت').replace(/ـٰ|ٰ/g, 'َا').replace(/ََا/g, 'َا').replace(/[\u06d6-\u06ed\u0653\u0640]/g, '').replace(/ْ/g, '').replace(/([\u064b-\u0650])ّ/g, 'ّ$1').replace(/^ا[َُِ]?/, 'ا').replace(/[أإ]/g, 'ء')
 let ok = 0, total = 0; const bad = {}
-Q.suras.forEach((S, s) => S.forEach(([t, skip, , an], a) => {
+Q.suras.forEach((S, s) => S.forEach(([t, skip, , an, positions], a) => {
   const words = t.split(' ').slice(skip).filter(real)
-  words.forEach((word, i) => {
+  words.forEach((word, index) => {
+    const i = positions?.[index] ?? index
+    if (positions && positions[index - 1] === i) return
     const r = Q.roots[an[i * 3]], [m, pre, suf] = Q.tags[an[i * 3 + 2]].split('~'), f = m.split('|')
     if (f[0] !== 'V' || !r || !isSound(r) || pre || f.includes('PASS') || /,|^[A-Z0-9]+$/.test(suf) && suf && !f.includes(suf)) return
     const p = f.find(x => PERSONS.includes(x)), form = +(f.find(x => x.startsWith('VF:')) || 'VF:1').slice(3)

@@ -89,6 +89,12 @@ function restoreQuestion({ c, k, a, index, turn, round }) {
     return examStep(transferStep(+id, +n, +pos, a).q, 'واژهٔ آشنا، آیهٔ تازه')
   }
   if (type === 'p') return examStep(askPair(C.pairs.find(p => p.k === id), turn, index), 'شنیدن')
+  // Weekly tests store a random draw. Keep the original imperative question
+  // for drafts saved before this slot became a question about the initial vowel.
+  if (c === 'g:13:0' && a === 'اِفْتَحْ') {
+    return examStep({ c, k: 'G', ask: '<p>امرِ «تَفْتَحُ»</p>', a, optAr: true,
+      opts: ['تَفْتَحْ', 'فَتَحَ'], why: 'پیشوند افتاد و همزهٔ وصل آمد.' }, 'دستور')
+  }
   if (type === 'g') return examStep(askGram(C.gram.find(g => g.id === id), +n, round), 'دستور')
   if (type === 'v') return examStep(askVocab(allVocab().find(v => v.id === c), k, round), 'بغدادی')
   if (type === 'h') return examStep({ ...askHeard(C.listen.find(x => x.id === id), 'q'), extra: { unseen: true } }, 'صدای تازه')

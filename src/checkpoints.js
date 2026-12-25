@@ -93,7 +93,11 @@ function checkpointSteps(topic, round, draft) {
     responses.push(response)
   })
   const ordered = [...answered, ...pending]
-  if (draft.questions.some(q => listeningConcept(q.c) !== q.c)) {
+  // A changed lesson can also replace a question without renaming its concept.
+  if (ordered.some(({ q }, i) => {
+    const old = draft.questions[i]
+    return !old || old.c !== q.c || old.k !== q.k || old.a !== q.a
+  })) {
     draft.questions = ordered.map(({ q }) => ({ c: q.c, k: q.k, a: q.a, index: q.index, turn: q.turn, round: 0 }))
     draft.responses = responses
   }

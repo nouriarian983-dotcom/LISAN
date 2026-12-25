@@ -198,10 +198,14 @@ for row in lines("research.txt"):
     elif row.startswith("? "):
         ask, answer, choices, why = row[2:].split("|")
         research[-1]["q"].append(dict(ask=ask, a=answer, opts=choices.split(";"), why=why))
+    elif row.startswith("@ "):
+        page, claim, challenge, use, audio_id = row[2:].split("|")
+        assert audio_id == "-" or (A / (audio_id + ".mp3")).is_file()
+        research[-1]["history"] = dict(page=page, claim=claim, challenge=challenge, use=use, audio=audio_id)
     else:
         assert row.startswith("> ")
         research[-1]["prompt"] = row[2:]
-assert all(len(x["q"]) == 2 and x["prompt"] for x in research)
+assert all(len(x["q"]) == 2 and x["prompt"] and x["history"] for x in research)
 for rows in [read, gram, listen, dlg, texts, suras, research]:
     assert len({row["id"] for row in rows}) == len(rows)
 assert set(tapes) == set(audio["clips"])
@@ -429,6 +433,98 @@ assert sorted(set(x['level'] for x in route)) == ['L'+str(i) for i in range(6)]
 verb_roots = {lesson.split('-')[0] for lesson in verb_context}
 assert set(verb_context) == {r + '-' + t for r in verb_roots for t in ('past', 'present', 'imperative')}
 assert {k for k in seen if k.startswith('verb:')} == {'verb:' + k for k in verb_context}
-course = dict(verbContext=verb_context, route=route, syntax=syntax, senses=senses, exchanges=exchanges, duets=duets, decoding=decoding, syllables=syllables, letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
+goal_audio = dict(row.split("|") for row in lines("goal_audio.txt"))
+assert all((A / f"phrase_{vowel}.mp3").is_file() for vowel in ("man", "min"))
+assert not set(goal_audio) & {item["id"] for item in listen}
+assert all((A / f"goal_{key}.mp3").is_file() for key in goal_audio)
+goals = {}
+for name in ("goal_sessions.txt", "goal_checks.txt", "goal_bridges.txt", "goal_advanced.txt", "goal_final.txt"):
+    item = None
+    for row in lines(name):
+        if row.startswith("# "):
+            if name == "goal_sessions.txt":
+                title, reading, source = row[2:].split("|")
+                key = str(len(goals) + 1)
+                kind, unit_id = reading.split(":") if ":" in reading else ("read", reading)
+                assert kind in course_units and any(x["id"] == unit_id for x in course_units[kind]), row
+                dialogue, _, turn = source.partition(":")
+                d = next(x for x in dlg if x["id"] == dialogue)
+                clip = "d" + dialogue.replace(".", "_")
+                if turn:
+                    assert d["clips"][int(turn)], row
+                    clip += "_" + turn
+                item = dict(title=title, lesson=[kind, unit_id], clip=clip, source=source)
+            else:
+                key, title, after, clip = row[2:].split("|")
+                assert key not in goals and after in goals, row
+                if name in ("goal_checks.txt", "goal_final.txt"):
+                    assert clip.removeprefix("goal_") in goal_audio, row
+                else:
+                    assert any(x["id"] == clip for x in listen), row
+                    clip = "o_" + clip
+                item = dict(title=title, after=int(after), clip=clip)
+            assert (A / (item["clip"] + ".mp3")).is_file(), row
+            goals[key] = item
+        else:
+            code, *task = row.split("|")
+            assert item is not None and code not in item
+            assert all(task) and len(task) == dict(S=4 if "lesson" in item else 3, Q=4, T=4, E=2)[code], row
+            if code == "Q":
+                s, a = map(int, task[0].split(":"))
+                ayah, skip, *_ = quran["suras"][s - 1][a - 1]
+                tokens = ayah.split()[skip:]
+                start, end = task[1].split(":")
+                start, end = int(start), int(end) if end else len(tokens)
+                assert 0 <= start < end <= len(tokens), row
+                # Retain standalone pause marks as well as the Uthmani letters.
+                task = [s, a, " ".join(tokens[start:end]), *task[2:]]
+            item[code] = task
+assert list(goals) == (
+    [str(i) for i in range(1, 25)] +
+    [f"{kind}-{i}" for kind in ("check", "repeat") for i in range(1, 5)] +
+    [f"{kind}-{i}" for kind in ("bridge", "level") for i in range(2, 6)] + ["final"]
+)
+assert all(set("SQTE") <= item.keys() for item in goals.values())
+first_uses = [(*x["Q"][:2], x["Q"][2]) for x in goals.values()]
+assert len(first_uses) == len(set(first_uses))
+assert len({x["clip"] for x in goals.values()}) == len(goals)
+assert {x["clip"] for x in goals.values() if x["clip"].startswith("goal_")} == {"goal_" + k for k in goal_audio}
+
+# Keep assessment material out of the teaching pool. Library browsing
+# and external familiarity are recorded by the learner at submission.
+def passage_key(text):
+    return re.sub("[^ء-غف-ي]", "", text.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا"))
+
+
+taught = [passage_key(" ".join(line[0] for line in t["lines"])) for t in texts]
+taught_verses = {tuple(ref[:2]) for unit in senses for ref in unit["refs"]}
+for item in goals.values():
+    if not item["clip"].startswith("goal_"):
+        taught.append(passage_key(item["T"][1]))
+        taught_verses.add(tuple(item["Q"][:2]))
+for key, item in goals.items():
+    if item["T"][0].startswith("صحیفهٔ سجادیه، دعای ۲۰"):
+        assert passage_key(item["T"][1]) in passage_key(duas[19][1]), key
+    if item["clip"].startswith("goal_"):
+        s, a = item["Q"][:2]
+        assert str(s) not in {unit["id"] for unit in suras} and (s, a) not in taught_verses, key
+        passage = passage_key(item["T"][1])
+        assert not any(passage in t or (len(t) >= 14 and t in passage) for t in taught), key
+        taught.append(passage)
+        taught_verses.add((s, a))
+
+# Controlled letter contrasts from isolated syllables. Each option has the
+# same short vowel; the source clips are cut from connected speech.
+contrast_pairs = []
+for left, right in ("طت", "ذز", "ظز", "قك"):
+    items = []
+    for vowel in ("َ", "ِ", "ُ"):
+        words = [left + vowel, right + vowel]
+        if all(word in syllables for word in words):
+            items.append([dict(w=word, id=syllables[word]["id"]) for word in words])
+    assert items, (left, right)
+    contrast_pairs.append(dict(k=left + "/" + right, items=items, syllable=True))
+
+course = dict(verbContext=verb_context, route=route, syntax=syntax, senses=senses, exchanges=exchanges, duets=duets, decoding=decoding, syllables=syllables, letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"] + contrast_pairs, credit=audio["credit"], goals=goals, goalAudio=goal_audio)
 (D / "course.js").write_text("window.COURSE=" + json.dumps(course, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print({k: len(v) for k, v in course.items()}, "line clips", sum(sum(c or []) for c in audio["clips"].values()), "of", sum(len(d["lines"]) for d in dlg))

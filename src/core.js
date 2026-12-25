@@ -222,7 +222,7 @@ actions.play = (id, rate) => play(id, typeof rate === 'number' ? { rate } : {})
 actions.stop = stopAudio
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-do]')
-  if (!b || b.disabled) return
+  if (!b || b.disabled || b.matches("form")) return
   const f = actions[b.dataset.do]
   if (f) Promise.resolve().then(() => f(...JSON.parse(b.dataset.a || '[]'), b)).catch(err => { console.error(err); toast('این بخش با خطا روبه‌رو شد؛ بقیهٔ برنامه سالم است.') })
 })

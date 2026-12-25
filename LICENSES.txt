@@ -8,10 +8,12 @@ Iraqi dialogues (text and audio): Defense Language Institute, Iraqi Arabic, 1983
   edited audio from the tapes listed in data/tapes.json. Cut points are approximate.
 Iraqi free speech (audio/o_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab, https://huggingface.co/datasets/facebook/omnilingual-asr-corpus, CC BY 4.0.
   Changes: 96 clips selected, loudness normalised, converted to MP3; transcripts respelled and cleaned of fillers. Speakers' city is not given by the source.
-Syllables (audio/cv*.mp3): Arabic Speech Corpus, Nawar Halabi, https://en.arabicspeechcorpus.com/
+Syllables and reading phrases (audio/cv*.mp3 and audio/phrase_*.mp3): Arabic Speech Corpus, Nawar Halabi, https://en.arabicspeechcorpus.com/
   CC BY 4.0 is stated on the publisher's download page, https://creativecommons.org/licenses/by/4.0/
   The README inside the ZIP separately mentions commercial restrictions. Check with the owner before commercial use.
   Cut from connected speech using phone labels, faded, level adjusted and encoded. Original utterance and seconds in data/syllables.json.
+  Phrase excerpts, seconds in original single-speaker recordings, encoded to MP3:
+  phrase_man ARA NORM 0495 (4.00–7.12), phrase_min ARA NORM 0507 (4.26–5.65).
 Modern Standard Arabic readings (audio/fl*.mp3): Google FLEURS, ar_eg, CC BY 4.0
   https://huggingface.co/datasets/google/fleurs, https://creativecommons.org/licenses/by/4.0/
   Conneau et al. (2022), FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech.
@@ -516,3 +518,27 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Four-outcome curriculum source notes
+  Assessment audio (audio/goal_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab,
+  https://huggingface.co/datasets/facebook/omnilingual-asr-corpus, CC BY 4.0.
+  Original segment s01 for each speaker/prompt: spk01/c011, spk01/n002,
+  spk01/n015, spk01/r014, spk02/c065, spk02/c070, spk03/c046, spk03/c063, spk03/c084.
+  Resampled and encoded to MP3. Educational excerpt transcripts by LISAN.
+  Nahj al-Balagha Arabic text: sayings 2, 9, 15, 19, 23, 38, 80, 81
+  (https://nahjolbalaqa.app/hikma/), letters 31 and 53
+  (https://albalagha.org/ar/risala/31/ and https://albalagha.org/ar/risala/53/).
+  Sermon 28 before al-Radi's commentary (https://albalagha.org/ar/khutba/28/).
+  Selections from the premodern Arabic text, with punctuation and vocalization
+  edited. Modern translations and editorial commentary from these sites were
+  not reproduced. The source websites' editorial licensing was not verified.
+  Sahifa 20 excerpts follow the Arabic Wikisource edition listed above.
+  Companion historical references: Al-Nawawi's Forty Hadith, no. 1;
+  Jami al-Tirmidhi, no. 2859 (https://yahaqq.com/ar/hadith/tirmidhi/2859);
+  Arthur Jeffery, The Foreign Vocabulary of the Qur'an (1938), pp. 195–196.
+  Further readings and references: Al-Kafi, Kitab Fadl al-Ilm, Bab Sifat
+  al-Ilm, no. 1 (https://www.elyaseen.net/Kafis/Details/69), Bihar al-Anwar
+  1:211 (https://lib.eshia.ir/11008/1/211), Ibn al-Jawzi, Zad al-Masir
+  3:192 on Q 21:47, al-Tabataba'i, al-Mizan 1:19. Educational quotations,
+  redistribution rights for modern editions not independently verified.
+  Ibn Faris, Maqayis al-Lugha, ed. Abd al-Salam Harun, 5:159, 3:91, 2:498, 4:110.

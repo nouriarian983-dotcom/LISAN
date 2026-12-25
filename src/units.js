@@ -1,6 +1,15 @@
 'use strict'
 const C = window.COURSE
-const HUMAN = w => C.words[strip(w)] || null
+const readingPhrases = {
+  'مِنْ': { id: 'phrase_min', text: 'مِنْ ذَوِي الْمُقِيمِ', meaning: 'از بستگان فرد مقیم', source: '0507 · 4.26–5.65' },
+  'مَنْ': { id: 'phrase_man', text: 'مَنْ يُوَجِّهُونَ أَصَابِعَ الاتِّهَامِ', meaning: 'کسانی که انگشت اتهام می‌گیرند. در «مَنْ فَتَحَ؟» همین صورت پرسشی است.', source: '0495 · 4.00–7.12' }
+}
+const HUMAN = w => {
+  const key = strip(w)
+  // Ambiguous or mismatched labels cannot be teaching references for a vowel.
+  if (['من', 'علم', 'خبز', 'كتب'].includes(key)) return null
+  return C.words[key] || null
+}
 const wordAudio = w => (HUMAN(w) ? say(HUMAN(w)[0].id) + `<small class="by">${esc(HUMAN(w)[0].by)}</small>` : '')
 const forms = l => ('اأدذرزوء'.includes(l) ? [l, 'ـ' + l] : [l + 'ـ', 'ـ' + l + 'ـ', 'ـ' + l])
 const letterCard = L => `<div class="card"><div class="big ar">${L.l}</div><b>${esc(L.name)}</b> <small>≈ ${esc(L.fa)}</small><div class="ar forms">${forms(L.l).join('  ')}</div>${letterSounds(L.l)}<p>${esc(L.how)}</p><small>جای تولید: ${esc(L.place)}</small></div>`
@@ -9,7 +18,7 @@ const recorder = (id, label) => `<div class="rec">${btn('● ضبط صدای م�
 const translit = t => (state.set.translit ? `<small class="tr">${esc(latin(t))}</small>` : '')
 /** Rough Persian-letter reading aid; deliberately simple and meant to be switched off. */
 function latin(t) {
-  return t.normalize('NFC').replace(/الله/g, 'اَلّاه').replace(/[ثص]/g, 'س').replace(/[ذظض]/g, 'ز').replace(/ط/g, 'ت').replace(/ح/g, 'ه').replace(/ك/g, 'ک').replace(/ي/g, 'ی').replace(/ة/g, 'ه').replace(/ً/g, 'َن').replace(/ٍ/g, 'ِن').replace(/ٌ/g, 'ُن').replace(/ْ/g, '').replace(/[أإٱ]/g, 'ا')
+  return t.normalize('NFC').replace(/الله/g, 'اَلّاه').replace(/ك/g, 'ک').replace(/ي/g, 'ی').replace(/ة/g, 'ه').replace(/ً/g, 'َن').replace(/ٍ/g, 'ِن').replace(/ٌ/g, 'ُن').replace(/ْ/g, '').replace(/[أإٱ]/g, 'ا')
 }
 const lineClip = (d, i) => (d.clips && d.clips[i] ? 'd' + d.id.replace('.', '_') + '_' + i : null)
 const allVocab = () => C.dlg.flatMap(d => d.vocab.map((v, i) => ({ id: 'v:' + d.id + ':' + i, ir: v[0], fa: v[1], ms: v[2], d })))
@@ -79,11 +88,22 @@ const UNIT = {
         out.push({ title: 'جای نقطه', q: firstQuestion(0) }, { title: 'کوتاه یا کشیده؟', q: firstQuestion(1) })
       }
       r.words.slice(0, 2).forEach(w => out.push({ title: 'خواندن', q: askWord(w, 'R', r) }))
-      const sounded = r.words.filter(w => HUMAN(w[0]) && r.words.filter(v => strip(v[0]) === strip(w[0])).length === 1)
-      mix(sounded, id).slice(0, 2).forEach(w => out.push({ title: 'از روی صدا', q: askWord(w, 'L', r) }))
-      L.forEach(l => { const p = C.pairs.find(p => p.k.includes(l.l) && known(n).includes(p.k[0]) && known(n).includes(p.k[2])); if (p) out.push({ title: 'دو صدای نزدیک', q: askPair(p, round % 2, (n + round) % p.items.length) }) })
+      // Select the original slots before withdrawing uncertain clips so that
+      // a reader resuming an older lesson still lands on the same step.
+      const sounded = r.words.filter(w => C.words[strip(w[0])] &&
+        r.words.filter(v => strip(v[0]) === strip(w[0])).length === 1)
+      mix(sounded, id).slice(0, 2).forEach(w => out.push(HUMAN(w[0])
+        ? { title: 'از روی صدا', q: askWord(w, 'L', r) }
+        : { title: 'از روی متن', practiceOnly: true, q: askWord(w, 'R', r) }))
+      L.forEach(l => { const p = C.pairs.find(p => !p.syllable && p.k.includes(l.l) && known(n).includes(p.k[0]) && known(n).includes(p.k[2])); if (p) out.push({ title: 'دو صدای نزدیک', q: askPair(p, round % 2, (n + round) % p.items.length) }) })
       if (n < 13) mix(r.words, id + 'w').slice(0, 2).forEach(w => out.push({ title: 'نوشتن', q: askWord(w, 'W', r) }))
-      return legacy ? out : readingWorkshop(r, L, round, out)
+      if (legacy) return out
+      const steps = readingWorkshop(r, L, round, out)
+      if (id === '2') mix(r.words.filter(w => readingPhrases[w[0]]), id + round).forEach(w => steps.push({
+        title: 'حرکت آغاز عبارت', practiceOnly: true, q: askWord(w, 'L', r)
+      }))
+      if (id === '14') steps.push({ title: 'خواندن در جملهٔ تازه', q: askWord(r.words[2], 'R', r) })
+      return steps
     }
   },
   sura: {
@@ -153,7 +173,8 @@ const UNIT = {
         ...study.q.map((q, i) => ({ title: i ? 'استدلال از روی متن' : 'تحلیل صورت', q: askStudy(study, i) })),
         { title: 'یادداشت پژوهشی', html: '<p>' + esc(study.prompt) + '</p>' + studyContext(study) +
           btn('نوشتن در دفتر کتابخانه', 'noteOn', [title], 'primary') +
-          '<p><small>یادداشت اختیاری است و نمره ندارد.</small></p>' }
+          '<p><small>یادداشت اختیاری است و نمره ندارد.</small></p>' },
+        { title: 'پروندهٔ تاریخ واژه', html: wordHistory(study) }
       ]
     }
   },
@@ -208,15 +229,31 @@ function askHeard(x, part) {
   const w = x.w[+part.slice(1)]
   return { c, k: 'R', ask: ar(w[0]) + '<p>اینجا یعنی چه؟</p>', a: w[1], opts: distract(w[1], C.listen.flatMap(y => y.w.map(z => z[1])), 3, c) }
 }
+const contextualReadings = {
+  كتب: ['كتب الولد رسالة جديدة', 'كَتَبَ • نوشت', 'كُتُب • کتاب‌ها', 'رسالة مفعول است. در «هذه كتب الولد» همین شکلِ بی‌حرکت اسم است.'],
+  علم: ['في هذا الكتاب علم نافع', 'عِلْم • دانش', 'عَلَم • پرچم', 'نافع اینجا صفت علم است. در «علم الطالب الجواب» فعل عَلِمَ (دانست) داریم.'],
+  من: ['من فتح الباب؟', 'مَنْ • چه کسی', 'مِنْ • از', 'جمله پرسش از انجام‌دهنده است. در «خرج من البيت» مِنْ مبدأ را نشان می‌دهد.']
+}
 function askWord(w, k, r) {
   const c = 'w:' + strip(w[0]) + ':' + r.id + ':' + r.words.indexOf(w), pool = C.read.slice(0, C.read.indexOf(r) + 1).flatMap(x => x.words)
+  if (k === 'R' && r.id === '14' && Object.hasOwn(contextualReadings, w[0])) {
+    const [phrase, a, other, why] = contextualReadings[w[0]]
+    return { c, k, ask: ar(phrase) + '<p>بلند بخوان. خوانش و معنای واژهٔ مشخص‌شده را از بافت پیدا کن.</p>' + ar(w[0]),
+      a, opts: [other], why }
+  }
+  if (k === 'L' && readingPhrases[w[0]]) {
+    const phrase = readingPhrases[w[0]]
+    return { c, k, audio: phrase.id, ask: '<p>اولین واژه با کدام حرکت آغاز می‌شود؟</p>', a: w[0], optAr: true,
+      opts: Object.keys(readingPhrases).filter(v => v !== w[0]), after: ar(phrase.text) + '<p>' + esc(phrase.meaning) +
+        '</p><small>پیکرهٔ نوار حلبی، گویندهٔ مرد، زمان به ثانیه · <bdi>ARA NORM ' + phrase.source + '</bdi></small>' }
+  }
   if (k === 'L') return { c, k, audio: HUMAN(w[0])[0].id, ask: '<p>کدام را شنیدی؟</p>', a: w[0], optAr: true, opts: distract(w[0], pool.map(x => x[0]).filter(x => strip(w[0]) !== strip(x)), 2, c), after: esc(w[1]) }
   if (k === 'W') return { c, k, ask: `<p>بنویس: <b>${esc(w[1])}</b></p>`, a: w[0], why: 'حرکت‌ها لازم نیست؛ حرف‌ها باید درست باشند.' }
   return { c, k: 'R', ask: '<p>بلند بخوان، بعد معنا را انتخاب کن.</p>' + ar(w[0]), a: w[1], opts: distract(w[1], pool.map(x => x[1]), 3, c), after: wordAudio(w[0]) }
 }
 function askPair(p, turn = Math.floor(Math.random() * 2), index = Math.floor(Math.random() * p.items.length)) {
   const e = p.items[index], t = e[turn], o = e[1 - turn]
-  return { c: 'p:' + p.k, k: 'L', index, turn, audio: t.id, ask: `<p>تقابل ${esc(p.k)} • کدام واژه بود؟</p>`, a: t.w, optAr: true, opts: [o.w], why: 'به حرف متفاوت دقت کن: ' + p.k, after: say(e[0].id, e[0].w) + say(e[1].id, e[1].w) }
+  return { c: 'p:' + p.k, k: 'L', index, turn, audio: t.id, ask: `<p>تقابل ${esc(p.k)} • کدام را شنیدی؟</p>`, a: t.w, optAr: true, opts: [o.w], why: 'به حرف متفاوت دقت کن: ' + p.k, after: say(e[0].id, e[0].w) + say(e[1].id, e[1].w) }
 }
 function askQuran(s, a, i) {
   const q = C.suras.find(x => x.id === String(s)), w = ayahWords(s, a)
@@ -243,6 +280,18 @@ function askGram(g, i, round) {
   return { c, k, ask: '<p>' + esc(q.ask) + '</p>', a: q.a, why: q.why, optAr: /[ً-ْ]/.test(q.a), ...(q.opts.length ? { opts: q.opts } : {}) }
 }
 const gramTable = t => '<div class="tablewrap"><table>' + t.map((r, i) => '<tr>' + r.map(x => (i ? '<td>' : '<th>') + esc(x) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table></div>'
+function wordHistory(study) {
+  const h = study.history
+  const family = C.lex.find(x => x.root === study.id)
+  return '<p>برای هر شاهد، صورت، محل، تاریخ متن و مبنای تاریخ، معنی در جمله و درجهٔ اطمینان بنویس.</p>' +
+    card('قرآن • سدهٔ هفتم میلادی', studyContext(study)) +
+    card('رأی فرهنگ‌نویس • سدهٔ چهارم هجری', '<p>ابن فارس، مقاییس اللغة، مادهٔ ' + ar(study.id) +
+      '، ' + esc(h.page) + '</p><p>' + esc(h.claim) + '</p>') +
+    card('شاهد دیگر و کاربرد امروز', '<p>' + esc(h.use) + '</p>' + (h.audio === '-' ? '' : say(h.audio))) +
+    card('آزمون فرضیه', '<p>' + esc(family.claim.cog) + '</p><p>' + esc(h.challenge) + '</p>' +
+      '<p>دو شاهد مستقل و یک تبیین رقیب بیاور. مشخص کن کدام یافته می‌تواند نتیجه‌ات را تغییر دهد.</p>' +
+      btn('نوشتن مدخل', 'noteOn', ['پروندهٔ ' + study.id], 'primary'))
+}
 function studyContext(study) {
   return study.refs.map(ref => '<small>' + reference(ref) + '</small>' + verseContext(ref)).join('')
 }
@@ -263,6 +312,12 @@ function firstQuestion(i) {
 }
 // Keep old results in the log even when a line clip is withdrawn.
 function hasReviewAudio(id) {
+  if (id.startsWith('w:') && id.endsWith('#L')) {
+    const [, key, lesson, index] = id.split('#')[0].split(':')
+    const words = (C.read.find(r => r.id === lesson) || C.read.find(r => r.words.some(w => strip(w[0]) === key)))?.words
+    const word = words?.[index] || words?.find(w => strip(w[0]) === key)
+    return !!word && !!(readingPhrases[word[0]] || HUMAN(word[0]))
+  }
   if (id.startsWith('duet:')) {
     const [, key, index] = id.split('#')[0].split(':')
     return !!listeningItem(followUp('duet', key)?.clips[index])

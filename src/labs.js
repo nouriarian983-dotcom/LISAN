@@ -84,7 +84,7 @@ function labRoot(r = 'سلم') {
 }
 function labEty(r) {
   const x = C.lex.find(l => l.root === r)
-  return x ? `<h2>${ar(rootLetters(r))}</h2>${sensesForRoot(r)}${rootCard(x)}${btn('همهٔ ریشه‌ها', 'go', ['lab', 'ety'], 'quiet')}` : `<p>${fa(C.lex.length)} خانواده. «قوی» یعنی تقریباً همه می‌پذیرند، «محتمل» یعنی شاهد خوبی دارد، «اختلافی» یعنی چند نظر جدی هست.</p>` + C.lex.map(l => btn(`${ar(rootLetters(l.root))} ${esc(l.core)} <small>${esc(l.claim.grade)}</small>`, 'go', ['lab', 'ety/' + l.root], 'list')).join('')
+  return x ? `<h2>${ar(rootLetters(r))}</h2>${sensesForRoot(r)}${rootCard(x)}${btn('همهٔ ریشه‌ها', 'go', ['lab', 'ety'], 'quiet')}` : `<p>${fa(C.lex.length)} خانواده. «نیازمند شاهد» یعنی مدرک مستقیم کافی در این مدخل نداریم. «محتمل» و «فرضیهٔ تاریخی» پیشنهادند. «اختلافی» یعنی چند تحلیل مطرح است.</p>` + C.lex.map(l => btn(`${ar(rootLetters(l.root))} ${esc(l.core)} <small>${esc(l.claim.grade)}</small>`, 'go', ['lab', 'ety/' + l.root], 'list')).join('')
 }
 let vform = 1
 function labVerb(r = 'كتب') {
@@ -283,11 +283,11 @@ views.progress = () => {
   const open = weakSpots().flatMap(group => Object.keys(group.open).map(id => errs[id])).filter(Boolean)
   const test = state.log.filter(e => e.unseen && (e.verse || e.c.startsWith('h:')) && ['solo', 'wrong', 'skipped'].includes(e.s))
   const lately = [...Array(28)].map((_, i) => state.sessions[localDay(i - 27)] || 0), mx = Math.max(1, ...lately)
-  return `<h1>پیشرفت</h1>${studyReport()}${card('شش مهارت جدا', Object.entries(SKILLS).map(([k, t]) => { const m = mastery(k); if (k === 'S') {
-    const speech = state.log.filter(e => e.k === 'S' && e.s === 'self')
+  return `<h1>پیشرفت</h1>${studyReport()}${goalReport()}${card('شش مهارت جدا', Object.entries(SKILLS).map(([k, t]) => { const m = mastery(k); if (k === 'S') {
+    const speech = state.log.filter(e => e.k === 'S' && e.s === 'self' && !e.c.startsWith('goal:'))
     return '<p><b>گفتار</b> <small>' + fa(speech.length) + ' خودسنجی، ' + fa(speech.filter(e => e.g === 'روان').length) + ' بار روان به تشخیص خودت</small></p>'
   }
-  return k === 'P' ? `<p><b>${t}</b> <small>${fa(state.log.filter(e => e.k === 'P').length)} ضبط. برنامه تلفظ را نمره نمی‌دهد.</small></p>` : `<label><b>${t}</b> <small>شواهد: ${m.sure}</small><progress max="1" value="${m.p}"></progress></label>` }).join('') + '<small>این نوار برآوردی از پایداری پاسخ‌های مستقل است. با یک پاسخ درست پر نمی‌شود.</small>')}
+  return k === 'P' ? `<p><b>${t}</b> <small>${fa(state.log.filter(e => e.k === 'P' && !e.c.startsWith('goal:')).length)} ضبط. برنامه تلفظ را نمره نمی‌دهد.</small></p>` : `<label><b>${t}</b> <small>شواهد: ${m.sure}</small><progress max="1" value="${m.p}"></progress></label>` }).join('') + '<small>این نوار برآوردی از پایداری پاسخ‌های مستقل است. با یک پاسخ درست پر نمی‌شود.</small>')}
   ${recallCard()}
   ${card('انتقال به متن و صدای تازه', test.length ? `<p>${fa(test.filter(e => e.s === 'solo').length)} پاسخ درست از ${fa(test.length)}، بدون راهنما.</p>` : '<p>هنوز نسنجیده‌ایم.</p>')}${btn('سنجش با متن ندیده', 'open', ['transfer', 'now'])}
   ${card('۲۸ روز اخیر', '<div class="bars">' + lately.map(n => `<i style="height:${(n / mx) * 100}%" title="${n}"></i>`).join('') + '</div>')}
@@ -367,17 +367,19 @@ function validateBackup(raw) {
     check(dictionary(s.quizzes))
     for (const [kind, draft] of Object.entries(s.quizzes)) {
       const topic = kind.startsWith('checkpoint:') && checkById.get(kind.slice(11))
-      if (topic) check(countValue(draft.round))
+      if (topic) check(countValue(draft.round) && draft.questions?.length === (topic.final ? 20 : 10))
       check((topic || ['place', 'exam'].includes(kind)) && Array.isArray(draft.questions) && draft.questions.length >= 6 &&
         draft.questions.length <= 24 && Array.isArray(draft.responses) && draft.responses.length <= draft.questions.length)
       check(draft.examId === undefined || countValue(draft.examId))
       check(draft.responses.every(r => typeof r.v === 'string' && ['solo', 'wrong', 'flawed', 'skipped'].includes(r.status)))
+      for (const q of draft.questions) {
+        check(typeof q.c === 'string' && typeof q.a === 'string' && Object.hasOwn(SKILLS, q.k) && countValue(q.round))
+        if (q.c.startsWith('p:')) check(countValue(q.index) && [0, 1].includes(q.turn))
+      }
       const placement = topic ? checkpointSteps(topic, draft.round, draft) : kind === 'place' ? UNIT.place.steps().filter(step => step.q) : null
       if (placement) check(draft.questions.length === placement.length)
       if (draft.examId != null) check(kind === 'exam' && draft.responses.length === draft.questions.length)
       draft.questions.forEach((q, i) => {
-        check(typeof q.c === 'string' && typeof q.a === 'string' && Object.hasOwn(SKILLS, q.k) && countValue(q.round))
-        if (q.c.startsWith('p:')) check(countValue(q.index) && [0, 1].includes(q.turn))
         const expected = placement ? placement[i].q : restoreQuestion(q).q
         check(expected.c === q.c && expected.a === q.a && expected.k === q.k)
         const response = draft.responses[i]
