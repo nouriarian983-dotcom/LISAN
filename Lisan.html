@@ -467,13 +467,24 @@ function openRun(kind, id, step) {
   const layout = prior ? prior.layout : (UNIT[kind].layout || 2)
   const legacy = layout == null || layout < (UNIT[kind].layout || 2)
   const steps = UNIT[kind].steps(id, round, legacy)
-  const i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
+  let i = clamp(step ?? (course ? state.pos[key] : 0) ?? 0, 0, steps.length - 1)
+  const draft = { layout, results: prior?.results || {}, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
+  if (course && steps.some(s => s.q?.revised)) {
+    // Older drafts attach answers and help to numeric slots. Reopen the
+    // replaced questions in those slots and keep the other answers.
+    if (prior && prior.questionRevision !== 1) steps.forEach((s, index) => {
+      if (!s.q?.revised) return
+      for (const entries of [draft.results, draft.hints, draft.errors, draft.flagged]) delete entries[index]
+      i = Math.min(i, index)
+    })
+    draft.questionRevision = 1
+  }
   run = { kind, id, key, steps, i, course, heard: false, state: 'open', picked: [], exam: [],
-    results: prior?.results || {}, t0: state.log.length, back: view === 'run' || view === 'done' ? 'home' : view, backArg: viewArg }
+    results: draft.results, t0: state.log.length, back: view === 'run' || view === 'done' ? 'home' : view, backArg: viewArg }
   if (course) {
-    state.attempts[key] = { layout, results: run.results, hints: prior?.hints || {}, errors: prior?.errors || {}, flagged: prior?.flagged || {}, round }
-    run.helped = !!prior?.hints?.[i]
-    run.missed = !!prior?.errors?.[i]
+    state.attempts[key] = draft
+    run.helped = !!draft.hints[i]
+    run.missed = !!draft.errors[i]
     state.pos[key] = i
   }
   if (kind === 'place' || kind === 'exam' || kind === 'checkpoint') startQuiz()
@@ -802,7 +813,7 @@ const UNIT = {
         r.words.filter(v => strip(v[0]) === strip(w[0])).length === 1)
       mix(sounded, id).slice(0, 2).forEach(w => out.push(HUMAN(w[0])
         ? { title: 'از روی صدا', q: askWord(w, 'L', r) }
-        : { title: 'قرینهٔ خوانش', practiceOnly: true, q: readingContrast(w, r) }))
+        : { title: 'قرینهٔ خوانش', practiceOnly: true, q: { ...readingContrast(w, r), revised: true } }))
       L.forEach(l => { const p = C.pairs.find(p => !p.syllable && p.k.includes(l.l) && known(n).includes(p.k[0]) && known(n).includes(p.k[2])); if (p) out.push({ title: 'دو صدای نزدیک', q: askPair(p, round % 2, (n + round) % p.items.length) }) })
       if (n < 13) mix(r.words, id + 'w').slice(0, 2).forEach(w => out.push({ title: 'نوشتن', q: askWord(w, 'W', r) }))
       if (legacy) return out
@@ -962,7 +973,7 @@ function askWord(w, k, r) {
   const c = 'w:' + strip(w[0]) + ':' + r.id + ':' + r.words.indexOf(w), pool = C.read.slice(0, C.read.indexOf(r) + 1).flatMap(x => x.words)
   if (k === 'R' && r.id === '14' && Object.hasOwn(contextualReadings, w[0])) {
     const [phrase, a, other, why] = contextualReadings[w[0]]
-    return { c, k, ask: ar(phrase) + '<p>بلند بخوان. خوانش و معنای واژهٔ مشخص‌شده را از بافت پیدا کن.</p>' + ar(w[0]),
+    return { c, k, revised: true, ask: ar(phrase) + '<p>بلند بخوان. خوانش و معنای واژهٔ مشخص‌شده را از بافت پیدا کن.</p>' + ar(w[0]),
       a, opts: [other], why }
   }
   if (k === 'L' && readingPhrases[w[0]]) {
@@ -1001,7 +1012,8 @@ function askGram(g, i, round) {
     const j = (round ?? state.cards[c + '#' + k]?.n ?? 0) % q.w.length, [w, role] = q.w[j]
     return { c, k, ask: '<p>نقش <b class="ar">' + esc(w) + '</b> در این جمله چیست؟</p>' + ar(q.ask), a: role, opts: distract(role, q.w.map(z => z[1]), 3, c + j), why: q.w.map(x => x[0] + ': ' + x[1]).join(' • ') }
   }
-  return { c, k, ask: '<p>' + esc(q.ask) + '</p>', a: q.a, why: q.why, optAr: /[ً-ْ]/.test(q.a), ...(q.opts.length ? { opts: q.opts } : {}) }
+  return { c, k, revised: c === 'g:13:0', ask: '<p>' + esc(q.ask) + '</p>', a: q.a, why: q.why,
+    optAr: /[ً-ْ]/.test(q.a), ...(q.opts.length ? { opts: q.opts } : {}) }
 }
 const gramTable = t => '<div class="tablewrap"><table>' + t.map((r, i) => '<tr>' + r.map(x => (i ? '<td>' : '<th>') + esc(x) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</table></div>'
 function wordHistory(study) {
@@ -2832,8 +2844,40 @@ const goalAdvanced = [2, 3, 4, 5].flatMap(n => ['bridge-' + n, 'level-' + n])
 const goalItem = id => C.goals[id.replace(/^recall-/, 'check-')]
 
 function goalEvents() {
+  const tracks = new Map()
+  for (const event of state.log) {
+    if (!event.c.startsWith('goal:')) continue
+    const [, id, track, step] = event.c.split(':')
+    if (!Object.hasOwn(goalSteps, track)) continue
+    const key = 'goal:' + id + ':' + track
+    if (!tracks.has(key)) tracks.set(key, new Map())
+    const steps = tracks.get(key)
+    if (!steps.has(step)) steps.set(step, [])
+    steps.get(step).push(event)
+  }
   const events = new Map()
-  for (const e of state.log) if (e.c.startsWith('goal:') && !events.has(e.c)) events.set(e.c, e)
+  for (const [key, steps] of tracks) {
+    const track = key.split(':')[2]
+    const sequence = [...goalSteps[track], 'rating']
+    let paths = new Map()
+    let best = []
+    for (const [index, step] of sequence.entries()) {
+      const rows = [...(steps.get(step) || [])].sort((a, b) => a.t - b.t || a.id.localeCompare(b.id))
+      const previous = steps.get(sequence[index - 1])
+      const next = new Map()
+      for (const event of rows) {
+        // Old events can only be joined when their preceding step is unambiguous.
+        const parent = event.goalPrevious ?? (previous?.length === 1 ? previous[0].id : undefined)
+        const path = index ? paths.get(parent) : []
+        if (path) next.set(event.id, [...path, event])
+      }
+      if (!next.size) break
+      paths = next
+      // Keep the most complete attempt. Break ties consistently across restores.
+      best = next.values().next().value
+    }
+    for (const event of best) events.set(event.c, event)
+  }
   return events
 }
 function goalCompleted(events, id) {
@@ -2880,7 +2924,12 @@ function goalReport(events = goalEvents()) {
   )])
   const skipped = responses.filter(e => e.s === 'skipped').length
   const familiar = responses.filter(e => answered(e) && e.familiar).length
-  const practice = responses.filter(e => answered(e) && !goalAssessments.includes(e.c.split(':')[1])).length
+  const recalls = goalChecks.filter(id => id.startsWith('check-')).map(id => id.replace('check-', 'recall-'))
+  const recalled = recalls.filter(id => goalCompleted(events, id)).length
+  const practice = responses.filter(e => {
+    const id = e.c.split(':')[1]
+    return answered(e) && !goalAssessments.includes(id) && !recalls.includes(id)
+  }).length
   const outcomes = Object.entries(goalTracks).map(([track, title]) => {
     const counts = groups.map(ids => fa(ids.filter(id => {
       const rating = goalEvent(events, id, track, 'rating')
@@ -2903,7 +2952,8 @@ function goalReport(events = goalEvents()) {
     '<ul class="goal-outcomes">' + outcomes.join('') + '</ul>' +
     '<p>جدول زیر تعداد پاسخ‌های پیش از نمونه و بدون علامت آشنایی یا کمک را با هر نتیجه‌ای نشان می‌دهد. گفتار و قرائت را خودت گزارش می‌کنی.</p>' +
     gramTable([['مهارت', 'هفتگی از ۴', 'بافت تازه از ۴', 'پایانی از ۱'], ...counts]) +
-    '<p>تمرین روزانه، بازیابی و کارگاه‌های پیشرفته · ' + fa(practice) + ' پاسخ</p>' +
+    '<p>بازیابی یک‌روزه با همان شاهد · ' + fa(recalled) + ' از ۴ جلسهٔ خودسنجی‌شده</p>' +
+    '<p>تمرین روزانه و کارگاه‌های پیشرفته · ' + fa(practice) + ' پاسخ</p>' +
     '<p>کل مسیر · ' + fa(familiar) + ' پاسخ با علامت آشنایی یا کمک و ' + fa(skipped) + ' مرحلهٔ انجام‌نشده</p>' +
     (repeat.length ? '<details><summary>نیاز به تکرار یا شاهد بیشتر</summary><ul>' + repeat.join('') + '</ul></details>' : '') +
     '<p>برای داوری دربارهٔ درستی قرائت و طبیعی بودن مکالمه از قاری یا شریک مکالمه بازخورد بگیر.</p>' +
@@ -2944,8 +2994,8 @@ function goalEntry(id, track, step) {
   return `<form data-do="goalSubmit" data-id="${id}" data-track="${track}" data-step="${step}">
 <label>${label}<textarea name="response" maxlength="4000" rows="3" ${oral ? '' : 'required'}></textarea></label>
 ${assessment ? '<label><input name="familiar" type="checkbox"> این شاهد را قبلاً دیده یا شنیده‌ام، یا از راهنما کمک گرفتم</label>' : ''}
-<button type="submit" class="primary">${oral ? 'بلند انجام دادم، ادامه' : 'ثبت پاسخ'}</button></form>` +
-    btn('این مرحله را انجام ندادم', 'goalSkip', [id, track, step], 'quiet')
+<button type="submit" class="primary">${oral ? 'بلند انجام دادم، ادامه' : 'ثبت پاسخ'}</button>
+<button type="button" class="quiet" data-do="goalSkip" data-a="${esc(JSON.stringify([id, track, step]))}">این مرحله را انجام ندادم</button></form>`
 }
 const goalQuote = text => text.split('/').map(line => '<p>' + ar(line) + '</p>').join('')
 const goalRecord = (id, item, step) => recorder('', 'مسیر چهار خروجی · ' + (id.startsWith('recall-') ? 'بازیابی · ' : '') + item.title + ' · ' +
@@ -3078,6 +3128,8 @@ function writeGoal(id, track, step, response, familiar = false) {
   // A previously known passage or clip also affects the follow-up answer.
   const previousHelp = steps.some(s => goalEvent(events, id, track, s)?.familiar)
   const evidence = { noCard: true, familiar: step !== 'rating' && (familiar || previousHelp) }
+  const stepIndex = step === 'rating' ? steps.length : steps.indexOf(step)
+  if (stepIndex > 0) evidence.goalPrevious = goalEvent(events, id, track, steps[stepIndex - 1]).id
   if (track === 'Q' && step === 'read') {
     evidence.verse = goalItem(id).Q.slice(0, 2).join(':')
     if (goalAssessments.includes(id) && state.log.some(e => e.verse === evidence.verse)) evidence.familiar = true
@@ -3114,7 +3166,7 @@ actions.goalSubmit = (data, form) => {
   writeGoal(id, track, step, text || 'بلند انجام دادم', data.has('familiar'))
 }
 actions.goalSkip = (id, track, step, button) => {
-  if (button.isConnected) writeGoal(id, track, step, null)
+  if (button.isConnected) writeGoal(id, track, step, null, !!button.form?.elements.familiar?.checked)
 }
 actions.goalRate = (id, track, index, button) => {
   if (button.isConnected && goalRatings[index]) writeGoal(id, track, 'rating', goalRatings[index])
