@@ -77,6 +77,19 @@ function checkQuestions(t, round, review = false) {
   return mix(selected, seed)
 }
 
+// Older checkpoints could include the same recording under two IDs. Keep the
+// answered prefix up to the first replacement so no answer scores a different item.
+function migrateListeningDraft(topic, draft, pool) {
+  if (!topic || !draft.questions.some(q => listeningConcept(q.c) !== q.c)) return
+  const steps = pool || checkQuestions(topic, draft.round)
+  const changed = draft.questions.findIndex((q, i) => {
+    const current = steps[i]?.q
+    return current?.c !== listeningConcept(q.c) || current.a !== q.a || current.k !== q.k
+  })
+  if (changed >= 0) draft.responses = draft.responses.slice(0, changed)
+  draft.questions = steps.map(({ q }) => ({ c: q.c, k: q.k, a: q.a, index: q.index, turn: q.turn, round: 0 }))
+}
+
 UNIT.recap = {
   info: id => ({ title: 'مرور • ' + checkById.get(id).title }),
   steps(id) {

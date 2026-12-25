@@ -66,17 +66,27 @@ function fromV1(old) {
   if (old.dark != null) s.set.dark = !!old.dark
   return s
 }
+// A recording's comprehension question used to have a separate ID in each reading.
+function listeningConcept(c) {
+  if (!c.startsWith('t:') || !c.endsWith(':context')) return c
+  const id = c.split(':')[1]
+  const text = C.texts.find(t => t.id === id)
+  return text?.clip ? 'h:' + text.clip + ':q' : c
+}
 // Old typing and recall tasks were recorded as speech.
 function normalizeProgress(s) {
   const f = fresh()
   const result = { ...f, ...s, set: { ...f.set, ...s.set, min: { ...f.set.min, ...s.set?.min } } }
   for (const id of Object.keys(result.cards)) {
-    if (!/^(v|q|g):.*#S$/.test(id)) continue
-    const target = id.slice(0, -1) + 'W'
+    let target = id
+    if (/^(v|q|g):.*#S$/.test(id)) target = id.slice(0, -1) + 'W'
+    if (id.endsWith(':context#L')) target = listeningConcept(id.slice(0, -2)) + '#L'
+    if (target === id) continue
     if (!result.cards[target] || result.cards[id].last > result.cards[target].last) result.cards[target] = result.cards[id]
     delete result.cards[id]
   }
   for (const e of result.log) {
+    if (e.k === 'L') e.c = listeningConcept(e.c)
     if (e.k === 'S' && /^(v|q|g):/.test(e.c)) e.k = 'W'
     const card = result.cards[e.c + '#' + e.k]
     if (card && e.s === 'solo' && !e.noCard) card.independent = true
@@ -88,6 +98,9 @@ function load() {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       state = normalizeProgress(JSON.parse(raw))
+      for (const [key, draft] of Object.entries(state.quizzes)) {
+        if (key.startsWith('checkpoint:')) migrateListeningDraft(checkById.get(key.slice(11)), draft)
+      }
     } else {
       const old = localStorage.getItem('lisan.v1')
       if (old) state = fromV1(JSON.parse(old))

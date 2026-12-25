@@ -374,6 +374,7 @@ function validateBackup(raw) {
       check(draft.responses.every(r => typeof r.v === 'string' && ['solo', 'wrong', 'flawed', 'skipped'].includes(r.status)))
       const placement = topic ? checkQuestions(topic, draft.round) : kind === 'place' ? UNIT.place.steps().filter(step => step.q) : null
       if (placement) check(draft.questions.length === placement.length)
+      if (topic) migrateListeningDraft(topic, draft, placement)
       if (draft.examId != null) check(kind === 'exam' && draft.responses.length === draft.questions.length)
       draft.questions.forEach((q, i) => {
         check(typeof q.c === 'string' && typeof q.a === 'string' && Object.hasOwn(SKILLS, q.k) && countValue(q.round))

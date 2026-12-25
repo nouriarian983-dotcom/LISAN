@@ -72,13 +72,28 @@ with sync_playwright() as p:
         const fill = steps.find(s => s.q?.c.endsWith(':fill')).q
         check(!fill.ask.includes(t.term), 'Fill prompt gives the answer: ' + t.id)
         const clip = listeningItem(t.clip)
-        const listening = steps.find(s => s.q?.c.endsWith(':context')).q
+        const listening = steps.find(s => s.q?.c === 'h:' + t.clip + ':q').q
         check(listening.k === 'L' && listening.audio && !listening.ask.includes(clip.ar) &&
           listening.a === clip.a, 'Transcript in listening: ' + t.id)
         check(steps.some(s => s.q?.k === 'G' && s.q.c.endsWith(':analysis')), 'Missing analysis')
         const question = steps.find(s => s.q?.c.endsWith(':register')).q
         check(strip(question.a) !== strip(question.opts[0]), 'Ambiguous register: ' + t.id)
       }
+      const legacy = fresh()
+      const reading = C.texts.find(t => t.term)
+      const alias = 't:' + reading.id + ':context'
+      legacy.log.push({c: alias, k: 'L'})
+      legacy.cards[alias + '#L'] = {last: 1}
+      const migrated = normalizeProgress(legacy)
+      const shared = 'h:' + reading.clip + ':q'
+      check(migrated.log[0].c === shared && migrated.cards[shared + '#L'], 'Reading history lost')
+      const retake = checkQuestions(checkById.get('L0'), 1)
+      const draft = { round: 1, questions: retake.map(s => s.q), responses: [{}, {}] }
+      draft.questions[1] = { c: alias, k: 'L', a: 'old question' }
+      migrateListeningDraft(checkById.get('L0'), draft)
+      check(draft.responses.length === 1 && draft.questions[1].c === retake[1].q.c, 'Retake migration')
+      const prompts = retake.map(({q}) => JSON.stringify([q.audio, q.ask, q.a]))
+      check(new Set(prompts).size === 20, 'Repeated question in first retake')
       for (const t of checkpoints) {
         const pool = checkQuestions(t, 0)
         check(pool.length === (t.final ? 20 : 10), 'Pool size: ' + t.id)

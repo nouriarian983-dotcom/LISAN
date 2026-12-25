@@ -285,7 +285,7 @@ function readingSteps(t, round) {
       ask: ar(quote.replaceAll(t.term, '…')) +
         '<p>عبارت حذف‌شده را یک بار با حروف خود متن بنویس. حرکت لازم نیست.</p>' +
         (voice ? '' : '<small>' + esc(t.gloss) + '</small>'), why: explanation, after: ar(quote) } },
-    { title: 'درک گفتار عراقی', q: { ...askHeard(clip, 'q'), c: prefix + 'context' } },
+    { title: 'درک گفتار عراقی', q: askHeard(clip, 'q') },
     { title: 'از متن به گفتار', html: '<p>در ضبط عراقی به این عبارت گوش بده و آن را با لحن گوینده تکرار کن.</p>' +
       ar(clip.analysis.phrase) + replay(clip) + recorder('o_' + clip.id, clip.title) },
     { title: 'نشانهٔ گفتاری', practiceOnly: true, q: askHeard(clip, 'analysis') },
