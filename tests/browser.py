@@ -69,6 +69,8 @@ with sync_playwright() as p:
       }
       for (const t of C.texts.filter(t => t.term)) {
         const steps = readingSteps(t, 0)
+        const fill = steps.find(s => s.q?.c.endsWith(':fill')).q
+        check(!fill.ask.includes(t.term), 'Fill prompt gives the answer: ' + t.id)
         const clip = listeningItem(t.clip)
         const listening = steps.find(s => s.q?.c.endsWith(':context')).q
         check(listening.k === 'L' && listening.audio && !listening.ask.includes(clip.ar) &&

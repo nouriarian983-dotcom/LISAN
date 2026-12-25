@@ -282,7 +282,8 @@ function readingSteps(t, round) {
       (voice ? '<p>بار اول به جای مکث‌ها گوش بده. سپس با همان آهنگ بخوان و صدایت را مقایسه کن.</p>' + recorder(voice, t.title) : '') },
     { title: voice ? 'از روی صدا بنویس' : 'بازیابی واژه', q: {
       c: prefix + 'fill', k: voice ? 'L' : 'W', audio: voice, a: t.term,
-      ask: ar(quote.replace(t.term, '…')) + '<p>عبارت حذف‌شده را با حروف خود متن بنویس. حرکت لازم نیست.</p>' +
+      ask: ar(quote.replaceAll(t.term, '…')) +
+        '<p>عبارت حذف‌شده را یک بار با حروف خود متن بنویس. حرکت لازم نیست.</p>' +
         (voice ? '' : '<small>' + esc(t.gloss) + '</small>'), why: explanation, after: ar(quote) } },
     { title: 'درک گفتار عراقی', q: { ...askHeard(clip, 'q'), c: prefix + 'context' } },
     { title: 'از متن به گفتار', html: '<p>در ضبط عراقی به این عبارت گوش بده و آن را با لحن گوینده تکرار کن.</p>' +
