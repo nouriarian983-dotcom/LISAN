@@ -3,20 +3,13 @@
 const xpOf = log => log.reduce((n, e) => n + ({ solo: 10, helped: 5, fixed: 5, self: 5 }[e.s] || 0), 0)
 const xpToday = () => xpOf(state.log.filter(e => e.t > Date.now() - DAY && today(e.t) === today()))
 const GOAL = () => (state.set.busy ? 80 : 250)
-/** One free day a week does not break a streak: the study plan itself is six days. */
-function streak() {
-  let n = 0, gap = 0, t = Date.now()
-  if (!state.sessions[today(t)]) t -= DAY
-  for (; ; t -= DAY) { if (state.sessions[today(t)]) { n++; if (n % 6 === 0) gap = 0 } else if (++gap > 1 || !n) return n }
-}
-
 /* ---------- exams: one attempt, no feedback until the end, never turned into review cards ---------- */
 const asExam = q => ({ ...q, exam: true, why: q.why, extra: { ...q.extra, noCard: true } })
 const examStep = (q, title) => q && { title, q: asExam(q) }
 const attempt = f => { try { return f() } catch { return null } }
 function examResult() {
   const by = {}
-  for (const x of run.exam) { if (x.status === 'flawed') continue; const s = (by[x.q.k] ||= [0, 0]); s[1]++; x.ok && s[0]++ }
+  for (const x of run.exam) { if (x.status === 'flawed' && run.kind !== 'checkpoint') continue; const s = (by[x.q.k] ||= [0, 0]); s[1]++; x.ok && s[0]++ }
   return by
 }
 const answers = () => '<details><summary>پاسخ‌ها</summary>' + run.exam.map(x => '<div class="line">' + x.q.ask + '<p>' + (x.status === 'flawed' ? 'گزارش اشکال' : x.ok ? '✓' : '✕ پاسخ تو: ' + esc(x.v || 'نمی‌دانم')) + '</p>' + ar(x.q.a) + '<small>' + esc(x.q.why || '') + '</small></div>').join('') + '</details>'
@@ -106,14 +99,18 @@ function startQuiz() {
     c: q.c, k: q.k, a: q.a, index: q.index, turn: q.turn, round: state.cards[q.c + '#' + q.k]?.n || 0
   }))
   if (!questions.length) return
-  let draft = state.quizzes[run.kind] ||= { questions, responses: [] }
+  run.quizKey = run.kind === 'checkpoint' ? run.key : run.kind
+  const initial = { questions, responses: [], round: run.steps[0].round }
+  let draft = state.quizzes[run.quizKey] ||= initial
   if (draft.questions.length !== questions.length || questions.some((q, i) => q.c !== draft.questions[i].c || q.a !== draft.questions[i].a)) {
-    draft = state.quizzes[run.kind] = { questions, responses: [] }
+    draft = state.quizzes[run.quizKey] = initial
     toast('محتوای آزمون تغییر کرده است. از ابتدا شروع کن.')
   }
   run.draft = draft
   draft.responses.forEach(({ v, status }, i) => {
-    run.exam.push({ q: run.steps[i + 1].q, v, ok: status === 'solo', status })
+    const q = run.steps[i + 1].q
+    if (v.trim()) status = correct(q, v) ? 'solo' : 'wrong'
+    run.exam.push({ q, v, ok: status === 'solo', status })
     run.results[i + 1] = status
   })
   if (run.exam.length) run.i = run.exam.length + 1

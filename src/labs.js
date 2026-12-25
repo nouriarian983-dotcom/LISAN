@@ -282,8 +282,8 @@ views.progress = () => {
   state.log.forEach(e => { if (e.s === 'wrong') (errs[e.c + '#' + e.k] ||= []).push(e); if (e.why) why[e.why] = (why[e.why] || 0) + 1 })
   const open = weakSpots().flatMap(group => Object.keys(group.open).map(id => errs[id])).filter(Boolean)
   const test = state.log.filter(e => e.unseen && (e.verse || e.c.startsWith('h:')) && ['solo', 'wrong', 'skipped'].includes(e.s))
-  const lately = [...Array(28)].map((_, i) => state.sessions[today(Date.now() - (27 - i) * DAY)] || 0), mx = Math.max(1, ...lately)
-  return `<h1>پیشرفت</h1>${card('شش مهارت جدا', Object.entries(SKILLS).map(([k, t]) => { const m = mastery(k); if (k === 'S') {
+  const lately = [...Array(28)].map((_, i) => state.sessions[localDay(i - 27)] || 0), mx = Math.max(1, ...lately)
+  return `<h1>پیشرفت</h1>${studyReport()}${card('شش مهارت جدا', Object.entries(SKILLS).map(([k, t]) => { const m = mastery(k); if (k === 'S') {
     const speech = state.log.filter(e => e.k === 'S' && e.s === 'self')
     return '<p><b>گفتار</b> <small>' + fa(speech.length) + ' خودسنجی، ' + fa(speech.filter(e => e.g === 'روان').length) + ' بار روان به تشخیص خودت</small></p>'
   }
@@ -325,7 +325,7 @@ function validateBackup(raw) {
     check(dictionary(s.set))
     if (s.set.min !== undefined) check(dictionary(s.set.min) && Object.entries(s.set.min).every(([k, v]) =>
       Object.hasOwn(TRACKS, k) && countValue(v) && v <= 120))
-    for (const flag of ['translit', 'busy', 'arabic', 'memorize', 'dark', 'effects']) {
+    for (const flag of ['translit', 'busy', 'arabic', 'memorize', 'dark', 'effects', 'gates']) {
       if (s.set[flag] != null) check(typeof s.set[flag] === 'boolean')
     }
     if (s.set.rate !== undefined) check([0.7, 0.85, 1].includes(s.set.rate))
@@ -366,11 +366,13 @@ function validateBackup(raw) {
   if (s.quizzes !== undefined) {
     check(dictionary(s.quizzes))
     for (const [kind, draft] of Object.entries(s.quizzes)) {
-      check(['place', 'exam'].includes(kind) && Array.isArray(draft.questions) && draft.questions.length >= 6 &&
+      const topic = kind.startsWith('checkpoint:') && checkById.get(kind.slice(11))
+      if (topic) check(countValue(draft.round))
+      check((topic || ['place', 'exam'].includes(kind)) && Array.isArray(draft.questions) && draft.questions.length >= 6 &&
         draft.questions.length <= 24 && Array.isArray(draft.responses) && draft.responses.length <= draft.questions.length)
       check(draft.examId === undefined || countValue(draft.examId))
       check(draft.responses.every(r => typeof r.v === 'string' && ['solo', 'wrong', 'flawed', 'skipped'].includes(r.status)))
-      const placement = kind === 'place' ? UNIT.place.steps().filter(step => step.q) : null
+      const placement = topic ? checkQuestions(topic, draft.round) : kind === 'place' ? UNIT.place.steps().filter(step => step.q) : null
       if (placement) check(draft.questions.length === placement.length)
       if (draft.examId != null) check(kind === 'exam' && draft.responses.length === draft.questions.length)
       draft.questions.forEach((q, i) => {
@@ -385,6 +387,14 @@ function validateBackup(raw) {
       })
     }
   }
+  if (s.study !== undefined) check(dictionary(s.study) && Object.entries(s.study).every(([key, ms]) => {
+    const [date, page, topic, ...extra] = key.split('|')
+    return !extra.length && /^\d{4}-\d{2}-\d{2}$/.test(date) && /^[a-z0-9-]+$/.test(page) &&
+      (checkById.has(topic) || ['library', 'practice', 'review'].includes(topic)) && countValue(ms)
+  }))
+  if (s.scores !== undefined) check(unique(s.scores) && s.scores.every(x =>
+    checkById.has(x.topic) && countValue(x.t) && countValue(x.right) && countValue(x.total) &&
+    x.right <= x.total && x.total === (checkById.get(x.topic).final ? 20 : 10)))
   if (s.exams !== undefined) check(Array.isArray(s.exams) && s.exams.every(e => countValue(e.t) && dictionary(e.by) &&
     Object.entries(e.by).every(([skill, pair]) => Object.hasOwn(SKILLS, skill) && Array.isArray(pair) &&
       pair.length === 2 && pair.every(countValue) && pair[0] <= pair[1])))
@@ -461,6 +471,7 @@ async function commitBackup({ s, blobs }) {
   durable = true
 }
 views.settings = () => `<h1>تنظیمات</h1>${durable ? '' : '<p class="note bad">مرورگر ذخیره نمی‌کند. قبل از بستن، پشتیبان بگیر.</p>'}
+${card('آزمون مسیر', `<label class="chk"><input type="checkbox" data-change="flag" data-k="gates" ${state.set.gates ? 'checked' : ''}> شرط قبولی ۸۰٪ برای ورود به مبحث و فصل بعد</label><small>با خاموش کردن قفل، همهٔ درس‌ها، مرورها و آزمون‌ها آزاد می‌شوند. درس‌های تکمیل‌شده و نیمه‌کاره همیشه در دسترس‌اند.</small>`)}
 ${card('زمان روزانه', Object.entries(TRACKS).map(([k, t]) => `<label>${t.name} <input type="number" min="0" max="120" data-change="min" data-k="${k}" value="${state.set.min[k]}"> دقیقه</label>`).join(''))}
 ${card('نمایش', `<label>اندازهٔ نوشته <input type="range" min="14" max="24" data-change="font" value="${state.set.font}"></label><label>پوسته <select data-change="dark">${[['', 'مثل دستگاه'], ['0', 'روشن'], ['1', 'تیره']].map(([v, t]) => `<option value="${v}" ${(state.set.dark == null ? '' : +state.set.dark + '') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${[['effects', 'صدای پاسخ درست، تلاش دوباره، رد کردن و پایان درس'], ['translit', 'خواندن با حروف فارسی زیر متن'], ['arabic', 'محیط عربی: منو به عربی'], ['memorize', 'ابزار حفظ قرآن']].map(([k, t]) => `<label class="chk"><input type="checkbox" data-change="flag" data-k="${k}" ${state.set[k] ? 'checked' : ''}> ${t}</label>`).join('')}<label>سرعت صدا <select data-change="rate">${[0.7, 0.85, 1].map(r => `<option ${r === state.set.rate ? 'selected' : ''} value="${r}">${fa(r, 2)}</option>`).join('')}</select></label>`)}
 ${card('پشتیبان', `<p>سابقه در همین مرورگر است. ماهی یک بار فایل پشتیبان بگیر و با همان فایل به دستگاه دیگر برو.</p><div class="row">${btn('دریافت پشتیبان', 'backup', [false], 'primary')}${btn('همراه ضبط‌ها و کتاب‌ها', 'backup', [true], 'quiet')}</div><label>بازیابی <input type="file" accept=".json" data-change="restore"></label><div id="inc">${incoming ? incomingView() : ''}</div>`)}
@@ -492,6 +503,9 @@ function merge(a, b) {
   out.set = { ...a.set, marks: { ...b.set?.marks, ...a.set.marks } }
   out.attempts = { ...b.attempts, ...a.attempts }
   out.quizzes = { ...b.quizzes, ...a.quizzes }
+  out.study = { ...a.study }
+  for (const [key, ms] of Object.entries(b.study || {})) out.study[key] = Math.max(ms, out.study[key] || 0)
+  out.scores = by(b.scores || [], a.scores || []).sort((x, y) => x.t - y.t)
   out.practice = { ...a.practice }
   for (const [date, minutes] of Object.entries(b.practice || {})) out.practice[date] = Math.max(minutes, out.practice[date] || 0)
   for (const [k, c] of Object.entries(b.cards)) if (!out.cards[k] || (c.last || 0) > (out.cards[k].last || 0)) out.cards[k] = c
@@ -551,9 +565,13 @@ const sources = () => `<table><tr><th>بخش</th><th>منبع</th><th>مجوز</
 <tr><td>گفت‌وگوی عراقی</td><td>${link('https://archive.org/details/DLI_Iraqi_Arabic_audio', 'DLI Iraqi Arabic, 1983')}</td><td>مجوز صریح بازنشر در صفحهٔ منبع نیامده است</td></tr>
 <tr><td>هجاهای فصیح</td><td>${link('https://en.arabicspeechcorpus.com/', 'Nawar Halabi • Arabic Speech Corpus')}</td><td>برش از گفتار و تنظیم بلندی. CC BY 4.0 طبق صفحهٔ انتشار. راهنمای داخل بسته برای استفادهٔ تجاری شرط جداگانه دارد.</td></tr>
 <tr><td>گفتار آزاد عراقی</td><td>${link('https://huggingface.co/datasets/facebook/omnilingual-asr-corpus', 'Meta Omnilingual ASR Corpus، بخش acm_Arab')}</td><td>CC BY 4.0؛ برش، یکسان‌سازی بلندی و املای متن از ماست. شهر گوینده‌ها در منبع نیامده</td></tr>
+<tr><td>فصیح معاصر</td><td>${link('https://huggingface.co/datasets/google/fleurs', 'Google FLEURS • ar_eg')}</td><td>CC BY 4.0، تنظیم بلندی و تبدیل به MP3. شمارهٔ جمله در درس آمده است.</td></tr>
+<tr><td>حکمت‌های نهج‌البلاغه</td><td>${link('https://nahjolbalaqa.app/', 'متن صبحی صالح و ترجمهٔ محمد دشتی')}</td><td>گزیده با ویرایش رسم‌الخط، پیوند هر حکمت در درس</td></tr>
+<tr><td>بحار الأنوار</td><td>${link('https://hadithlib.com/', 'کتابخانهٔ حدیث شیعه')}</td><td>گزیدهٔ متن و ترجمه با ارجاع در درس</td></tr>
+<tr><td>کتاب‌های معاصر</td><td>${link('https://www.hindawi.org/', 'مؤسسهٔ هنداوی')}</td><td>گزیده با ترجمهٔ آموزشی لسان، پیوند فصل در درس</td></tr>
 <tr><td>واژه‌های عربی</td><td>${link('https://lingualibre.org', 'Lingua Libre')} در ویکی‌انبار</td><td>برای هر فایل جدا</td></tr>
 <tr><td>صحیفه و خطبه‌ها</td><td>${link('https://ar.wikisource.org', 'ویکی‌نبشتهٔ عربی')}</td><td>CC BY-SA</td></tr></table>
-<p><small>درس‌ها، ترجمه‌ها و توضیح‌های دستوری را Devin نوشته است و استاد عربی یا گویشور بغدادی هنوز بازبینی‌شان نکرده است.</small></p>
+<p><small>تمرین‌ها، ترجمه‌های آموزشی لسان و توضیح‌های دستوری را Devin نوشته است و استاد عربی یا گویشور بغدادی هنوز بازبینی‌شان نکرده است.</small></p>
 <details><summary>فهرست ${fa(Object.keys(C.credit).length)} ضبط واژه</summary>${Object.values(C.credit).map(c => `<div>${link(c[3], c[1])} • ${esc(c[0])} • ${esc(c[2])}</div>`).join('')}</details><details><summary>اطلاعیهٔ تنزیل</summary><pre dir="ltr">${esc(QURAN.notice)}</pre></details>`
 
 load()

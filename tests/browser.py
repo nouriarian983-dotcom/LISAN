@@ -17,7 +17,103 @@ with sync_playwright() as p:
     for i in range(g.locator("#nav button").count()):
         g.locator("#nav button").nth(i).click(); g.wait_for_timeout(120); assert g.locator("#app h1").count(), i
     g.locator("#nav button").nth(1).click(); g.click(".tile >> nth=0"); g.click("button:has-text('سایه‌خوانی') >> nth=0"); g.click(".say >> nth=1"); g.wait_for_function("!!player && !player.error && player.currentTime > 0", timeout=15000)
-    g.evaluate("state = fresh(); save(); go('home')")
+    # Prerequisites apply at the runner, including direct links. Check all test and review pools.
+    assert g.evaluate("""() => {
+      state = fresh()
+      const check = (ok, message) => { if (!ok) throw Error(message) }
+      const first = checkpoints[0]
+      openRun('read', '6')
+      check(view === 'locked', 'Unlocked early')
+      openRun('checkpoint', checkpoints[1].id)
+      check(view === 'locked', 'Skipped first exam')
+      openRun('checkpoint', first.id)
+      actions.step(1)
+      run.heard = true
+      actions.answer(current().a)
+      const second = current().c
+      actions.leave()
+      state = validateBackup(JSON.parse(localStorage.getItem(KEY)))
+      openRun('checkpoint', first.id)
+      check(run.i === 2 && current().c === second, 'Lost topic exam')
+      while (current()) actions.skipQ('flawed')
+      draw()
+      check(state.scores.length === 1 && !passed(first.id), 'Skipped questions credited')
+      openRun('read', '6')
+      check(view === 'locked', 'Advanced after failure')
+      openRun('recap', first.id)
+      check(run.steps.filter(s=>s.q).length === 5, 'Missing topic practice')
+      openRun('checkpoint', first.id)
+      actions.step(1)
+      while (current()) {
+        run.heard = true
+        if (run.i <= 8) actions.answer(current().a)
+        else actions.skipQ('skipped')
+      }
+      check(passed(first.id), '80% should pass')
+      openRun('read', '6')
+      check(view === 'run', 'Did not unlock')
+      state = validateBackup(JSON.parse(localStorage.getItem(KEY)))
+      check(merge(state,state).scores.length === 2, 'Duplicate results')
+      for (const [id, model] of Object.entries(C.verbContext)) {
+        const [root, tense] = id.split('-')
+        const forms = tense === 'imperative' ? COMMANDS : PERSONS
+        const stems = forms.map(person => strip(inflect(root, 1, tense, person)))
+        check(stems.some(stem => strip(model.target).startsWith(stem)), 'Wrong tense: ' + id)
+        const question = askCard('m:' + root + ':1:' + tense + ':context#W')
+        check(question.a === model.target && question.ask.includes('…'), 'Verb in context: ' + id)
+      }
+      for (const t of C.texts.filter(t => t.term)) {
+        const question = readingSteps(t, 0).find(s => s.q?.c.endsWith(':register')).q
+        check(strip(question.a) !== strip(question.opts[0]), 'Ambiguous register: ' + t.id)
+      }
+      for (const t of checkpoints) {
+        const pool = checkQuestions(t, 0)
+        check(pool.length === (t.final ? 20 : 10), 'Pool size: ' + t.id)
+        if (t.final) check(new Set(pool.map(s => s.q.k)).size === 4, 'Skill coverage: ' + t.id)
+        check(pool.every(s => s.q.exam && s.q.a && !s.q.guided), 'Exam: ' + t.id)
+        check(checkQuestions(t, 0, true).every(s=>!s.q.exam), 'Review: ' + t.id)
+      }
+      for (const t of C.route.filter(t=>t.level === 'L0')) {
+        state.scores.push({id:uid(),topic:t.id,right:10,total:10,t:Date.now()})
+      }
+      openRun('gram','7')
+      check(view === 'locked' && viewArg === 'L0', 'Skipped final')
+      openRun('checkpoint','L0')
+      actions.step(1)
+      while (current()) { run.heard = true; actions.answer(current().a) }
+      openRun('gram','7')
+      check(view === 'run', 'Final did not unlock')
+      state.set.gates = false
+      openRun('text','pairpolicy')
+      check(view === 'run', 'Optional access')
+      state.set.gates = true
+      openRun('text','pairpolicy')
+      check(view === 'run', 'Lost partial work')
+      state.done['text:n40'] = [1]
+      openRun('text','n40')
+      check(view === 'run', 'Lost previous work')
+      state.sessions = { [localDay()]:1, [localDay(-1)]:1, [localDay(-3)]:1 }
+      check(streak() === 2, 'Counted a gap')
+      delete state.sessions[localDay()]
+      check(streak() === 1, 'Yesterday was lost')
+      const midnight = new Date()
+      midnight.setHours(0,0,0,0)
+      state.study = {}
+      startStudy(+midnight - 20000)
+      tickStudy(+midnight + 90000)
+      const ms = Object.values(state.study)
+      check(ms.length === 2 && ms[0] === 20000 && ms[1] === 70000, 'Idle or midnight')
+      studyClock = null
+      state = validateBackup(JSON.parse(JSON.stringify(state)))
+      check(Object.values(merge(state,state).study).reduce((a,b)=>a+b,0) === 90000, 'Double-counted time')
+      go('progress')
+      check($('#app').innerText.includes(topicOf.get('text:n40').title), 'Missing topic')
+      go('settings')
+      $('#app [data-k="gates"]').click()
+      check(!state.set.gates && !JSON.parse(localStorage.getItem(KEY)).set.gates, 'Switch not persisted')
+      return true
+    }""")
+    g.evaluate("state = fresh(); state.set.gates = false; save(); go('home')")
     for width in (390, 1280):
         g.set_viewport_size({"width": width, "height": 800})
         assert g.evaluate("""() => {
@@ -51,13 +147,13 @@ with sync_playwright() as p:
           actions.closeSheet()
           actions.lookup('سلام')
           actions.askAbout('سلام')
-          return ids.size === 12 && view === 'tutor' && !modal.open
+          return ids.size === 13 && view === 'tutor' && !modal.open
         }""")
     g.set_viewport_size({"width": 390, "height": 800})
     g.evaluate("go('home')")
     for kind in ('place', 'exam'):
         snapshot = g.evaluate("""kind => {
-          state = fresh()
+          state = fresh(); state.set.gates = false
           state.done['speak:1.1'] = [1]
           state.done['speak:2.1'] = [1]
           for (const g of C.gram) state.done['gram:' + g.id] = [1]
@@ -81,11 +177,11 @@ with sync_playwright() as p:
           return JSON.parse(JSON.stringify([state.quizzes[kind], current(), $('#qbox').innerText]))
         }""", kind)
         assert snapshot == resumed, [(a, b) for a, b in zip(snapshot, resumed) if a != b]
-    g.evaluate("state = fresh(); save(); go('home')")
+    g.evaluate("state = fresh(); state.set.gates = false; save(); go('home')")
     # Resume the previous release's numeric positions and check review prompts in isolation.
     assert g.evaluate("""() => {
       const check = (ok, label) => { if (!ok) throw Error(label) }
-      state = fresh()
+      state = fresh(); state.set.gates = false
       check(plan().every(x => x.kind === 'read'), 'Skipped sound foundations')
       for (const [kind, id, index, concept] of [
         ['read', '1', 2, 'w0:0'], ['gram', '1', 1, 'g:1:0']
@@ -135,9 +231,9 @@ with sync_playwright() as p:
     for width, theme in [(360, 'dark'), (1280, 'light')]:
         g.set_viewport_size({"width": width, "height": 800})
         assert g.evaluate("""theme => {
-          state = fresh()
+          state = fresh(); state.set.gates = false
           state.set.dark = theme === 'dark'
-          for (const [kind, id] of [['read','1'], ['speak','1.1'], ['gram','10'], ['listen','3c055'], ['syntax','form8'], ['sense','hear'], ['exchange','tea'], ['duet','windows']]) {
+          for (const [kind, id] of [['read','1'], ['speak','1.1'], ['gram','10'], ['listen','3c055'], ['syntax','form8'], ['sense','hear'], ['exchange','tea'], ['duet','windows'], ['text','n175'], ['text','f213'], ['text','pairspace']]) {
             openRun(kind, id, 0)
             if (document.documentElement.dataset.theme !== theme || document.documentElement.scrollWidth > innerWidth + 1)
               throw Error('Theme or width: ' + kind)
@@ -147,7 +243,7 @@ with sync_playwright() as p:
     g.set_viewport_size({"width": 390, "height": 800})
     # Observe the scheduled notes at the actual answer, skip and completion entry points.
     assert g.evaluate("""() => {
-      state = fresh()
+      state = fresh(); state.set.gates = false
       openRun('gram', '1')
       const expect = event => {
         const tones = Array.from(playingChimes, t => t.frequency.value)
@@ -175,7 +271,7 @@ with sync_playwright() as p:
       expect('finish')
       return true
     }""")
-    g.evaluate("state = fresh(); save(); go('home')")
+    g.evaluate("state = fresh(); state.set.gates = false; save(); go('home')")
     # Solve every step of every unit through the page's own controls.
     r = g.evaluate("""async () => {
       const wide = [], bad = [], count = {}, texts = []
@@ -234,7 +330,7 @@ with sync_playwright() as p:
     assert sum(r["count"].values()) == g.evaluate("C.dlg.length + C.listen.length + C.read.length + C.suras.length + C.gram.length + C.lex.length + C.texts.length + UNIT.verb.ids().length + C.research.length + C.syntax.length + C.senses.length + C.exchanges.length + C.duets.length")
     print("units finished:", r["count"]); print("problems:", r["bad"][:20], "overflow:", r["wide"][:10])
     assert not r["wide"] and not r["bad"], r
-    pages = ["home", "path", "practice", "me", "gram", "heard", "errors", "journal", "lab/context", "lab/context/justice", "lab/voices", "lab/voices/values", "lab/bridge", "lab/sand", "baghdad", "role/2.1", "shadow/2.1", "quran/1", "quran/2:255", "lab/root", "lab/root/علم", "lab/ety", "lab/ety/صرط", "lab/verb/كتب", "lab/verb/قول", "lab/sound", "lab/traps", "library", "library/text/hikma1", "library/sahifa/19", "tutor", "progress", "settings"]
+    pages = ["home", "path", "practice", "me", "gram", "heard", "errors", "journal", "lab/context", "lab/context/justice", "lab/voices", "lab/voices/values", "lab/bridge", "lab/sand", "baghdad", "role/2.1", "shadow/2.1", "quran/1", "quran/2:255", "lab/root", "lab/root/علم", "lab/ety", "lab/ety/صرط", "lab/verb/كتب", "lab/verb/قول", "lab/sound", "lab/traps", "library", "library/text/hikma1", "library/text/n10", "library/text/pairpolicy", "library/text/f1230", "library/sahifa/19", "tutor", "progress", "settings"]
     page_failures = []
     for x in pages:
         v, _, a = x.partition("/"); n = len(errs)
@@ -244,7 +340,7 @@ with sync_playwright() as p:
     print("exam flows:", g.evaluate("""() => ['place', 'exam', 'repair', 'transfer'].map(k => { openRun(k, k === 'repair' ? 'all' : 'now', 0); let n = 0; while (run && n++ < 60) { const q = run.steps[run.i].q; if (q) { run.heard = true; const s = run, i = run.i; actions.answer(q.a); if (run === s && run.i !== i) continue } if (run.i === run.steps.length - 1 && k === 'exam' && !state.exams.length) return 'no exam saved'; actions.step(1) } return k + ':' + n })"""))
     assert g.evaluate("""() => {
       const old = state
-      state = fresh()
+      state = fresh(); state.set.gates = false
       const check = (condition, msg) => { if (!condition) throw Error(msg) }
       openRun('gram','1')
       const firstQuestionIndex = run.steps.findIndex(step => step.q)
@@ -317,7 +413,7 @@ with sync_playwright() as p:
       const grammar = C.gram.find(g => g.id === '17')
       const ending = askGram(grammar, grammar.q.findIndex(q => q.t === 'ending'))
       check(!correct(ending, ending.opts[0]) && correct(ending, ending.a), 'Ignored case ending')
-      state = fresh()
+      state = fresh(); state.set.gates = false
       state.done['speak:1.1'] = [Date.now()]
       check(!recallTurns().length, 'Same-day recall')
       state.done['speak:1.1'] = [Date.now() - 2 * DAY]
@@ -408,7 +504,8 @@ with sync_playwright() as p:
     print("merge idempotent:", g.evaluate("(() => { const b = JSON.parse(JSON.stringify(state)), m = merge(state, b); return m.log.length === state.log.length && Object.keys(m.cards).length === Object.keys(state.cards).length })()"))
     assert g.evaluate("Object.keys(state.cards).every(k => !!askCard(k))")
     assert cards == g.evaluate("Object.keys(state.cards).length")
-    g.evaluate("""() => { localStorage.clear(); localStorage.setItem('lisan.v1', JSON.stringify({started: 5, done: [0,1], events: [{id:'a', time: 9, concept:'سلام', skill:'تولید', status:'مستقل', answer:'سَلام', given:'سلام'}], items: [{id:'n', kind:'card', title:'بيت', text:'خانه'}]})) }""")
+    # Leave timed study before replacing the entire storage with a legacy installation.
+    g.evaluate("""() => { go('home'); localStorage.clear(); localStorage.setItem('lisan.v1', JSON.stringify({started: 5, done: [0,1], events: [{id:'a', time: 9, concept:'سلام', skill:'تولید', status:'مستقل', answer:'سَلام', given:'سلام'}], items: [{id:'n', kind:'card', title:'بيت', text:'خانه'}]})) }""")
     g.reload(); g.wait_for_selector("#nav button"); print("v1 import:", g.evaluate("[state.log.length, state.items.length, state.v1.done.length]"))
     assert g.evaluate("""() => {
       const legacy = validateBackup({version:1,events:[],done:[0],items:[

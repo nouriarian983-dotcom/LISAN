@@ -40,8 +40,8 @@ const STATUS = {
   flawed: 'اشکال سؤال', skipped: 'شواهد ناکافی', self: 'خودسنجی'
 }
 const fresh = () => ({
-  version: 2, created: Date.now(), log: [], cards: {}, done: {}, skip: {}, exams: [], pos: {}, attempts: {}, quizzes: {}, practice: {}, items: [], sessions: {},
-  set: { min: { speak: 20, quran: 15, form: 15, review: 10 }, font: 17, effects: true, dark: null, translit: false, busy: false, arabic: false, memorize: false, reminder: '', rate: 1 },
+  version: 2, created: Date.now(), log: [], cards: {}, done: {}, skip: {}, exams: [], scores: [], study: {}, pos: {}, attempts: {}, quizzes: {}, practice: {}, items: [], sessions: {},
+  set: { min: { speak: 20, quran: 15, form: 15, review: 10 }, font: 17, gates: true, effects: true, dark: null, translit: false, busy: false, arabic: false, memorize: false, reminder: '', rate: 1 },
   ai: { url: '', model: '' }
 })
 let state = fresh()

@@ -1,5 +1,6 @@
 @font-face { font-family: Vaz; src: url(vendor/vaz.woff2) }
 @font-face { font-family: Amiri; src: url(vendor/amiri.woff2) }
+@font-face { font-family: Naskh; src: url(vendor/naskh.woff2) format("woff2"); font-weight: 400 700 }
 :root { --bg: #f2f6f7; --card: #fff; --ink: #17303a; --dim: #5d727b; --line: #d5e0e3; --main: #0a7286; --deep: #075566; --on: #fff; --gold: #e2960c; --bad: #b93c2b; --mark: #ffe08a }
 :root[data-theme=dark] { --bg: #0f1b20; --card: #18282f; --ink: #e6eff1; --dim: #94aab2; --line: #2b414a; --main: #4dbfd2; --deep: #2b8ea0; --on: #06252c; --gold: #f2b544; --bad: #ff9684; --mark: #6b530f }
 @media (prefers-color-scheme: dark) { :root[data-theme=''] { --bg: #0f1b20; --card: #18282f; --ink: #e6eff1; --dim: #94aab2; --line: #2b414a; --main: #4dbfd2; --deep: #2b8ea0; --on: #06252c; --gold: #f2b544; --bad: #ff9684; --mark: #6b530f } }
@@ -22,8 +23,8 @@ nav button { flex: 1; max-width: 9rem; border: 0; background: none; display: gri
 .hero { border-top: 5px solid var(--main) } summary { cursor: pointer }
 .item { display: flex; gap: .7rem; align-items: center; background: var(--card); border: 1px solid var(--line); border-inline-start: 5px solid var(--c, var(--main)); border-radius: 12px; padding: .6rem .9rem; margin: .5rem 0 } .item b, .item small { display: block }
 .list { display: block; width: 100%; text-align: start; margin: .3rem 0 } .chip { min-height: 2rem; padding: .1rem .7rem; font-size: .85rem; margin: .15rem } .chip.on { border-color: var(--main); border-width: 2px }
-.ar { font-family: Amiri, serif; font-size: 1.6rem; line-height: 2.1; direction: rtl } .q { font-size: 1.9rem; line-height: 2.5 } .center { text-align: center } .small-ar { font-size: 1.2rem }
-.ask .ar, .answer .ar { font-size: 2.1rem } .list .ar { font-size: 1.15rem; line-height: 1.6 } input.ar, textarea.ar { font-size: 1.3rem; line-height: 1.7 }
+.ar { font-family: Naskh, Amiri, serif; font-size: 1.65rem; line-height: 2.25; font-synthesis: none; word-spacing: .07em; direction: rtl } .q { font-family: Amiri, Naskh, serif; font-size: 1.9rem; line-height: 2.5 } .center { text-align: center } .small-ar { font-size: 1.4rem }
+.ask .ar, .answer .ar { font-size: 2.1rem } .list .ar { font-size: 1.4rem; line-height: 2.2 } input.ar, textarea.ar { font-size: 1.45rem; line-height: 2.2 }
 .line { border-bottom: 1px solid var(--line); padding: .6rem 0 } .line > .ar { display: block } .line.me { border-inline-start: 4px solid var(--main); padding-inline-start: .7rem }
 .tr { display: block } .note { background: color-mix(in srgb, var(--main) 9%, var(--card)); border-radius: 12px; padding: .7rem 1rem; margin: .6rem 0 } .bad { background: color-mix(in srgb, var(--bad) 12%, var(--card)) } .warn { color: var(--bad) }
 .opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem; margin: 1rem 0 } .opt { padding: .7rem } .slots { min-height: 3.6rem; border-bottom: 2px dashed var(--line) }
@@ -45,7 +46,7 @@ table { width: 100%; border-collapse: collapse; margin: .6rem 0; display: block;
 @media (prefers-reduced-motion: no-preference) { .step { animation: in .18s } @keyframes in { from { opacity: 0 } } }
 .ic { width: 1.6rem; height: 1.6rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-.primary { border-bottom: 4px solid var(--deep); font-weight: bold } .primary:active { border-bottom-width: 1px; translate: 0 3px } .opt { border-width: 2px; border-bottom-width: 4px; font-size: 1.05rem } .opt.ar { font-size: 1.5rem; line-height: 1.8 } .opt:hover:not(:disabled) { border-color: var(--main) }
+.primary { border-bottom: 4px solid var(--deep); font-weight: bold } .primary:active { border-bottom-width: 1px; translate: 0 3px } .opt { border-width: 2px; border-bottom-width: 4px; font-size: 1.05rem } .opt.ar { font-size: 1.6rem; line-height: 2.2 } .opt:hover:not(:disabled) { border-color: var(--main) }
 .stats { display: flex; gap: .6rem; justify-content: space-around; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: .7rem; margin: .4rem 0 1rem; text-align: center } .stats b { display: block; font-size: 1.35rem; line-height: 1.5 } .stats small { display: block; line-height: 1.5 } .goal { display: flex; gap: .7rem; align-items: center; text-align: start }
 .ring { width: 3.2rem; height: 3.2rem; border-radius: 50%; background: radial-gradient(closest-side, var(--card) 72%, transparent 74%), conic-gradient(var(--gold) var(--p), var(--line) 0) }
 .hero { border-top-width: 1px } .lead { background: var(--deep); border: 0; color: #fff; border-radius: 22px; padding: 1.3rem } :root[data-theme=dark] .lead { background: #0b4a58 } .lead small { color: #cfe8ec } .lead h2 { font-size: 1.5rem; margin: .2rem 0 } .lead .primary { background: var(--gold); border-color: #a86c02; color: #2b1c00 } .lead .quiet { color: #fff; text-decoration: underline }
@@ -57,7 +58,7 @@ table { width: 100%; border-collapse: collapse; margin: .6rem 0; display: block;
 .finish { text-align: center; padding: 2rem 1rem } .medal { display: grid; place-items: center; margin: auto; width: 5rem; height: 5rem; border-radius: 50%; background: var(--gold); color: #2b1c00; font-size: 2.4rem }
 .timer { height: .6rem; border-radius: 9px; background: var(--line); overflow: hidden; margin: .8rem 0 } .timer i { display: block; height: 100%; background: var(--gold); animation: drain linear forwards } @keyframes drain { from { width: 100% } to { width: 0 } }
 .quad { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem } .quad > div { background: var(--bg); border-radius: 12px; padding: .4rem .8rem } .sandbox { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .6rem } .sandbox select { width: 100% }
-.tablewrap td { font-family: Amiri, Vaz, serif; font-size: 1.25rem; line-height: 1.8 } .step { border-radius: 22px; padding: 1.2rem } progress { height: .8rem; border-radius: 9px }
+.tablewrap td { font-family: Naskh, Amiri, Vaz, serif; font-size: 1.45rem; line-height: 2.25 } .step { border-radius: 22px; padding: 1.2rem } progress { height: .8rem; border-radius: 9px }
 @media (min-width: 900px) { nav { inset: 0 0 0 auto; width: 6.5rem; flex-direction: column; justify-content: flex-start; gap: .4rem; border-top: 0; border-inline-end: 1px solid var(--line); padding-top: 1.5rem } nav button { flex: none } body:not(.running) main { padding-inline-start: 7.5rem; max-width: 960px } #toast { bottom: 1rem } }
 .tablewrap td:first-child { font: inherit } .glyph { display: grid; place-items: center; font: bold 1.5rem/1 Vaz }
 progress { appearance: none; border: 0; background: var(--line); overflow: hidden } progress::-webkit-progress-bar { background: var(--line) } progress::-webkit-progress-value { background: var(--main); border-radius: 9px } progress::-moz-progress-bar { background: var(--main) }
@@ -175,3 +176,9 @@ body[data-lesson=exchange], body[data-lesson=duet], body[data-lesson=speak], bod
 .contrasts > * { min-width: 0; margin-block: .5rem }
 .sense-choice { width: 100%; border-color: var(--main) }
 details.line > summary .ar { font-size: 1.45rem; margin-block: .6rem }
+
+.marked-ar { font: 500 1.25em/2.15 Naskh, Amiri, serif; font-synthesis: none }
+.ar mark, .ar b, .ar strong { font-family: inherit; line-height: inherit }
+.ar, .marked-ar { letter-spacing: normal; overflow-wrap: anywhere }
+.check-panel { grid-column: 1/-1; justify-self: stretch; padding: .8rem; border: 1px solid var(--line); border-inline-start: 4px solid var(--stage); border-radius: 1rem; background: var(--card) }
+.check-panel .row { margin-top: .5rem }

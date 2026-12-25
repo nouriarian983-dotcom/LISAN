@@ -17,6 +17,8 @@ const distract = (answer, pool, n, seed) => mix([...new Set(pool)].filter(x => x
 
 function openRun(kind, id, step) {
   const key = kind + ':' + id
+  const blocked = prerequisite(key, kind, id)
+  if (blocked) return go('locked', blocked.id)
   // Only course units use numeric positions. Exams resume from their answer list.
   const course = !!UNIT[kind].track
   const prior = course && step == null && state.attempts[key]
@@ -34,7 +36,7 @@ function openRun(kind, id, step) {
     run.missed = !!prior?.errors?.[i]
     state.pos[key] = i
   }
-  if (kind === 'place' || kind === 'exam') startQuiz()
+  if (kind === 'place' || kind === 'exam' || kind === 'checkpoint') startQuiz()
   if (course || run.draft) save()
   go('run')
 }
@@ -82,7 +84,7 @@ function finishRun() {
   const missing = run.steps.findIndex((s, i) => s.q && !results[i])
   const incomplete = course && missing >= 0
   const flagged = Object.keys(run.course ? state.attempts[key].flagged || {} : {}).length
-  if (run.draft) delete state.quizzes[kind]
+  if (run.draft) delete state.quizzes[run.quizKey]
   if (incomplete) state.pos[key] = missing
   else {
     delete state.pos[key]
@@ -91,10 +93,11 @@ function finishRun() {
       (state.done[key] ||= []).push(Date.now())
       delete state.skip[key]
     }
-    if (kind === 'review' && mine.length) state.practice[today()] = (state.practice[today()] || 0) + Math.ceil(Object.keys(results).length / 2)
+    if (['review', 'recap', 'checkpoint'].includes(kind) && mine.length) state.practice[today()] = (state.practice[today()] || 0) + Math.ceil(Object.keys(results).length / 2)
   }
   save()
-  const next = incomplete ? { kind, id } : nextActivity()
+  const next = incomplete ? { kind, id } : kind === 'recap' ? { kind: 'checkpoint', id } :
+    kind === 'checkpoint' && !passed(id) ? { kind: 'recap', id } : nextActivity()
   const solo = Object.values(results).filter(x => x === 'solo').length
   run = null
   if (course && !incomplete) feedbackSound('finish')
@@ -181,11 +184,16 @@ actions.skipQ = s => {
 /* ---------- what to do next: U(a) = (gain + forgetting + goal + information − repetition) / minutes ---------- */
 function candidates() {
   const out = []
+  const pending = state.set.gates && nextCheck()
   for (const [kind, u] of Object.entries(UNIT)) {
     if (!u.track || (u.ready && !u.ready())) continue
     if (!readyForTrack(kind)) continue
-    const ids = u.ids(), next = ids.find(id => !did(kind + ':' + id) && (!u.available || u.available(id) || state.pos[kind + ':' + id]))
-    if (next) out.push({ kind, id: next, track: u.track, min: u.min, fresh: true, resume: state.pos[kind + ':' + next] > 0 })
+    const ids = u.ids()
+    const next = ids.find(id => {
+      const key = kind + ':' + id
+      return !did(key) && (state.attempts[key] || (!blockAfter(topicOf.get(key), pending) && (!u.available || u.available(id))))
+    })
+    if (next && !pending) out.push({ kind, id: next, track: u.track, min: u.min, fresh: true, resume: state.pos[kind + ':' + next] > 0 })
     // A finished unit is offered again only when enough of its items are fading.
     for (const id of ids) {
       const t = state.done[kind + ':' + id]
@@ -223,6 +231,20 @@ function plan() {
     const minutes = Math.ceil(count / 2)
     out.push({ kind: 'review', id: String(count), track: 'review', min: minutes, why: fa(count) + ' تمرین نزدیک به فراموشی' })
     remaining -= minutes
+  }
+  const pending = state.set.gates && nextCheck()
+  if (pending && remaining > 0) {
+    const key = 'checkpoint:' + pending.id
+    const unit = pending.units.find(u => !did(u.join(':')))
+    const dueCheck = pending.final || !unit || state.quizzes[key]
+    const [kind, id] = dueCheck ? ['checkpoint', pending.id] : unit
+    const track = dueCheck ? 'review' : UNIT[kind].track
+    const minutes = dueCheck ? (pending.final ? 10 : 5) : UNIT[kind].min
+    if (min[track] && minutes <= remaining && (dueCheck || used[track] < min[track] || (kind === 'read' && !foundationReady()))) {
+      out.push({ kind, id, track, min: minutes, resume: !!(state.quizzes[key] || state.attempts[kind + ':' + id]),
+        why: dueCheck ? 'برای باز شدن مسیر ۸۰٪ بگیر' : pending.title })
+      remaining -= minutes
+    }
   }
   // Rank once per candidate. Repeated sorting should not rescan the full history.
   const all = candidates().map(a => ({ ...a, score: utility(a) })).sort((a, b) => b.score - a.score)

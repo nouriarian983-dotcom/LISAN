@@ -125,10 +125,16 @@ const UNIT = {
   },
   text: {
     track: 'form', min: 5, owns: c => /^t:/.test(c),
-    ids: () => (did('gram:9') ? C.texts.map(t => t.id) : []),
-    info: id => ({ title: 'متن • ' + C.texts.find(t => t.id === id).title }),
-    steps(id) {
+    ids: () => C.texts.map(t => t.id),
+    available: id => {
       const t = C.texts.find(x => x.id === id)
+      return t.focus ? did('syntax:' + t.focus) : did('gram:9')
+    },
+    info: id => ({ title: 'متن • ' + C.texts.find(t => t.id === id).title }),
+    steps(id, round = 0) {
+      const t = C.texts.find(x => x.id === id)
+      if (t.base) return seminarSteps(t)
+      if (t.focus) return readingSteps(t, round)
       return [{ title: t.title, html: textView(t) }, ...t.lines.slice(0, 2).map((l, i) => ({ title: 'فهم متن', q: { c: 't:' + id + ':' + i, k: 'R', ask: ar(l[0]) + '<p>کدام معنا درست است؟</p>', a: l[1], opts: distract(l[1], C.texts.flatMap(y => y.lines.map(z => z[1])), 2, id + i), why: l[2] } })),
         ...(t.check ? [{ title: 'تحلیل عبارت', q: { c: 't:' + id + ':1', k: 'G', ...t.check, ask: ar(t.lines[0][0]) + '<p>' + esc(t.check.ask) + '</p>' } }] : [])]
     }
@@ -290,7 +296,7 @@ function askCard(id) {
   if (p[0] === 'g') return askGram(C.gram.find(g => g.id === p[1]), +p[2])
   if (p[0] === 'study') return askStudy(C.research.find(x => x.id === p[1]), +p[2])
   if (p[0] === 'r') return askRoot(C.lex.find(x => x.root === p[1]), +p[2])
-  if (p[0] === 't') return UNIT.text.steps(p[1])[+p[2] + 1].q
+  if (p[0] === 't') return UNIT.text.steps(p[1], state.done['text:' + p[1]]?.length || 0).find(step => step.q?.c === c && step.q.k === k)?.q
   if (p[0] === 'i') { const it = state.items.find(x => x.id === c.slice(2)); return it && { c, k, ask: '<p>' + esc(it.text) + '</p>', a: it.title } }
   if (p[0] === 'm') return askVerb(c.slice(2))
   return null
