@@ -98,9 +98,6 @@ function load() {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       state = normalizeProgress(JSON.parse(raw))
-      for (const [key, draft] of Object.entries(state.quizzes)) {
-        if (key.startsWith('checkpoint:')) migrateListeningDraft(checkById.get(key.slice(11)), draft)
-      }
     } else {
       const old = localStorage.getItem('lisan.v1')
       if (old) state = fromV1(JSON.parse(old))

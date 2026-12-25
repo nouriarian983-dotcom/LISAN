@@ -88,10 +88,17 @@ with sync_playwright() as p:
       const shared = 'h:' + reading.clip + ':q'
       check(migrated.log[0].c === shared && migrated.cards[shared + '#L'], 'Reading history lost')
       const retake = checkQuestions(checkById.get('L0'), 1)
-      const draft = { round: 1, questions: retake.map(s => s.q), responses: [{}, {}] }
-      draft.questions[1] = { c: alias, k: 'L', a: 'old question' }
-      migrateListeningDraft(checkById.get('L0'), draft)
-      check(draft.responses.length === 1 && draft.questions[1].c === retake[1].q.c, 'Retake migration')
+      const draft = { round: 1, questions: retake.map(s => s.q),
+        responses: retake.slice(0, 12).map(({q}) => ({ v: q.a, status: 'solo' })) }
+      draft.questions[7] = { c: alias, k: 'L', a: 'old question' }
+      const rebuilt = checkpointSteps(checkById.get('L0'), 1, draft)
+      check(draft.responses.length === 11 && draft.responses[7].v === retake[8].q.a &&
+        rebuilt[7].q.c === retake[8].q.c && rebuilt[11].q.c === retake[7].q.c, 'Retake migration')
+      const partial = fresh()
+      partial.quizzes['checkpoint:L0'] = draft
+      const saved = validateBackup(JSON.parse(JSON.stringify(partial))).quizzes['checkpoint:L0']
+      const resumed = checkpointSteps(checkById.get('L0'), 1, saved)
+      check(resumed.every(({q}, i) => q.c === rebuilt[i].q.c), 'Changed order on resume')
       const prompts = retake.map(({q}) => JSON.stringify([q.audio, q.ask, q.a]))
       check(new Set(prompts).size === 20, 'Repeated question in first retake')
       for (const t of checkpoints) {

@@ -77,17 +77,27 @@ function checkQuestions(t, round, review = false) {
   return mix(selected, seed)
 }
 
-// Older checkpoints could include the same recording under two IDs. Keep the
-// answered prefix up to the first replacement so no answer scores a different item.
-function migrateListeningDraft(topic, draft, pool) {
-  if (!topic || !draft.questions.some(q => listeningConcept(q.c) !== q.c)) return
-  const steps = pool || checkQuestions(topic, draft.round)
-  const changed = draft.questions.findIndex((q, i) => {
-    const current = steps[i]?.q
-    return current?.c !== listeningConcept(q.c) || current.a !== q.a || current.k !== q.k
+// A saved test stores responses as a prefix. Match each answer to at most one
+// current question, then put replacements after the retained answers.
+function checkpointSteps(topic, round, draft) {
+  const steps = checkQuestions(topic, round)
+  if (!draft) return steps
+  const pending = [...steps]
+  const answered = [], responses = []
+  draft.responses.forEach((response, i) => {
+    const saved = draft.questions[i]
+    const concept = listeningConcept(saved.c)
+    const index = pending.findIndex(({ q }) => q.c === concept && q.k === saved.k && q.a === saved.a)
+    if (index < 0) return
+    answered.push(...pending.splice(index, 1))
+    responses.push(response)
   })
-  if (changed >= 0) draft.responses = draft.responses.slice(0, changed)
-  draft.questions = steps.map(({ q }) => ({ c: q.c, k: q.k, a: q.a, index: q.index, turn: q.turn, round: 0 }))
+  const ordered = [...answered, ...pending]
+  if (draft.questions.some(q => listeningConcept(q.c) !== q.c)) {
+    draft.questions = ordered.map(({ q }) => ({ c: q.c, k: q.k, a: q.a, index: q.index, turn: q.turn, round: 0 }))
+    draft.responses = responses
+  }
+  return ordered
 }
 
 UNIT.recap = {
@@ -102,8 +112,9 @@ UNIT.checkpoint = {
   info: id => ({ title: 'آزمون • ' + checkById.get(id).title }),
   steps(id) {
     const t = checkById.get(id)
-    const round = state.quizzes['checkpoint:' + id]?.round ?? state.scores.filter(s => s.topic === id).length
-    const steps = checkQuestions(t, round)
+    const draft = state.quizzes['checkpoint:' + id]
+    const round = draft?.round ?? state.scores.filter(s => s.topic === id).length
+    const steps = checkpointSteps(t, round, draft)
     return [{ title: t.title, round, html: '<p>' + fa(steps.length) + ' سؤال • حد قبولی ۸۰٪، دست‌کم ' +
       fa(Math.ceil(.8 * steps.length)) + ' پاسخ درست.</p><p>برای هر سؤال یک فرصت داری. رد کردن و گزارش اشکال امتیاز ندارند. پاسخ‌ها تا پایان آزمون ذخیره می‌شوند.</p>' },
       ...steps, { title: 'نتیجهٔ آزمون', html: checkpointResult }]
