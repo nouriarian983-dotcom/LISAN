@@ -346,6 +346,14 @@ with sync_playwright() as p:
         form(step).requestSubmit()
         await Promise.resolve()
       }
+      go('goals', 'check-2')
+      form('listen').elements.familiar.checked = true
+      $('[data-do="goalSkip"]').click()
+      await submit('speak', 'answer after familiar clip')
+      const skippedEvents = goalEvents()
+      check(goalEvent(skippedEvents, 'check-2', 'S', 'listen')?.s === 'skipped' &&
+        goalEvent(skippedEvents, 'check-2', 'S', 'speak')?.familiar, 'Lost familiarity when skipping')
+      state = fresh(); save()
       go('goals', 'check-1')
       await submit('listen', 'early')
       check(!goalEvents().size, 'Accepted unheard question')

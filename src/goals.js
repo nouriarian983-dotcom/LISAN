@@ -136,8 +136,8 @@ function goalEntry(id, track, step) {
   return `<form data-do="goalSubmit" data-id="${id}" data-track="${track}" data-step="${step}">
 <label>${label}<textarea name="response" maxlength="4000" rows="3" ${oral ? '' : 'required'}></textarea></label>
 ${assessment ? '<label><input name="familiar" type="checkbox"> این شاهد را قبلاً دیده یا شنیده‌ام، یا از راهنما کمک گرفتم</label>' : ''}
-<button type="submit" class="primary">${oral ? 'بلند انجام دادم، ادامه' : 'ثبت پاسخ'}</button></form>` +
-    btn('این مرحله را انجام ندادم', 'goalSkip', [id, track, step], 'quiet')
+<button type="submit" class="primary">${oral ? 'بلند انجام دادم، ادامه' : 'ثبت پاسخ'}</button>
+${btn('این مرحله را انجام ندادم', 'goalSkip', [id, track, step], 'quiet')}</form>`
 }
 const goalQuote = text => text.split('/').map(line => '<p>' + ar(line) + '</p>').join('')
 const goalRecord = (id, item, step) => recorder('', 'مسیر چهار خروجی · ' + (id.startsWith('recall-') ? 'بازیابی · ' : '') + item.title + ' · ' +
@@ -306,7 +306,7 @@ actions.goalSubmit = (data, form) => {
   writeGoal(id, track, step, text || 'بلند انجام دادم', data.has('familiar'))
 }
 actions.goalSkip = (id, track, step, button) => {
-  if (button.isConnected) writeGoal(id, track, step, null)
+  if (button.isConnected) writeGoal(id, track, step, null, !!button.form?.elements.familiar?.checked)
 }
 actions.goalRate = (id, track, index, button) => {
   if (button.isConnected && goalRatings[index]) writeGoal(id, track, 'rating', goalRatings[index])
