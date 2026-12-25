@@ -28,6 +28,11 @@ with sync_playwright() as p:
       check(view === 'locked', 'Skipped first exam')
       openRun('checkpoint', first.id)
       actions.step(1)
+      const other = JSON.parse(localStorage.getItem(KEY))
+      other.study[today() + '|other|practice'] = 15000
+      localStorage.setItem(KEY, JSON.stringify(other))
+      dispatchEvent(new StorageEvent('storage', {key: KEY, newValue: localStorage.getItem(KEY)}))
+      check(run.draft === state.quizzes[run.key] && studyClock.owner === state, 'Detached after storage event')
       run.heard = true
       actions.answer(current().a)
       const second = current().c

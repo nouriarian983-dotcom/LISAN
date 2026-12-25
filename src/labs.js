@@ -575,7 +575,29 @@ const sources = () => `<table><tr><th>بخش</th><th>منبع</th><th>مجوز</
 <details><summary>فهرست ${fa(Object.keys(C.credit).length)} ضبط واژه</summary>${Object.values(C.credit).map(c => `<div>${link(c[3], c[1])} • ${esc(c[0])} • ${esc(c[2])}</div>`).join('')}</details><details><summary>اطلاعیهٔ تنزیل</summary><pre dir="ltr">${esc(QURAN.notice)}</pre></details>`
 
 load()
-addEventListener('storage', e => { if (e.key === KEY && e.newValue) { load(); if (view !== 'run') draw() } })
+addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue) return
+  const previous = state
+  load()
+  if (studyClock?.owner === previous) {
+    for (const [key, ms] of Object.entries(previous.study)) {
+      if (key.split('|')[1] === studyPage) state.study[key] = Math.max(ms, state.study[key] || 0)
+    }
+    studyClock.owner = state
+  }
+  if (view !== 'run') return draw()
+  // load() replaced the objects that the runner writes into. If the same
+  // attempt changed elsewhere, reopen from storage instead of mixing answers.
+  const field = run.draft ? 'quizzes' : 'attempts'
+  const key = run.quizKey || run.key
+  const currentAttempt = state[field][key]
+  if (JSON.stringify(currentAttempt) !== JSON.stringify(previous[field][key])) {
+    go('home')
+    return toast('این تمرین در زبانهٔ دیگری تغییر کرده است. برای ادامه دوباره بازش کن.')
+  }
+  if (run.draft && currentAttempt) run.draft = currentAttempt
+  if (run.course && currentAttempt) run.results = currentAttempt.results
+})
 addEventListener('beforeunload', stopRecording)
 {
   const [v, a] = location.hash.slice(1).split(/\/(.*)/s)
