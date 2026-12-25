@@ -1,0 +1,70 @@
+0|صدا، خط و هجا|read:1 read:2 read:3 read:4 read:5
+0|تمایز شنیداری و ترکیب حروف|read:6 read:7 read:8 read:9 read:10
+0|سلام، وصل و خبر|speak:1.1 read:11 read:12 gram:1 syntax:news text:room read:13
+0|معرفه، جنس و پذیرایی|gram:2 syntax:article text:desk speak:1.2 gram:3 syntax:gender text:tea read:14
+0|چه کسی و مال چه کسی؟|gram:4 syntax:pronoun text:who listen:2c055 gram:5 syntax:suffix text:mine listen:3c078
+0|مکان و نشانی|gram:6 syntax:prep text:keys listen:1n018 gram:23 syntax:ask text:lost listen:2r030
+0|داشتن و قرار|gram:24 syntax:possession text:time speak:2.1 speak:2.2 speak:3.1
+1|خانه و اتاق|gram:7 syntax:chain sense:home listen:1n019 listen:3n019 duet:windows speak:9.2
+1|وصف و رنگ|gram:8 syntax:attach listen:3x001 listen:3x002 listen:3c070 sense:eye sura:1 listen:3h002
+1|عدد و اندازه|gram:25 syntax:count listen:3n015 listen:1n003 listen:3n003 duet:distance sura:112
+1|دیروز و سفر|gram:9 syntax:past listen:1c019 verb:كتب-past sense:travel verb:درس-past speak:3.2 text:msg
+1|نقش اسم در جمله|gram:10 syntax:agreement listen:3c055 duet:languages verb:دخل-past text:hikma1 sura:113
+1|کار و برنامهٔ فردا|speak:4.1 gram:11 syntax:future listen:2c050 verb:كتب-present verb:درس-present sura:114
+1|نفی و محدودهٔ آن|gram:12 syntax:negation text:f213 verb:خرج-past listen:1n004 speak:4.2 text:hikma3
+1|دستور و درخواست|gram:13 syntax:prohibit text:mute verb:كتب-imperative speak:5.1 verb:دخل-imperative exchange:late
+1|فعل و حرکت آخر|gram:26 syntax:five listen:3n012 text:n4 verb:دخل-present verb:خرج-present sura:108
+1|دو نفر و چند نفر|gram:14 syntax:dual sense:human listen:2c071 speak:5.2 text:hikma2 sura:103
+1|جمع و خانواده|gram:27 syntax:broken speak:6.1 listen:3c057 listen:2c057 duet:food text:nawawi1
+1|ترجیح و تعارف|gram:28 syntax:better listen:2c056 listen:1c017 verb:شرب-past duet:tea verb:شرب-present exchange:tea verb:شرب-imperative listen:3c049
+1|نفی عراقی و کار|gram:36 syntax:iraqneg sense:work listen:3c027 speak:6.2 listen:1n013 sura:110
+1|عادت و زمان|gram:37 syntax:iraqtime sense:time listen:2c072 listen:3c072 duet:phone verb:درس-imperative
+1|مسیر سفر|speak:7.1 sense:way speak:9.1 exchange:lane text:f1537 sense:question sura:109
+1|دعوت و خرید|speak:13.2 exchange:bread speak:14.2 exchange:noise verb:خرج-imperative speak:16.2 exchange:game sura:97
+2|عامل و مجهول|gram:29 syntax:passive sense:book root:كتب listen:1n016 speak:7.2 text:f1577
+2|پایهٔ فعل و تعدیه|gram:15 syntax:form1 listen:3c065 verb:ذهب-past syntax:form2 sense:teach root:علم listen:3c033
+2|مشارکت و ورود|syntax:form3 speak:8.1 exchange:study syntax:form4 sense:enter verb:فتح-past listen:2c061
+2|عدالت و دگرگونی|sense:justice listen:2p025 syntax:form5 sense:change verb:علم-past syntax:form6 listen:2c058 verb:ذهب-imperative
+2|شکستن و شنیدن|syntax:form7 listen:3n004 syntax:form8 sense:hear verb:سمع-past sense:meeting listen:1c002
+2|رنگ و درخواست|syntax:form9 listen:3c024 syntax:form10 sense:askhelp listen:2c024 duet:wish text:b1
+2|خواندن و نوشتن|gram:16 syntax:agent root:قرأ listen:3n006 sense:read syntax:derived verb:فهم-past root:قلم
+2|مصدر و کار|gram:30 syntax:infinitive text:n28 verb:علم-imperative listen:3c038 speak:8.2 verb:عمل-past exchange:job
+2|جملهٔ اسمی و زمان|gram:17 syntax:inna listen:3c030 syntax:kana text:f186 verb:كون-past listen:2c066 listen:3c067 duet:ball
+2|فعل معتل و وعده|gram:18 syntax:weak1 listen:3c048 verb:وعد-past verb:وعد-present listen:3c085 verb:فتح-imperative exchange:leave
+2|اجوف و بازار|syntax:weak2 verb:قول-past speak:15.2 verb:بيع-past exchange:review verb:قول-present listen:1n005
+2|ناقص و هدف|syntax:weak3 verb:دعو-past listen:2c082 verb:رمي-past verb:دعو-present listen:2w033 verb:دعو-imperative root:دين
+2|مضاعف و همزه|gram:31 syntax:double listen:3c036 verb:بيع-present syntax:hamza listen:1c010
+2|حال و تمییز|gram:32 syntax:haal listen:3a001 syntax:tam listen:2p031 listen:3n013 verb:رمي-present duet:budget
+2|شدت و علت|gram:33 syntax:absolute listen:3c040 syntax:cause text:f1648 verb:جلس-past listen:2c074 verb:جلس-present listen:3c074 duet:plans
+2|خانواده و اعراب|gram:34 syntax:fiveouns listen:3c060 exchange:family syntax:diptote speak:14.1 listen:3c005
+2|شرط و نتیجه|gram:19 syntax:condition text:net text:f683 listen:3c076 speak:10.2 verb:كون-present listen:3i007
+2|موصول و ارجاع|gram:20 syntax:relative listen:2c054 listen:3c054 duet:cats text:f1548 root:لسن
+2|خطاب و استثنا|gram:35 syntax:except speak:12.1 syntax:call listen:1c021 text:makarim root:رحم
+2|ضمیر عائد در عراقی|gram:38 syntax:iraqlink listen:3c077 listen:2w045 speak:10.1 exchange:village listen:3c075 duet:quiet
+2|دو گونهٔ زبان|gram:39 syntax:register listen:3c041 speak:11.1 speak:15.1 exchange:privacy text:n18 verb:رمي-imperative
+2|حرف جر و منظور|sense:look listen:2c080 sense:desire speak:16.1 sense:turn listen:2w048 sense:trust exchange:deadline
+2|رفت‌وآمد روزمره|root:ذهب verb:ذهب-present listen:1n014 verb:رجع-past root:بيت verb:رجع-imperative verb:رجع-present speak:11.2 text:f1230
+2|کار و گفت‌وگو|verb:عمل-present listen:2c067 verb:سمع-present listen:3c066 verb:علم-present listen:3c059 listen:2c059 duet:fame
+2|درخواست و پاسخ|verb:قول-imperative listen:1c012 verb:بيع-imperative verb:وعد-imperative listen:3c028
+3|تقدیم و دامنه|gram:21 syntax:front listen:3r034 verb:جلس-imperative syntax:scope sense:promise text:privacy listen:3c083
+3|مرز گزارش|sense:forgive listen:1p015 verb:عمل-imperative duet:values text:f261 exchange:verify sense:rumor listen:3r007
+3|تصویر و کنایه|gram:22 syntax:simile listen:3c062 verb:سمع-imperative syntax:metaphor sense:clear syntax:allusion text:f824
+3|گفت‌وگوی سنجیده|gram:40 syntax:speech sense:argue listen:1p006 exchange:interview sense:prove text:f1310
+3|تقابل در نثر|gram:41 syntax:opposition sense:patience root:صبر syntax:parallel text:n8 text:n21
+3|داوری و احتمال|syntax:doubt sense:opinion listen:3c034 sense:estimate text:f323 listen:3c082 duet:future text:f1552
+3|شرط و معیت|syntax:with listen:1c015 syntax:result text:n13 listen:3c044 sense:fear listen:3c031
+3|عدد و نفی فراگیر|syntax:twelve listen:3c069 syntax:genus text:f1657 syntax:substitute listen:1c016 text:kufa
+3|آموزش و هنر|syntax:wonder listen:1p017 exchange:art listen:1p004 verb:فهم-imperative exchange:curriculum text:f505 text:apple1
+3|همدلی و کار|sense:heart listen:1p020 exchange:empathy listen:3c051 duet:jobs exchange:trust listen:3c052 listen:2c052 duet:teachers
+3|آموزش و اولویت|listen:2p034 duet:school root:أرض verb:فتح-present verb:فهم-present
+3|الگوهای ستایش و وصف|root:حمد text:siffin verb:كرم-past root:سرج root:فردوس
+4|جملهٔ تودرتو و ارجاع|syntax:nested text:n12 text:pairtaste text:dua1 sense:report text:f1659 text:pairproof
+4|عمل و عامل|syntax:occupation text:n14 text:dua3 verb:كون-imperative text:f628 text:pairsignal text:dua7 text:f706
+4|علت و نتیجه در دو منبع|syntax:particle text:n10 text:pairtalk text:dua13 text:f343 text:f630 text:pairsuccess
+4|عمل مصدر و انتقال دانش|syntax:source text:b2 text:pairteach sense:authority root:ملك text:dua25
+4|عمل مشتق و تغییر حالت|syntax:bound text:f601 text:pairtimechange sense:guard text:dua35 text:dua45 verb:كرم-present
+4|روایت علمی و ادبی|text:sky1 text:pairold text:dua49 verb:كرم-imperative root:صلو root:صرط root:روح
+5|چندخوانشی و نقد منبع|syntax:reading sense:reading text:f94 text:pairreport research:كتب text:sky2 text:pairspace
+5|مرز سکوت و گفتار|text:n40 text:pairdecision text:b3 text:pairsilence research:سلم text:n175 text:pairfear
+5|معنا، قرینه و دامنهٔ نفی|text:f227 text:pairhidden text:apple2 text:pairlimits research:رحم root:سلم
+5|استدلال و پژوهش مستقل|text:f1639 text:pairpolicy text:f1565 text:pairscience research:علم root:خوش

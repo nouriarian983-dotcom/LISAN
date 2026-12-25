@@ -8,10 +8,29 @@ Iraqi dialogues (text and audio): Defense Language Institute, Iraqi Arabic, 1983
   edited audio from the tapes listed in data/tapes.json. Cut points are approximate.
 Iraqi free speech (audio/o_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab, https://huggingface.co/datasets/facebook/omnilingual-asr-corpus, CC BY 4.0.
   Changes: 96 clips selected, loudness normalised, converted to MP3; transcripts respelled and cleaned of fillers. Speakers' city is not given by the source.
-Syllables (audio/cv*.mp3): Arabic Speech Corpus, Nawar Halabi, https://en.arabicspeechcorpus.com/
+Syllables and reading phrases (audio/cv*.mp3 and audio/phrase_*.mp3): Arabic Speech Corpus, Nawar Halabi, https://en.arabicspeechcorpus.com/
   CC BY 4.0 is stated on the publisher's download page, https://creativecommons.org/licenses/by/4.0/
   The README inside the ZIP separately mentions commercial restrictions. Check with the owner before commercial use.
   Cut from connected speech using phone labels, faded, level adjusted and encoded. Original utterance and seconds in data/syllables.json.
+  Phrase excerpts, seconds in original single-speaker recordings, encoded to MP3:
+  phrase_man ARA NORM 0495 (4.00–7.12), phrase_min ARA NORM 0507 (4.26–5.65).
+Modern Standard Arabic readings (audio/fl*.mp3): Google FLEURS, ar_eg, CC BY 4.0
+  https://huggingface.co/datasets/google/fleurs, https://creativecommons.org/licenses/by/4.0/
+  Conneau et al. (2022), FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech.
+  25 sentences and 45 readings, loudness adjusted, resampled and encoded to MP3.
+  Original file names, split, sentence IDs and transcripts in data/fleurs.json. Persian translations by LISAN.
+Nahj al-Balagha, selected sayings (Subhi Salih numbering), Persian translation by Mohammad Dashti.
+  https://nahjolbalaqa.app/hikma/ (4, 8, 10, 12, 13, 14, 18, 21, 28, 40, 57, 81, 172, 175).
+  Excerpts with orthography and punctuation edits. Individual links in each lesson.
+Bihar al-Anwar, selections with Persian translations from the Shia Hadith Library:
+  https://hadithlib.com/hadithtxts/view/1100627 (vol. 1, p. 196)
+  https://hadithlib.com/hadithtxts/view/25013919 (Ma'ani al-Akhbar, also in vol. 2, p. 30)
+  https://hadithlib.com/hadithtxts/view/27018022 (via Mizan al-Hikma).
+  Spacing and vocalization normalized. Modern paraphrases in lessons are written by LISAN.
+Hindawi Foundation, short excerpts with educational Persian translations by LISAN:
+  https://www.hindawi.org/books/13693730/21/ (ستيف جوبز والقصة المدهشة لمؤسس أبل)
+  https://www.hindawi.org/books/39396273/10/ (نهاية كل شيء)
+  No open redistribution licence verified for the above book or Persian translation excerpts.
 Word recordings: Lingua Libre / Wikimedia Commons. Speaker, licence and link of every file are in data/audio.json ("credit").
 Sahifa and sermons: Arabic Wikisource, CC BY-SA.
 Offline Al-Fatiha (audio/verse1.mp3 through verse7.mp3): Atcovi, CC0, via Wikimedia Commons.
@@ -404,3 +423,122 @@ SOFTWARE.
       of your accepting any such warranty or additional liability.
 
    END OF TERMS AND CONDITIONS
+
+Noto Naskh Arabic (Fontsource, Arabic variable subset)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://openfontlicense.org
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+Four-outcome curriculum source notes
+  Assessment audio (audio/goal_*.mp3): Meta Omnilingual ASR Corpus, acm_Arab,
+  https://huggingface.co/datasets/facebook/omnilingual-asr-corpus, CC BY 4.0.
+  Original segment s01 for each speaker/prompt: spk01/c011, spk01/n002,
+  spk01/n015, spk01/r014, spk02/c065, spk02/c070, spk03/c046, spk03/c063, spk03/c084.
+  Resampled and encoded to MP3. Educational excerpt transcripts by LISAN.
+  Nahj al-Balagha Arabic text: sayings 2, 9, 15, 19, 23, 38, 80, 81
+  (https://nahjolbalaqa.app/hikma/), letters 31 and 53
+  (https://albalagha.org/ar/risala/31/ and https://albalagha.org/ar/risala/53/).
+  Sermon 28 before al-Radi's commentary (https://albalagha.org/ar/khutba/28/).
+  Selections from the premodern Arabic text, with punctuation and vocalization
+  edited. Modern translations and editorial commentary from these sites were
+  not reproduced. The source websites' editorial licensing was not verified.
+  Sahifa 20 excerpts follow the Arabic Wikisource edition listed above.
+  Companion historical references: Al-Nawawi's Forty Hadith, no. 1;
+  Jami al-Tirmidhi, no. 2859 (https://yahaqq.com/ar/hadith/tirmidhi/2859);
+  Arthur Jeffery, The Foreign Vocabulary of the Qur'an (1938), pp. 195–196.
+  Further readings and references: Al-Kafi, Kitab Fadl al-Ilm, Bab Sifat
+  al-Ilm, no. 1 (https://www.elyaseen.net/Kafis/Details/69), Bihar al-Anwar
+  1:211 (https://lib.eshia.ir/11008/1/211), Ibn al-Jawzi, Zad al-Masir
+  3:192 on Q 21:47, al-Tabataba'i, al-Mizan 1:19. Educational quotations,
+  redistribution rights for modern editions not independently verified.
+  Ibn Faris, Maqayis al-Lugha, ed. Abd al-Salam Harun, 5:159, 3:91, 2:498, 4:110.

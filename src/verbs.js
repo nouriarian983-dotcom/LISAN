@@ -91,6 +91,15 @@ function inflect(r, form, tense, person) {
 }
 function askVerb(id) {
   const [r, form, tense, p] = id.split(':')
+  if (p === 'context') {
+    const model = C.verbContext[r + '-' + tense]
+    return {
+      c: 'm:' + id, k: 'W', a: model.target, why: model.why, after: ar(model.standard),
+      ask: '<small>عراقی</small>' + ar(model.iraqi) + '<p>' + esc(model.meaning) + '</p>' +
+        '<p>فعل فصیح را با ضمیرهای متصلش بنویس. حرکت لازم نیست.</p>' +
+        ar(model.standard.replace(model.target, '…')) + '<small>' + TENSE[tense] + ' • ' + ar(rootLetters(r)) + '</small>'
+    }
+  }
   const f = person => inflect(r, +form, tense, person)
   const why = WEAK[r]?.rule || {
     past: 'در ماضی این فعل به شناسهٔ پایانی دقت کن.',
@@ -103,7 +112,7 @@ function askVerb(id) {
 UNIT.verb = {
   track: 'form', min: 5, owns: c => /^m:/.test(c),
   ids: () => {
-    const roots = VERBS.slice(0, 4).map(v => v[0])
+    const roots = VERBS.map(v => v[0])
     if (did('gram:18')) roots.push(...Object.keys(WEAK))
     return [['past', 9], ['present', 11], ['imperative', 13]].filter(([, id]) => did('gram:' + id))
       .flatMap(([tense]) => roots.map(r => r + '-' + tense))
@@ -111,7 +120,17 @@ UNIT.verb = {
   info: id => { const [r, t] = id.split('-'); return { title: 'صرف ' + TENSE[t] + ' • ' + verbMeaning(r) } },
   steps(id, round = 0) {
     const [r, t] = id.split('-'), P = t === 'imperative' ? COMMANDS : PERSONS
-    return [{ title: UNIT.verb.info(id).title, html: conjTable(r, 1, [t]) }, ...mix(P, id + round).slice(0, 5).map(p => ({ title: 'کدام شکل؟', q: askVerb(r + ':1:' + t + ':' + p) }))]
+    const context = C.verbContext[id]
+    const model = '<div class="model"><small>کاربرد در جمله • فصیح</small>' +
+      ar(context.standard, 'focus-word') + '<small>عراقی</small>' + ar(context.iraqi, 'focus-word') +
+      '<p>' + esc(context.meaning) + '</p><small>' + esc(context.why) + '</small></div>'
+    return [
+      { title: UNIT.verb.info(id).title, html: model + conjTable(r, 1, [t]) },
+      ...mix(P, id + round).slice(0, 5).map(p => ({ title: 'کدام شکل؟', q: askVerb(r + ':1:' + t + ':' + p) })),
+      { title: 'از گفتار به جملهٔ فصیح', practiceOnly: true, q: askVerb(r + ':1:' + t + ':context') },
+      production({ title: UNIT.verb.info(id).title, task: 'با این ریشه یک جملهٔ تازه در ' + TENSE[t] +
+        ' بساز. پیام آن را برای یک دوست عراقی هم بگو.' }, '<details><summary>مقایسه با نمونه</summary>' + model + '</details>')
+    ]
   }
 }
 function conjTable(r, form, tenses = ['past', 'present', 'imperative']) {

@@ -198,29 +198,6 @@ function seriesCatalog(kind) {
     group.rows.map(item => unitRow(kind, item.id, item.level)).join('') + '</details>'
 }
 
-// Keep the first reading sequence intact. Place related lessons next to their anchor
-// when it is in this level, and collect cross-level extensions at the end.
-function extendStage([level, label, units]) {
-  const expanded = []
-  const pending = []
-  for (const [kind, group] of Object.entries(series)) {
-    for (const item of group.rows.filter(x => x.level === level)) {
-      const anchor = item.focus ? 'syntax:' + item.focus : item.dialogue ? 'speak:' + item.dialogue :
-        item.clips ? 'listen:' + item.clips[0] : 'gram:' + item.parent
-      pending.push({ anchor, unit: [kind, item.id] })
-    }
-  }
-  function add(unit) {
-    expanded.push(unit)
-    for (const entry of pending) {
-      if (entry.anchor === unit.join(':')) add(entry.unit)
-    }
-  }
-  units.forEach(add)
-  for (const { unit } of pending) if (!expanded.includes(unit)) add(unit)
-  return [level, label, expanded]
-}
-
 function evidence(item) {
   const roots = senseRoots(item).map(r => btn('خانوادهٔ ' + esc(r), 'go', ['lab', 'root/' + r], 'chip'))
   return '<small>پیکرهٔ عربی قرآن • برای دیدن ترجمه و تحلیل صرفی هر شاهد را باز کن.</small>' +
@@ -262,4 +239,103 @@ function voiceLab(id) {
     '</div><details class="card"><summary>سنجش برداشت من</summary><p>' + esc(item.note) + '</p></details>' +
     card('بازگویی', '<p>' + esc(item.task) + '</p>' + recorder('', item.title) +
       btn('تمرین شنیدن', 'open', ['duet', item.id], 'primary')) + linkedLessons('duet:' + item.id)
+}
+
+for (const [id, context] of Object.entries(C.verbContext)) {
+  const [root, tense] = id.split('-')
+  const key = 'verb:' + id
+  connectLessons(key, 'text:' + context.reading)
+  connectLessons(key, 'syntax:' + { past: 'past', present: 'future', imperative: 'prohibit' }[tense])
+  if (C.lex.some(x => x.root === root)) connectLessons(key, 'root:' + root)
+}
+for (const t of C.texts.filter(t => t.focus)) {
+  if (t.base) connectLessons('text:' + t.id, 'text:' + t.base)
+  connectLessons('text:' + t.id, 'syntax:' + t.focus)
+  connectLessons('text:' + t.id, 'listen:' + t.clip)
+  for (const sense of C.senses.filter(x => x.focus === t.focus)) connectLessons('text:' + t.id, 'sense:' + sense.id)
+}
+
+function readingSteps(t, round) {
+  const [quote, translation, explanation] = t.lines[0]
+  const clip = listeningItem(t.clip)
+  const prefix = 't:' + t.id + ':'
+  const voice = t.takes?.[round % t.takes.length]
+  const listen = t.takes?.map((id, i) => '<div class="row">' + say(id, 'خوانش ' + fa(i + 1)) + '</div>').join('') || ''
+  const preview = [...t.preview, [t.term, t.gloss]]
+  const { standard, iraqi } = t.retelling || t
+  const local = (round + C.texts.indexOf(t)) % 2 === 0
+  const steps = [
+    { title: 'پیش از خواندن', html: '<small>' + esc(t.date) + ' • ' + esc(t.ref) + '</small>' +
+      preview.map(([word, meaning]) => '<div class="line">' + ar(word) + ' • ' + esc(meaning) + '</div>').join('') +
+      '<p>از روی عنوان «' + esc(t.title) + '» حدس بزن این عبارت‌ها چگونه به هم مربوط‌اند.</p>' },
+    { title: 'معنی در بافت', q: { c: prefix + 'word', k: 'R', ask: ar(quote) + '<p>اینجا ' + ar(t.term) + ' چه معنایی دارد؟</p>',
+      a: t.gloss, opts: [t.other], why: translation } },
+    ...t.preview.map(([word, meaning], index) => ({
+      title: 'شاهد را پیدا کن', q: {
+        c: prefix + 'find' + index, k: 'R', ask: ar(quote) + '<p>کدام بخش معنی «' + esc(meaning) + '» می‌دهد؟</p>',
+        optAr: true, a: word, opts: preview.filter(([w]) => w !== word).map(([w]) => w), why: translation
+      }
+    })),
+    { title: 'از متن چه برمی‌آید؟', q: { c: prefix + 'infer', k: 'R',
+      ask: ar(quote) + '<p>' + esc(t.ask) + '</p>', a: t.answer, opts: [t.wrong], why: t.why } },
+    { title: 'عبارت را تحلیل کن', html: textView(t, true) + listen +
+      (voice ? '<p>بار اول به جای مکث‌ها گوش بده. سپس با همان آهنگ بخوان و صدایت را مقایسه کن.</p>' + recorder(voice, t.title) : '') },
+    { title: voice ? 'از روی صدا بنویس' : 'بازیابی واژه', q: {
+      c: prefix + 'fill', k: voice ? 'L' : 'W', audio: voice, a: t.term,
+      ask: ar(quote.replaceAll(t.term, '…')) +
+        '<p>عبارت حذف‌شده را یک بار با حروف خود متن بنویس. حرکت لازم نیست.</p>' +
+        (voice ? '' : '<small>' + esc(t.gloss) + '</small>'), why: explanation, after: ar(quote) } },
+    { title: 'درک گفتار عراقی', q: askHeard(clip, 'q') },
+    { title: 'از متن به گفتار', html: '<p>در ضبط عراقی به این عبارت گوش بده و آن را با لحن گوینده تکرار کن.</p>' +
+      ar(clip.analysis.phrase) + replay(clip) + recorder('o_' + clip.id, clip.title) },
+    { title: 'نشانهٔ گفتاری', practiceOnly: true, q: askHeard(clip, 'analysis') },
+    ...(t.retelling ? [{
+      title: 'بازنویسیِ متن کلاسیک', q: {
+        c: prefix + 'retell', k: 'R', optAr: true,
+        ask: ar(quote) + '<p>کدام بازگوییِ فصیح امروز با پیام این گزیده سازگار است؟</p>',
+        a: strip(standard), opts: [strip(t.retelling.wrong)], why: translation
+      }
+    }] : []),
+    { title: 'دو شیوهٔ بیان', html: '<small>' +
+      (t.retelling ? 'بازگویی آموزشیِ بخشی از پیام' : 'نمونهٔ تألیفی در موقعیت مرتبط') +
+      ' • فصیح معیار امروز</small>' + ar(standard, 'focus-word') +
+      '<small>گفتار عراقی</small>' + ar(iraqi, 'focus-word') + '<p>' + esc(t.cue) + '</p>' },
+    { title: 'تغییر لحن و موقعیت', q: {
+      c: prefix + 'register', k: 'G', optAr: true,
+      ask: local ? 'کدام بیان برای گفت‌وگوی خودمانی عراقی تنظیم شده؟' : 'کدام بیان به فصیح معیار نزدیک‌تر است؟',
+      a: strip(local ? iraqi : standard), opts: [strip(local ? standard : iraqi)], why: t.cue,
+      after: '<div>فصیح • ' + ar(standard) + '</div><div>عراقی • ' + ar(iraqi) + '</div>' } },
+    production(t, '<details><summary>پاسخت را بسنج</summary><p>آیا زمان، مرجع ضمیر و میزان قطعیت را درست منتقل کردی؟</p>' +
+      ar(t.standard) + '<br>' + ar(t.iraqi) + '</details>')
+  ]
+  return steps
+}
+
+function seminarSteps(t) {
+  const [phrase, meaning, note] = t.lines[0]
+  const text = C.texts.find(x => x.id === t.base)
+  const clip = listeningItem(t.clip)
+  const audio = 'o_' + clip.id
+  const prefix = 't:' + t.id + ':'
+  const evidence = '<small>متن • ' + esc(text.ref) + '</small>' + ar(text.lines[0][0], 'focus-word') +
+    '<small>گفتار عراقی • ' + esc(clip.title) + '</small>' + ar(clip.ar, 'focus-word')
+  const alternatives = C.texts.filter(x => x.base && x.id !== t.id)
+  return [
+    { title: 'اول فقط بشنو', html: '<p>لحن و موضع گوینده را در یک جمله خلاصه کن.</p>' + replay(clip) },
+    { title: 'کدام تعبیر را شنیدی؟', q: { c: prefix + 'phrase', k: 'L', audio, a: phrase, optAr: true,
+      opts: distract(phrase, alternatives.map(x => x.lines[0][0]), 3, t.id), ask: 'عبارت گوینده را پیدا کن.', why: meaning } },
+    { title: 'از عراقی به فصیح', q: { c: prefix + 'transfer', k: 'R', ask: ar(phrase) + '<p>بیان فصیح نزدیک به این عبارت کدام است؟</p>',
+      a: t.standard, opts: distract(t.standard, alternatives.map(x => x.standard), 2, t.id), optAr: true, why: note } },
+    { title: 'حدود برداشت', q: { c: prefix + 'compare', k: 'R', ask: evidence + '<p>' + esc(t.ask) + '</p>',
+      a: t.answer, opts: [t.wrong], why: t.why } },
+    { title: 'بازسازی از روی صدا', q: { c: prefix + 'order', k: 'L', audio, ask: 'بر اساس گفتار عراقی مرتب کن.',
+      a: phrase, tiles: phrase.split(' '), why: note } },
+    { title: 'بازنویسیِ فصیح از حافظه', q: { c: prefix + 'write', k: 'W',
+      ask: ar(phrase) + '<p>عبارت حذف‌شده را مطابق بازگویی فصیح درس بنویس. حرکت لازم نیست.</p>' +
+        ar(t.standard.replace(t.target, '…')) + '<small>' + esc(meaning) + '</small>',
+      a: t.target, why: note, after: ar(t.standard) } },
+    { title: 'مکث و تکیه', html: replay(clip) + '<p>با گوینده تکرار کن و سپس همان پیام را با لحن رسمی بگو.</p>' +
+      ar(phrase) + '<br>' + ar(t.standard) + recorder(audio, t.title) },
+    production(t, '<details><summary>شاهد و تحلیل برای بازبینی پاسخ</summary>' + textView(text) + '<p>' + esc(t.why) + '</p></details>')
+  ]
 }

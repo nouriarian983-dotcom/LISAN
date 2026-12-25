@@ -19,7 +19,7 @@ for i, n in enumerate(names):
 html += "\n<!--\n" + rd("LICENSES.txt").replace("--", "- -") + "\n-->\n"
 (R / "Lisan.html").write_text(html, encoding="utf-8")
 
-files = ["index.html", "style.css", "manifest.webmanifest", "icon.svg", *names, "vendor/vaz.woff2", "vendor/amiri.woff2", "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs", *(f"audio/{p.name}" for p in sorted((R / "audio").glob("*.mp3")))]
+files = ["index.html", "style.css", "manifest.webmanifest", "icon.svg", *names, "vendor/vaz.woff2", "vendor/amiri.woff2", "vendor/naskh.woff2", "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs", *(f"audio/{p.name}" for p in sorted((R / "audio").glob("*.mp3")))]
 version = hashlib.sha256(b"".join((R / f).read_bytes() for f in files)).hexdigest()[:12]
 (R / "sw.js").write_text(f"""const V = 'lisan-{version}'
 const FILES = {json.dumps(files)}

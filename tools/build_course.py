@@ -198,10 +198,14 @@ for row in lines("research.txt"):
     elif row.startswith("? "):
         ask, answer, choices, why = row[2:].split("|")
         research[-1]["q"].append(dict(ask=ask, a=answer, opts=choices.split(";"), why=why))
+    elif row.startswith("@ "):
+        page, claim, challenge, use, audio_id = row[2:].split("|")
+        assert audio_id == "-" or (A / (audio_id + ".mp3")).is_file()
+        research[-1]["history"] = dict(page=page, claim=claim, challenge=challenge, use=use, audio=audio_id)
     else:
         assert row.startswith("> ")
         research[-1]["prompt"] = row[2:]
-assert all(len(x["q"]) == 2 and x["prompt"] for x in research)
+assert all(len(x["q"]) == 2 and x["prompt"] and x["history"] for x in research)
 for rows in [read, gram, listen, dlg, texts, suras, research]:
     assert len({row["id"] for row in rows}) == len(rows)
 assert set(tapes) == set(audio["clips"])
@@ -305,6 +309,222 @@ for row in lines('speech_focus.txt'):
     item['analysis'] = dict(focus=focus, phrase=phrase, prompt=prompt, answer=answer, wrong=wrong, why=why)
 assert all('analysis' in item for item in listen)
 
-course = dict(syntax=syntax, senses=senses, exchanges=exchanges, duets=duets, decoding=decoding, syllables=syllables, letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"], credit=audio["credit"])
+fleurs = json.loads((D / 'fleurs.json').read_text(encoding='utf8'))
+assert {v['id'] for row in fleurs.values() for v in row['takes']} == {p.stem for p in A.glob('fl*.mp3')}
+books = {
+    'apple': ('ستيف جوبز والقصة المدهشة لمؤسس أبل، فصل ۲۱', '13693730/21'),
+    'sky': ('نهاية كل شيء، فصل ۱۰', '39396273/10'),
+}
+bihar = {
+    'b1': ('ج ۱، ص ۱۹۶، ح ۱', '1100627'),
+    'b2': ('ج ۲، ص ۳۰، به نقل از معانی الأخبار، گزیده', '25013919'),
+    'b3': ('به نقل میزان الحکمه، ج ۱۰، برتری سخن بر سکوت، گزیده', '27018022'),
+}
+for row in lines('readings.txt'):
+    (key, level, focus, clip, title, quote, translation, note, term, gloss, other,
+     ask, answer, wrong, why, standard, iraqi, task) = row.split('|')
+    assert focus in syntax_ids and clip in by_clip and level in '012345', key
+    assert answer != wrong and other != gloss and standard != iraqi and all(row.split('|')), key
+    text = dict(id=key, title=title, level='L'+level, date='فصیح معاصر', ref='متن آموزشی لسان', src='تألیفی')
+    if key in fleurs:
+        audio_row = fleurs[key]
+        assert quote == '@' and audio_row['takes']
+        quote = audio_row['text']
+        text.update(ref='FLEURS • ar_eg • ' + key[1:], src='خوانش متن • ترجمهٔ آموزشی لسان',
+                    takes=[v['id'] for v in audio_row['takes']], url='https://huggingface.co/datasets/google/fleurs')
+    elif re.fullmatch('n[0-9]+', key):
+        number = key[1:]
+        text.update(date='کلاسیک', ref='نهج‌البلاغه، حکمت ' + number + '، گزیده',
+                    src='صبحی صالح، ترجمهٔ محمد دشتی، با ویرایش رسم‌الخط و نشانه‌گذاری',
+                    url='https://nahjolbalaqa.app/hikma/' + number.zfill(3) + '.html')
+    elif key in bihar:
+        ref, source = bihar[key]
+        text.update(date='کلاسیک', ref='بحار الأنوار، ' + ref, src='ترجمهٔ کتابخانهٔ حدیث شیعه، گزیده با یکسان‌سازی خط و حرکات',
+                    url='https://hadithlib.com/hadithtxts/view/' + source)
+    elif key[:-1] in books:
+        book, path = books[key[:-1]]
+        text.update(ref=book, src='مؤسسهٔ هنداوی، گزیده • ترجمهٔ آموزشی فارسی لسان',
+                    url='https://www.hindawi.org/books/' + path + '/')
+    assert term in quote and quote != '@', key
+    text.update(lines=[[quote, translation, note]], focus=focus, clip=clip, term=term, gloss=gloss,
+                other=other, ask=ask, answer=answer, wrong=wrong, why=why, standard=standard, iraqi=iraqi, task=task)
+    texts.append(text)
+assert len({t['id'] for t in texts}) == len(texts)
+assert set(fleurs) == {t['id'] for t in texts if t.get('takes')}
+for key, number in [('hikma1','057'), ('hikma2','081'), ('hikma3','172')]:
+    next(t for t in texts if t['id'] == key)['url'] = 'https://nahjolbalaqa.app/hikma/' + number + '.html'
+
+by_text = {t['id']: t for t in texts}
+for row in lines('reading_words.txt'):
+    key, a, meaning_a, b, meaning_b = row.split('|')
+    item = by_text[key]
+    assert 'preview' not in item and a in item['lines'][0][0] and b in item['lines'][0][0], key
+    assert len({meaning_a, meaning_b, item['gloss']}) == 3
+    item['preview'] = [[a, meaning_a], [b, meaning_b]]
+for row in lines('registers.txt'):
+    key, cue, *retelling = row.split('|')
+    item = by_text[key]
+    assert cue and 'cue' not in item and 'preview' in item, key
+    item['cue'] = cue
+    if item['date'] == 'کلاسیک':
+        standard, iraqi, wrong = retelling
+        assert len(set(retelling)) == 3 and all(retelling), key
+        item['retelling'] = dict(standard=standard, iraqi=iraqi, wrong=wrong)
+    else:
+        assert not retelling, key
+assert all('cue' in t for t in texts if t.get('term'))
+
+for row in lines('seminars.txt'):
+    (key, level, base, clip, title, phrase, standard, meaning, note,
+     ask, answer, wrong, why, task, target) = row.split('|')
+    assert standard.count(target) == 1, key
+    source = by_text[base]
+    assert level in ('4', '5') and phrase in by_clip[clip]['ar'] and all(row.split('|'))
+    assert answer != wrong and phrase != standard
+    texts.append(dict(id='pair'+key, level='L'+level, base=base, target=target, title=title, ref='سنجش دو منبع • ' + source['ref'],
+                      date='گفتار عراقی و متن', src='عبارت از متن آموزشی ضبط، بازگویی فصیح تألیفی',
+                      focus=source['focus'], clip=clip, lines=[[phrase, meaning, note]], standard=standard,
+                      ask=ask, answer=answer, wrong=wrong, why=why, task=task))
+assert len({t['id'] for t in texts}) == len(texts)
+
+verb_context = {}
+for row in lines('verb_context.txt'):
+    lesson, reading, marked, iraqi, meaning, why = row.split('|')
+    assert lesson not in verb_context and any(t['id'] == reading for t in texts), lesson
+    target, = re.findall(r'\[([^\s\[\]]+)\]', marked)
+    standard = marked.replace('[' + target + ']', target)
+    assert standard.count(target) == 1 and '[' not in standard and ']' not in standard, lesson
+    verb_context[lesson] = dict(reading=reading, standard=standard, target=target,
+                                iraqi=iraqi, meaning=meaning, why=why)
+
+# The order is authored, so check that additions cannot silently disappear.
+route, seen = [], set()
+course_units = dict(read=read, gram=gram, speak=dlg, syntax=syntax, sense=senses, exchange=exchanges,
+                    duet=duets, listen=listen, text=texts, root=lex, sura=suras, research=research)
+expected = {kind + ':' + (item['root'] if kind == 'root' else item['id'])
+            for kind, rows in course_units.items() for item in rows}
+streak = 0
+for row in lines('route.txt'):
+    level, title, entries = row.split('|')
+    assert 5 <= len(entries.split()) <= 10 and level in '012345', title
+    units = []
+    for key in entries.split():
+        kind, item_id = key.split(':')
+        assert key not in seen and (key in expected or kind == 'verb'), key
+        if kind == 'verb':
+            tense = item_id.split('-')[1]
+            assert 'gram:' + dict(past='9', present='11', imperative='13')[tense] in seen
+        if kind == 'syntax':
+            assert 'gram:' + next(x['parent'] for x in syntax if x['id'] == item_id) in seen
+        if kind == 'text':
+            item = next(x for x in texts if x['id'] == item_id)
+            if item.get('base'):
+                assert 'text:' + item['base'] in seen
+            if item.get('focus'):
+                assert 'syntax:' + item['focus'] in seen, key
+        streak = streak + 1 if kind in ('gram','syntax','verb') else 0
+        assert streak < 3, (title, key)
+        units.append([kind, item_id])
+        seen.add(key)
+    route.append(dict(level='L'+level, title=title, units=units, id=entries.split()[0]))
+assert not expected - seen, expected - seen
+assert sorted(set(x['level'] for x in route)) == ['L'+str(i) for i in range(6)]
+
+verb_roots = {lesson.split('-')[0] for lesson in verb_context}
+assert set(verb_context) == {r + '-' + t for r in verb_roots for t in ('past', 'present', 'imperative')}
+assert {k for k in seen if k.startswith('verb:')} == {'verb:' + k for k in verb_context}
+goal_audio = dict(row.split("|") for row in lines("goal_audio.txt"))
+assert all((A / f"phrase_{vowel}.mp3").is_file() for vowel in ("man", "min"))
+assert not set(goal_audio) & {item["id"] for item in listen}
+assert all((A / f"goal_{key}.mp3").is_file() for key in goal_audio)
+goals = {}
+for name in ("goal_sessions.txt", "goal_checks.txt", "goal_bridges.txt", "goal_advanced.txt", "goal_final.txt"):
+    item = None
+    for row in lines(name):
+        if row.startswith("# "):
+            if name == "goal_sessions.txt":
+                title, reading, source = row[2:].split("|")
+                key = str(len(goals) + 1)
+                kind, unit_id = reading.split(":") if ":" in reading else ("read", reading)
+                assert kind in course_units and any(x["id"] == unit_id for x in course_units[kind]), row
+                dialogue, _, turn = source.partition(":")
+                d = next(x for x in dlg if x["id"] == dialogue)
+                clip = "d" + dialogue.replace(".", "_")
+                if turn:
+                    assert d["clips"][int(turn)], row
+                    clip += "_" + turn
+                item = dict(title=title, lesson=[kind, unit_id], clip=clip, source=source)
+            else:
+                key, title, after, clip = row[2:].split("|")
+                assert key not in goals and after in goals, row
+                if name in ("goal_checks.txt", "goal_final.txt"):
+                    assert clip.removeprefix("goal_") in goal_audio, row
+                else:
+                    assert any(x["id"] == clip for x in listen), row
+                    clip = "o_" + clip
+                item = dict(title=title, after=int(after), clip=clip)
+            assert (A / (item["clip"] + ".mp3")).is_file(), row
+            goals[key] = item
+        else:
+            code, *task = row.split("|")
+            assert item is not None and code not in item
+            assert all(task) and len(task) == dict(S=4 if "lesson" in item else 3, Q=4, T=4, E=2)[code], row
+            if code == "Q":
+                s, a = map(int, task[0].split(":"))
+                ayah, skip, *_ = quran["suras"][s - 1][a - 1]
+                tokens = ayah.split()[skip:]
+                start, end = task[1].split(":")
+                start, end = int(start), int(end) if end else len(tokens)
+                assert 0 <= start < end <= len(tokens), row
+                # Retain standalone pause marks as well as the Uthmani letters.
+                task = [s, a, " ".join(tokens[start:end]), *task[2:]]
+            item[code] = task
+assert list(goals) == (
+    [str(i) for i in range(1, 25)] +
+    [f"{kind}-{i}" for kind in ("check", "repeat") for i in range(1, 5)] +
+    [f"{kind}-{i}" for kind in ("bridge", "level") for i in range(2, 6)] + ["final"]
+)
+assert all(set("SQTE") <= item.keys() for item in goals.values())
+first_uses = [(*x["Q"][:2], x["Q"][2]) for x in goals.values()]
+assert len(first_uses) == len(set(first_uses))
+assert len({x["clip"] for x in goals.values()}) == len(goals)
+assert {x["clip"] for x in goals.values() if x["clip"].startswith("goal_")} == {"goal_" + k for k in goal_audio}
+
+# Keep assessment material out of the teaching pool. Library browsing
+# and external familiarity are recorded by the learner at submission.
+def passage_key(text):
+    return re.sub("[^ء-غف-ي]", "", text.replace("أ", "ا").replace("إ", "ا").replace("آ", "ا"))
+
+
+taught = [passage_key(" ".join(line[0] for line in t["lines"])) for t in texts]
+taught_verses = {tuple(ref[:2]) for unit in senses for ref in unit["refs"]}
+for item in goals.values():
+    if not item["clip"].startswith("goal_"):
+        taught.append(passage_key(item["T"][1]))
+        taught_verses.add(tuple(item["Q"][:2]))
+for key, item in goals.items():
+    if item["T"][0].startswith("صحیفهٔ سجادیه، دعای ۲۰"):
+        assert passage_key(item["T"][1]) in passage_key(duas[19][1]), key
+    if item["clip"].startswith("goal_"):
+        s, a = item["Q"][:2]
+        assert str(s) not in {unit["id"] for unit in suras} and (s, a) not in taught_verses, key
+        passage = passage_key(item["T"][1])
+        assert not any(passage in t or (len(t) >= 14 and t in passage) for t in taught), key
+        taught.append(passage)
+        taught_verses.add((s, a))
+
+# Controlled letter contrasts from isolated syllables. Each option has the
+# same short vowel; the source clips are cut from connected speech.
+contrast_pairs = []
+for left, right in ("طت", "ذز", "ظز", "قك"):
+    items = []
+    for vowel in ("َ", "ِ", "ُ"):
+        words = [left + vowel, right + vowel]
+        if all(word in syllables for word in words):
+            items.append([dict(w=word, id=syllables[word]["id"]) for word in words])
+    assert items, (left, right)
+    contrast_pairs.append(dict(k=left + "/" + right, items=items, syllable=True))
+
+course = dict(verbContext=verb_context, route=route, syntax=syntax, senses=senses, exchanges=exchanges, duets=duets, decoding=decoding, syllables=syllables, letters=letters, read=read, dlg=dlg, gram=gram, listen=listen, bridge=bridge, suras=suras, lex=lex, texts=texts, research=research, sahifa=duas, words=audio["words"], pairs=audio["pairs"] + contrast_pairs, credit=audio["credit"], goals=goals, goalAudio=goal_audio)
 (D / "course.js").write_text("window.COURSE=" + json.dumps(course, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 print({k: len(v) for k, v in course.items()}, "line clips", sum(sum(c or []) for c in audio["clips"].values()), "of", sum(len(d["lines"]) for d in dlg))

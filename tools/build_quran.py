@@ -41,11 +41,11 @@ for s in range(1, 115):
         if (s, a) in {(2, 181), (8, 6), (13, 37)}:
             i = next(i for i, m in enumerate(ms) if [x[2].split("LEM:")[-1] for x in m] == ["بَعْد", "ما"])
             ms[i:i + 1] = [ms[i][:1], ms[i][1:]]
-        if (s, a) == (37, 130): ms.append(ms[-1])
+        shared_final = (s, a) == (37, 130)
         # Tanzil prefixes the basmala to ayah 1 and keeps pause marks as separate tokens.
         skip = 4 if a == 1 and s not in (1, 9) else 0
         real = [i for i, x in enumerate(words) if i >= skip and re.search(r"[\u0621-\u064a\u0671]", x)]
-        if len(real) != len(ms):
+        if len(real) != len(ms) + int(shared_final):
             bad.append((s, a)); ms = []  # the two sources split words differently here; show no analysis
         an = []
         for m in ms:
@@ -56,7 +56,11 @@ for s in range(1, 115):
             pre = [x[2].split("|") for x in m[:m.index(stem)]]; suf = [x[2].split("|") for x in m[m.index(stem) + 1:]]
             tg += "~" + ",".join(next((y[4:] for y in p if y.startswith("LEM:")), p[0]) for p in pre) + "~" + ",".join(p[-1] for p in suf)
             an.append([idx(root, roots, rooti), idx(lem, lemmas, lemi), idx(tg, tags, tagi)])
-        ay.append([t, skip, trans[s, a], [x for z in an for x in z]])
+        row = [t, skip, trans[s, a], [x for z in an for x in z]]
+        if shared_final:
+            assert words[-2:] == ["إِلْ", "يَاسِينَ"] and "PN" in ms[-1][0][2]
+            row.append([0, 1, 2, 2])
+        ay.append(row)
     suras.append(ay)
 assert all(suras[s - 1][a - 1][0] == t for (s, a), t in text.items())
 print("ayahs", len(text), "word-count mismatches", len(bad), bad[:8], "roots", len(roots), "tags", len(tags))
