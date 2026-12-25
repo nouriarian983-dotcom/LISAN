@@ -271,17 +271,27 @@ function fromV1(old) {
   if (old.dark != null) s.set.dark = !!old.dark
   return s
 }
+// A recording's comprehension question used to have a separate ID in each reading.
+function listeningConcept(c) {
+  if (!c.startsWith('t:') || !c.endsWith(':context')) return c
+  const id = c.split(':')[1]
+  const text = C.texts.find(t => t.id === id)
+  return text?.clip ? 'h:' + text.clip + ':q' : c
+}
 // Old typing and recall tasks were recorded as speech.
 function normalizeProgress(s) {
   const f = fresh()
   const result = { ...f, ...s, set: { ...f.set, ...s.set, min: { ...f.set.min, ...s.set?.min } } }
   for (const id of Object.keys(result.cards)) {
-    if (!/^(v|q|g):.*#S$/.test(id)) continue
-    const target = id.slice(0, -1) + 'W'
+    let target = id
+    if (/^(v|q|g):.*#S$/.test(id)) target = id.slice(0, -1) + 'W'
+    if (id.endsWith(':context#L')) target = listeningConcept(id.slice(0, -2)) + '#L'
+    if (target === id) continue
     if (!result.cards[target] || result.cards[id].last > result.cards[target].last) result.cards[target] = result.cards[id]
     delete result.cards[id]
   }
   for (const e of result.log) {
+    if (e.k === 'L') e.c = listeningConcept(e.c)
     if (e.k === 'S' && /^(v|q|g):/.test(e.c)) e.k = 'W'
     const card = result.cards[e.c + '#' + e.k]
     if (card && e.s === 'solo' && !e.noCard) card.independent = true
@@ -293,6 +303,9 @@ function load() {
     const raw = localStorage.getItem(KEY)
     if (raw) {
       state = normalizeProgress(JSON.parse(raw))
+      for (const [key, draft] of Object.entries(state.quizzes)) {
+        if (key.startsWith('checkpoint:')) migrateListeningDraft(checkById.get(key.slice(11)), draft)
+      }
     } else {
       const old = localStorage.getItem('lisan.v1')
       if (old) state = fromV1(JSON.parse(old))
@@ -2089,7 +2102,7 @@ function readingSteps(t, round) {
       ask: ar(quote.replaceAll(t.term, '…')) +
         '<p>عبارت حذف‌شده را یک بار با حروف خود متن بنویس. حرکت لازم نیست.</p>' +
         (voice ? '' : '<small>' + esc(t.gloss) + '</small>'), why: explanation, after: ar(quote) } },
-    { title: 'درک گفتار عراقی', q: { ...askHeard(clip, 'q'), c: prefix + 'context' } },
+    { title: 'درک گفتار عراقی', q: askHeard(clip, 'q') },
     { title: 'از متن به گفتار', html: '<p>در ضبط عراقی به این عبارت گوش بده و آن را با لحن گوینده تکرار کن.</p>' +
       ar(clip.analysis.phrase) + replay(clip) + recorder('o_' + clip.id, clip.title) },
     { title: 'نشانهٔ گفتاری', practiceOnly: true, q: askHeard(clip, 'analysis') },
@@ -2552,6 +2565,19 @@ function checkQuestions(t, round, review = false) {
     if (selected.length === before) break
   }
   return mix(selected, seed)
+}
+
+// Older checkpoints could include the same recording under two IDs. Keep the
+// answered prefix up to the first replacement so no answer scores a different item.
+function migrateListeningDraft(topic, draft, pool) {
+  if (!topic || !draft.questions.some(q => listeningConcept(q.c) !== q.c)) return
+  const steps = pool || checkQuestions(topic, draft.round)
+  const changed = draft.questions.findIndex((q, i) => {
+    const current = steps[i]?.q
+    return current?.c !== listeningConcept(q.c) || current.a !== q.a || current.k !== q.k
+  })
+  if (changed >= 0) draft.responses = draft.responses.slice(0, changed)
+  draft.questions = steps.map(({ q }) => ({ c: q.c, k: q.k, a: q.a, index: q.index, turn: q.turn, round: 0 }))
 }
 
 UNIT.recap = {
@@ -3064,6 +3090,7 @@ function validateBackup(raw) {
       check(draft.responses.every(r => typeof r.v === 'string' && ['solo', 'wrong', 'flawed', 'skipped'].includes(r.status)))
       const placement = topic ? checkQuestions(topic, draft.round) : kind === 'place' ? UNIT.place.steps().filter(step => step.q) : null
       if (placement) check(draft.questions.length === placement.length)
+      if (topic) migrateListeningDraft(topic, draft, placement)
       if (draft.examId != null) check(kind === 'exam' && draft.responses.length === draft.questions.length)
       draft.questions.forEach((q, i) => {
         check(typeof q.c === 'string' && typeof q.a === 'string' && Object.hasOwn(SKILLS, q.k) && countValue(q.round))
@@ -3269,6 +3296,12 @@ addEventListener('storage', e => {
   if (e.key !== KEY || !e.newValue) return
   const previous = state
   load()
+  // A reset or a different learner's backup starts a separate history.
+  if (state.created !== previous.created) {
+    studyClock = null
+    run = null
+    return go('home')
+  }
   if (studyClock?.owner === previous) {
     for (const [key, ms] of Object.entries(previous.study)) {
       if (key.split('|')[1] === studyPage) state.study[key] = Math.max(ms, state.study[key] || 0)
