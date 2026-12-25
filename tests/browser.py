@@ -91,6 +91,8 @@ with sync_playwright() as p:
       }
       openRun('gram','7')
       check(view === 'locked' && viewArg === 'L0', 'Skipped final')
+      state.set.min.review = 0
+      check(plan().some(x => x.kind === 'checkpoint' && x.id === 'L0'), 'Final hidden by zero review minutes')
       openRun('checkpoint','L0')
       actions.step(1)
       while (current()) { run.heard = true; actions.answer(current().a) }

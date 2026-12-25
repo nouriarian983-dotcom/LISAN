@@ -240,7 +240,8 @@ function plan() {
     const [kind, id] = dueCheck ? ['checkpoint', pending.id] : unit
     const track = dueCheck ? 'review' : UNIT[kind].track
     const minutes = dueCheck ? (pending.final ? 10 : 5) : UNIT[kind].min
-    if (min[track] && minutes <= remaining && (dueCheck || used[track] < min[track] || (kind === 'read' && !foundationReady()))) {
+    const withinBudget = used[track] < min[track] || (min[track] && kind === 'read' && !foundationReady())
+    if (minutes <= remaining && (dueCheck || withinBudget)) {
       out.push({ kind, id, track, min: minutes, resume: !!(state.quizzes[key] || state.attempts[kind + ':' + id]),
         why: dueCheck ? 'برای باز شدن مسیر ۸۰٪ بگیر' : pending.title })
       remaining -= minutes
