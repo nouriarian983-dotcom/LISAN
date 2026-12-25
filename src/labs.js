@@ -501,7 +501,9 @@ Object.assign(changes, {
   }
 })
 function merge(a, b) {
-  const by = (x, y) => [...new Map([...x, ...y].map(e => [e.id, e])).values()], out = { ...a, log: by(b.log, a.log).sort((p, q) => p.t - q.t), items: by(b.items, a.items), cards: { ...a.cards }, done: { ...a.done }, pos: { ...b.pos, ...a.pos }, sessions: { ...a.sessions } }
+  const by = (x, y) => [...new Map([...x, ...y].map(e => [e.id, e])).values()]
+  const log = mergeGoalLinks(a.log, b.log, by(b.log, a.log)).sort((p, q) => p.t - q.t)
+  const out = { ...a, log, items: by(b.items, a.items), cards: { ...a.cards }, done: { ...a.done }, pos: { ...b.pos, ...a.pos }, sessions: { ...a.sessions } }
   out.set = { ...a.set, marks: { ...b.set?.marks, ...a.set.marks } }
   out.attempts = { ...b.attempts, ...a.attempts }
   out.quizzes = { ...b.quizzes, ...a.quizzes }

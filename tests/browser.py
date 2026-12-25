@@ -440,6 +440,13 @@ with sync_playwright() as p:
       writeGoal('check-2', 'S', 'respond', 'follow-up')
       writeGoal('check-2', 'S', 'rating', goalRatings[0])
       const secondDevice = state
+      for (const track of ['Q', 'T', 'E']) {
+        for (const step of goalSteps[track]) writeGoal('check-2', track, step, 'answer')
+        writeGoal('check-2', track, 'rating', goalRatings[0])
+      }
+      for (const event of secondDevice.log) event.t -= 8 * DAY
+      firstDevice.log[0].t -= 8 * DAY
+      const completedAt = goalCompleted(goalEvents(), 'check-2')
       for (const merged of [merge(firstDevice, secondDevice), merge(secondDevice, firstDevice)]) {
         state = validateBackup(merged)
         const events = goalEvents()
@@ -447,10 +454,18 @@ with sync_playwright() as p:
           goalEvent(events, 'check-2', 'S', 'rating')?.g === goalRatings[0], 'Mixed goal attempts')
       }
       for (const event of secondDevice.log) delete event.goalPrevious
-      state = merge(firstDevice, secondDevice)
-      check(!goalEvent(goalEvents(), 'check-2', 'S', 'rating'), 'Merged ambiguous legacy rating')
-      state = secondDevice
-      check(goalEvent(goalEvents(), 'check-2', 'S', 'rating')?.g === goalRatings[0], 'Lost unambiguous legacy rating')
+      const ambiguous = { ...fresh(), log: [...firstDevice.log, ...secondDevice.log] }
+      state = ambiguous
+      check(!goalEvent(goalEvents(), 'check-2', 'S', 'rating'), 'Guessed a link in an already ambiguous log')
+      for (const local of [firstDevice, ambiguous]) {
+        for (const merged of [merge(local, secondDevice), merge(secondDevice, local)]) {
+          state = validateBackup(JSON.parse(JSON.stringify(merged)))
+          const events = goalEvents()
+          check(goalEvent(events, 'check-2', 'S', 'listen')?.familiar &&
+            goalCompleted(events, 'check-2') === completedAt &&
+            goalAllowed(events, 'recall-2') && goalAllowed(events, 'repeat-2'), 'Relocked legacy assessment')
+        }
+      }
       state = original; save()
       return true
     }""")

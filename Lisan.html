@@ -2843,9 +2843,9 @@ const goalAssessments = [...goalChecks, 'final']
 const goalAdvanced = [2, 3, 4, 5].flatMap(n => ['bridge-' + n, 'level-' + n])
 const goalItem = id => C.goals[id.replace(/^recall-/, 'check-')]
 
-function goalEvents() {
+function goalEvents(log = state.log) {
   const tracks = new Map()
-  for (const event of state.log) {
+  for (const event of log) {
     if (!event.c.startsWith('goal:')) continue
     const [, id, track, step] = event.c.split(':')
     if (!Object.hasOwn(goalSteps, track)) continue
@@ -2869,7 +2869,9 @@ function goalEvents() {
         // Old events can only be joined when their preceding step is unambiguous.
         const parent = event.goalPrevious ?? (previous?.length === 1 ? previous[0].id : undefined)
         const path = index ? paths.get(parent) : []
-        if (path) next.set(event.id, [...path, event])
+        if (!path) continue
+        const linked = parent && !event.goalPrevious ? { ...event, goalPrevious: parent } : event
+        next.set(event.id, [...path, linked])
       }
       if (!next.size) break
       paths = next
@@ -2879,6 +2881,18 @@ function goalEvents() {
     for (const event of best) events.set(event.c, event)
   }
   return events
+}
+// A second device can make a unique predecessor ambiguous. Resolve each
+// original history separately, without mutating either log during preview.
+function mergeGoalLinks(local, incoming, merged) {
+  const links = new Map()
+  for (const log of [incoming, local]) {
+    for (const event of goalEvents(log).values()) {
+      if (event.goalPrevious) links.set(event.id, event.goalPrevious)
+    }
+  }
+  return merged.map(event => event.goalPrevious || !links.has(event.id)
+    ? event : { ...event, goalPrevious: links.get(event.id) })
 }
 function goalCompleted(events, id) {
   const ratings = Object.keys(goalTracks).map(track => goalEvent(events, id, track, 'rating'))
@@ -3675,7 +3689,9 @@ Object.assign(changes, {
   }
 })
 function merge(a, b) {
-  const by = (x, y) => [...new Map([...x, ...y].map(e => [e.id, e])).values()], out = { ...a, log: by(b.log, a.log).sort((p, q) => p.t - q.t), items: by(b.items, a.items), cards: { ...a.cards }, done: { ...a.done }, pos: { ...b.pos, ...a.pos }, sessions: { ...a.sessions } }
+  const by = (x, y) => [...new Map([...x, ...y].map(e => [e.id, e])).values()]
+  const log = mergeGoalLinks(a.log, b.log, by(b.log, a.log)).sort((p, q) => p.t - q.t)
+  const out = { ...a, log, items: by(b.items, a.items), cards: { ...a.cards }, done: { ...a.done }, pos: { ...b.pos, ...a.pos }, sessions: { ...a.sessions } }
   out.set = { ...a.set, marks: { ...b.set?.marks, ...a.set.marks } }
   out.attempts = { ...b.attempts, ...a.attempts }
   out.quizzes = { ...b.quizzes, ...a.quizzes }
