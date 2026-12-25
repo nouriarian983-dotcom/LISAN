@@ -349,6 +349,7 @@ with sync_playwright() as p:
       go('goals', 'check-2')
       form('listen').elements.familiar.checked = true
       $('[data-do="goalSkip"]').click()
+      await Promise.resolve()
       await submit('speak', 'answer after familiar clip')
       const skippedEvents = goalEvents()
       check(goalEvent(skippedEvents, 'check-2', 'S', 'listen')?.s === 'skipped' &&
@@ -411,6 +412,30 @@ with sync_playwright() as p:
       const report = document.createElement('div')
       report.innerHTML = goalReport(partial)
       check(report.querySelectorAll('.goal-outcomes li')[2].textContent.includes('پایانی ۰'), 'Partial result counted as success')
+      const original = state, firstDevice = fresh()
+      state = firstDevice
+      go('goals', 'check-2')
+      writeGoal('check-2', 'S', 'listen', 'answer without help')
+      state.log[0].t -= 60000
+      state = fresh()
+      go('goals', 'check-2')
+      writeGoal('check-2', 'S', 'listen', 'answer with help', true)
+      writeGoal('check-2', 'S', 'speak', 'reply')
+      writeGoal('check-2', 'S', 'respond', 'follow-up')
+      writeGoal('check-2', 'S', 'rating', goalRatings[0])
+      const secondDevice = state
+      for (const merged of [merge(firstDevice, secondDevice), merge(secondDevice, firstDevice)]) {
+        state = validateBackup(merged)
+        const events = goalEvents()
+        check(goalEvent(events, 'check-2', 'S', 'listen')?.g === 'answer with help' &&
+          goalEvent(events, 'check-2', 'S', 'rating')?.g === goalRatings[0], 'Mixed goal attempts')
+      }
+      for (const event of secondDevice.log) delete event.goalPrevious
+      state = merge(firstDevice, secondDevice)
+      check(!goalEvent(goalEvents(), 'check-2', 'S', 'rating'), 'Merged ambiguous legacy rating')
+      state = secondDevice
+      check(goalEvent(goalEvents(), 'check-2', 'S', 'rating')?.g === goalRatings[0], 'Lost unambiguous legacy rating')
+      state = original; save()
       return true
     }""")
     g.reload(); g.wait_for_selector("#nav button")

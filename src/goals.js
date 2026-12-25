@@ -24,8 +24,40 @@ const goalAdvanced = [2, 3, 4, 5].flatMap(n => ['bridge-' + n, 'level-' + n])
 const goalItem = id => C.goals[id.replace(/^recall-/, 'check-')]
 
 function goalEvents() {
+  const tracks = new Map()
+  for (const event of state.log) {
+    if (!event.c.startsWith('goal:')) continue
+    const [, id, track, step] = event.c.split(':')
+    if (!Object.hasOwn(goalSteps, track)) continue
+    const key = 'goal:' + id + ':' + track
+    if (!tracks.has(key)) tracks.set(key, new Map())
+    const steps = tracks.get(key)
+    if (!steps.has(step)) steps.set(step, [])
+    steps.get(step).push(event)
+  }
   const events = new Map()
-  for (const e of state.log) if (e.c.startsWith('goal:') && !events.has(e.c)) events.set(e.c, e)
+  for (const [key, steps] of tracks) {
+    const track = key.split(':')[2]
+    const sequence = [...goalSteps[track], 'rating']
+    let paths = new Map()
+    let best = []
+    for (const [index, step] of sequence.entries()) {
+      const rows = [...(steps.get(step) || [])].sort((a, b) => a.t - b.t || a.id.localeCompare(b.id))
+      const previous = steps.get(sequence[index - 1])
+      const next = new Map()
+      for (const event of rows) {
+        // Old events can only be joined when their preceding step is unambiguous.
+        const parent = event.goalPrevious ?? (previous?.length === 1 ? previous[0].id : undefined)
+        const path = index ? paths.get(parent) : []
+        if (path) next.set(event.id, [...path, event])
+      }
+      if (!next.size) break
+      paths = next
+      // Keep the most complete attempt. Break ties consistently across restores.
+      best = next.values().next().value
+    }
+    for (const event of best) events.set(event.c, event)
+  }
   return events
 }
 function goalCompleted(events, id) {
@@ -137,7 +169,7 @@ function goalEntry(id, track, step) {
 <label>${label}<textarea name="response" maxlength="4000" rows="3" ${oral ? '' : 'required'}></textarea></label>
 ${assessment ? '<label><input name="familiar" type="checkbox"> این شاهد را قبلاً دیده یا شنیده‌ام، یا از راهنما کمک گرفتم</label>' : ''}
 <button type="submit" class="primary">${oral ? 'بلند انجام دادم، ادامه' : 'ثبت پاسخ'}</button>
-${btn('این مرحله را انجام ندادم', 'goalSkip', [id, track, step], 'quiet')}</form>`
+<button type="button" class="quiet" data-do="goalSkip" data-a="${esc(JSON.stringify([id, track, step]))}">این مرحله را انجام ندادم</button></form>`
 }
 const goalQuote = text => text.split('/').map(line => '<p>' + ar(line) + '</p>').join('')
 const goalRecord = (id, item, step) => recorder('', 'مسیر چهار خروجی · ' + (id.startsWith('recall-') ? 'بازیابی · ' : '') + item.title + ' · ' +
@@ -270,6 +302,8 @@ function writeGoal(id, track, step, response, familiar = false) {
   // A previously known passage or clip also affects the follow-up answer.
   const previousHelp = steps.some(s => goalEvent(events, id, track, s)?.familiar)
   const evidence = { noCard: true, familiar: step !== 'rating' && (familiar || previousHelp) }
+  const stepIndex = step === 'rating' ? steps.length : steps.indexOf(step)
+  if (stepIndex > 0) evidence.goalPrevious = goalEvent(events, id, track, steps[stepIndex - 1]).id
   if (track === 'Q' && step === 'read') {
     evidence.verse = goalItem(id).Q.slice(0, 2).join(':')
     if (goalAssessments.includes(id) && state.log.some(e => e.verse === evidence.verse)) evidence.familiar = true
