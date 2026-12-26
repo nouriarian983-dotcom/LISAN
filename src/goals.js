@@ -89,18 +89,13 @@ function goalAllowed(events, id) {
   const due = goalDue(events, id)
   return due > 0 && Date.now() >= due
 }
-function goalHome() {
-  const events = goalEvents(), next = goalDays.find(id => !goalCompleted(events, id))
+function nextGoal(events = goalEvents()) {
+  const next = goalDays.find(id => !goalCompleted(events, id))
   const advanced = [...goalAdvanced, 'final'].find(id => !goalCompleted(events, id))
   const due = goalChecks.flatMap(id => id.startsWith('check-') ? [id, id.replace('check-', 'recall-')] : [id])
     .find(id => !goalCompleted(events, id) && goalAllowed(events, id) &&
       (!id.startsWith('check-') || goalDays.slice(C.goals[id].after - 6, C.goals[id].after).every(day => goalCompleted(events, day))))
-  return card('مسیر چهار خروجی',
-    '<p>با یک گفت‌وگو، یک فراز قرآن، یک متن و یک پرسش از شواهد واژه پیش برو.</p><div class="row">' +
-    (due ? goalLink(due, due.startsWith('recall-') ? 'بازیابی یک‌روزه' : C.goals[due].title, 'primary') :
-      next ? goalLink(next, 'جلسهٔ ' + fa(next) + ' · ' + C.goals[next].title, 'primary') :
-        advanced ? goalLink(advanced, C.goals[advanced].title, 'primary') : '') +
-    btn('دیدن مسیر و سنجش‌ها', 'go', ['goals'], 'quiet') + '</div>')
+  return due || next || advanced
 }
 function goalReport(events = goalEvents()) {
   const responses = [...events.values()].filter(e => !e.c.endsWith(':rating'))
@@ -139,7 +134,7 @@ function goalReport(events = goalEvents()) {
     const [, id, track, step] = e.c.split(':')
     if (step !== 'rating' || e.g === goalRatings[0] || !goalAllowed(events, id) || !Object.hasOwn(goalTracks, track)) continue
     const label = id.startsWith('recall-') ? 'بازیابی هفتهٔ ' + fa(id.slice(-1)) : goalItem(id).title
-    repeat.push('<li>' + goalLink(id, label + ' • ' + goalTracks[track]) + ' ' + esc(e.g) + '</li>')
+    repeat.push('<li>' + goalLink(id, label + ' • ' + goalTracks[track]) + ' ' + esc(e.g) + goalRepairLink(id, track) + '</li>')
   }
   return card('شواهد چهار خروجی',
     '<p><b>خودسنجی موفق</b> · فقط وقتی همهٔ مراحل یک خروجی را بدون علامت آشنایی یا کمک انجام دادی و معیار را برآورده دانستی.</p>' +
@@ -167,7 +162,7 @@ function goalIndex(events) {
       const delayed = [['recall-' + week, 'بازیابی پس از یک روز'], ['repeat-' + week, 'بافت تازه پس از یک هفته']]
       return card('هفتهٔ ' + fa(week), '<ol start="' + (start + 1) + '">' +
         goalDays.slice(start, start + 6).map(id => '<li>' + goalLink(id, C.goals[id].title) + reviewed(id) + '</li>').join('') +
-        '</ol>' + goalLink(key, 'سنجش هفتگی', 'primary') + reviewed(key) +
+        '</ol>' + tajwidLink(week) + goalLink(key, 'سنجش هفتگی', 'primary') + reviewed(key) +
         '<ul>' + delayed.map(([id, label]) => {
           const time = goalDue(events, id)
           return '<li>' + (goalAllowed(events, id) ? goalLink(id, label) :
@@ -258,7 +253,7 @@ function goalTask(events, id, item, track) {
   return responses + '<details open class="note" tabindex="-1"><summary>مقایسه با نمونه و معیار</summary>' +
     goalModels[track](item) + '</details><p><b>معیار خودسنجی</b> · ' + goalCriteria[track] + '</p>' +
     (rating ? '<p><b>خودسنجی</b> · ' + esc(rating.g) + '</p>' +
-      (rating.g === goalRatings[0] ? '' : btn('نوشتن پاسخ اصلاحی در دفتر', 'noteOn',
+      (rating.g === goalRatings[0] ? '' : goalRepairLink(id, track) + btn('نوشتن پاسخ اصلاحی در دفتر', 'noteOn',
         [goalTracks[track] + ' • ' + item.title + ' • ' + id], 'quiet')) :
       '<div class="row">' + goalRatings.map((label, n) => n === 0 && saved.some(e => e.s === 'skipped') ? '' :
         btn(label, 'goalRate', [id, track, n], 'quiet')).join('') + '</div>')
@@ -301,6 +296,8 @@ views.goals = arg => {
     review + (workshop && finished ? card('ادامهٔ کارگاه',
       wordHistory(research) + goalLink('level-' + level, 'تمرین بعدی در همین سطح', 'primary')) : '') +
     (id === 'level-5' && finished ? goalLink('final', 'سنجش پایانی', 'primary') : '') +
+    (finished && /^check-/.test(id) ? goalLink(level === 4 ? 'bridge-2' : String(6 * level + 1), level === 4 ? 'کارگاه سطح دوم' : 'هفتهٔ بعد', 'primary') : '') +
+    (finished && /^level-[2-4]$/.test(id) ? goalLink('bridge-' + (level + 1), 'کارگاه سطح بعد', 'primary') : '') +
     (finished && item.lesson ? Number(id) % 6 === 0
       ? goalLink('check-' + Number(id) / 6, 'سنجش هفتگی', 'primary')
       : goalLink(short ? 'short-' + next : next, 'جلسهٔ بعد', 'primary') : '')

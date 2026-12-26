@@ -6,7 +6,8 @@ R = Path(__file__).resolve().parent
 rd = lambda n: (R / n).read_text(encoding="utf-8")
 uri = lambda p, m: f"data:{m};base64," + base64.b64encode((R / p).read_bytes()).decode()
 html = rd("index.html")
-css = re.sub(r"url\((.*?)\)", lambda m: f"url({uri(m[1], 'font/woff2')})", rd("style.css"))
+assets = list(dict.fromkeys(re.findall(r"url\((.*?)\)", rd("style.css"))))
+css = re.sub(r"url\((.*?)\)", lambda m: f"url({uri(m[1], 'image/webp' if m[1].endswith('.webp') else 'font/woff2')})", rd("style.css"))
 html = html.replace('<link rel="stylesheet" href="style.css">', "<style>" + css + "</style>")
 html = html.replace('<link rel="manifest" href="manifest.webmanifest">\n', "").replace('href="icon.svg"', f'href="{uri("icon.svg", "image/svg+xml")}"')
 inline = {p.stem: uri(f"audio/{p.name}", "audio/mpeg") for p in sorted((R / "audio").glob("*.mp3"))}
@@ -19,7 +20,7 @@ for i, n in enumerate(names):
 html += "\n<!--\n" + rd("LICENSES.txt").replace("--", "- -") + "\n-->\n"
 (R / "Lisan.html").write_text(html, encoding="utf-8")
 
-files = ["index.html", "style.css", "manifest.webmanifest", "icon.svg", *names, "vendor/vaz.woff2", "vendor/amiri.woff2", "vendor/naskh.woff2", "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs", *(f"audio/{p.name}" for p in sorted((R / "audio").glob("*.mp3")))]
+files = ["index.html", "style.css", "manifest.webmanifest", "icon.svg", *names, *assets, "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs", *(f"audio/{p.name}" for p in sorted((R / "audio").glob("*.mp3")))]
 version = hashlib.sha256(b"".join((R / f).read_bytes() for f in files)).hexdigest()[:12]
 (R / "sw.js").write_text(f"""const V = 'lisan-{version}'
 const FILES = {json.dumps(files)}

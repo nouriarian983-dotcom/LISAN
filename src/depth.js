@@ -282,7 +282,7 @@ function readingSteps(t, round) {
       (voice ? '<p>بار اول به جای مکث‌ها گوش بده. سپس با همان آهنگ بخوان و صدایت را مقایسه کن.</p>' + recorder(voice, t.title) : '') },
     { title: voice ? 'از روی صدا بنویس' : 'بازیابی واژه', q: {
       c: prefix + 'fill', k: voice ? 'L' : 'W', audio: voice, a: t.term,
-      ask: ar(quote.replaceAll(t.term, '…')) +
+      ask: ar(t.id === 'privacy' ? quote.split('. ')[0].replace(t.term, '…') + '.' : quote.replaceAll(t.term, '…')) +
         '<p>عبارت حذف‌شده را یک بار با حروف خود متن بنویس. حرکت لازم نیست.</p>' +
         (voice ? '' : '<small>' + esc(t.gloss) + '</small>'), why: explanation, after: ar(quote) } },
     { title: 'درک گفتار عراقی', q: askHeard(clip, 'q') },
@@ -331,9 +331,9 @@ function seminarSteps(t) {
     { title: 'بازسازی از روی صدا', q: { c: prefix + 'order', k: 'L', audio, ask: 'بر اساس گفتار عراقی مرتب کن.',
       a: phrase, tiles: phrase.split(' '), why: note } },
     { title: 'بازنویسیِ فصیح از حافظه', q: { c: prefix + 'write', k: 'W',
-      ask: ar(phrase) + '<p>عبارت حذف‌شده را مطابق بازگویی فصیح درس بنویس. حرکت لازم نیست.</p>' +
+      ask: '<p>عبارت حذف‌شده را مطابق بازگویی فصیح درس بنویس. حرکت لازم نیست.</p>' +
         ar(t.standard.replace(t.target, '…')) + '<small>' + esc(meaning) + '</small>',
-      a: t.target, why: note, after: ar(t.standard) } },
+      a: t.target, why: note, after: ar(t.standard) + '<small>از ضبط عراقی</small>' + ar(phrase) } },
     { title: 'مکث و تکیه', html: replay(clip) + '<p>با گوینده تکرار کن و سپس همان پیام را با لحن رسمی بگو.</p>' +
       ar(phrase) + '<br>' + ar(t.standard) + recorder(audio, t.title) },
     production(t, '<details><summary>شاهد و تحلیل برای بازبینی پاسخ</summary>' + textView(text) + '<p>' + esc(t.why) + '</p></details>')

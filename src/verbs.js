@@ -94,8 +94,9 @@ function askVerb(id) {
   if (p === 'context') {
     const model = C.verbContext[r + '-' + tense]
     return {
-      c: 'm:' + id, k: 'W', a: model.target, why: model.why, after: ar(model.standard),
-      ask: '<small>عراقی</small>' + ar(model.iraqi) + '<p>' + esc(model.meaning) + '</p>' +
+      c: 'm:' + id, k: 'W', a: model.target, why: model.why,
+      after: '<small>فصیح</small>' + ar(model.standard) + '<small>عراقی</small>' + ar(model.iraqi),
+      ask: '<p>' + esc(model.meaning) + '</p>' +
         '<p>فعل فصیح را با ضمیرهای متصلش بنویس. حرکت لازم نیست.</p>' +
         ar(model.standard.replace(model.target, '…')) + '<small>' + TENSE[tense] + ' • ' + ar(rootLetters(r)) + '</small>'
     }

@@ -112,6 +112,7 @@ function finishRun() {
   const solo = Object.values(results).filter(x => x === 'solo').length
   run = null
   if (course && !incomplete) feedbackSound('finish')
+  if (kind === 'wordReview') return go('lexicon', '@mine')
   if (roleAfter && !incomplete) return go('role', roleAfter)
   go('done', { key, title: UNIT[kind].info(id).title, next, incomplete, flagged, solo, all: questions.length - flagged, xp: xpOf(mine) })
 }

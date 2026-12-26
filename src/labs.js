@@ -220,16 +220,45 @@ function wave(cv, a, max, col) {
 }
 function tracer(cv) {
   const g = cv.getContext('2d'), t = cv.dataset.trace
-  const base = () => { g.clearRect(0, 0, cv.width, cv.height); g.font = '170px Amiri'; g.textAlign = 'center'; g.fillStyle = 'rgba(128,128,128,.28)'; g.fillText(t, cv.width / 2, 180) }
-  base(); document.fonts?.load('170px Amiri', t).then(base); cv.base = base
-  g.lineWidth = 9; g.lineCap = 'round'; g.strokeStyle = '#b4572e'
+  const strokes = []
+  const drawStroke = path => {
+    g.beginPath(); g.moveTo(...path[0])
+    for (const point of path) g.lineTo(...point)
+    g.stroke()
+  }
+  const paint = () => {
+    g.clearRect(0, 0, cv.width, cv.height)
+    g.font = '300px Naskh'; g.textAlign = 'center'
+    const bounds = g.measureText(t)
+    const baseline = (cv.height + bounds.actualBoundingBoxAscent - bounds.actualBoundingBoxDescent) / 2
+    g.fillStyle = getComputedStyle(cv).color
+    g.globalAlpha = .35
+    g.fillText(t, cv.width / 2, baseline)
+    g.globalAlpha = 1
+    g.lineWidth = 10; g.lineCap = g.lineJoin = 'round'
+    g.strokeStyle = getComputedStyle(cv).getPropertyValue('--main').trim()
+    strokes.forEach(drawStroke)
+  }
+  paint(); document.fonts?.load('300px Naskh', t).then(paint)
+  cv.base = () => { strokes.length = 0; paint() }
+  cv.undo = () => { strokes.pop(); paint() }
+  cv.hasInk = () => strokes.length > 0
   const at = e => { const r = cv.getBoundingClientRect(); return [((e.clientX - r.left) * cv.width) / r.width, ((e.clientY - r.top) * cv.height) / r.height] }
-  let on = false
-  cv.onpointerdown = e => { on = true; cv.setPointerCapture(e.pointerId); g.beginPath(); g.moveTo(...at(e)); g.lineTo(...at(e)); g.stroke() }
-  cv.onpointermove = e => { if (on) { g.lineTo(...at(e)); g.stroke() } }
-  cv.onpointerup = cv.onpointercancel = () => (on = false)
+  cv.onpointerdown = e => {
+    if (!e.isPrimary) return
+    cv.setPointerCapture(e.pointerId)
+    strokes.push([at(e)])
+    drawStroke(strokes.at(-1))
+  }
+  cv.onpointermove = e => {
+    if (!e.isPrimary || !cv.hasPointerCapture(e.pointerId) || !strokes.length) return
+    const path = strokes.at(-1), point = at(e)
+    drawStroke([path.at(-1), point])
+    path.push(point)
+  }
 }
-actions.clearPad = b => b.parentElement.querySelector('canvas').base()
+actions.clearPad = b => b.closest('.trace').querySelector('canvas').base()
+actions.undoPad = b => b.closest('.trace').querySelector('canvas').undo()
 
 /* ---------- optional tutor ---------- */
 const ROLES = {
@@ -283,7 +312,7 @@ views.progress = () => {
   const open = weakSpots().flatMap(group => Object.keys(group.open).map(id => errs[id])).filter(Boolean)
   const test = state.log.filter(e => e.unseen && (e.verse || e.c.startsWith('h:')) && ['solo', 'wrong', 'skipped'].includes(e.s))
   const lately = [...Array(28)].map((_, i) => state.sessions[localDay(i - 27)] || 0), mx = Math.max(1, ...lately)
-  return `<h1>پیشرفت</h1>${studyReport()}${goalReport()}${card('شش مهارت جدا', Object.entries(SKILLS).map(([k, t]) => { const m = mastery(k); if (k === 'S') {
+  return `<div class="row"><h1 class="grow">پیشرفت</h1>${btn('من', 'go', ['me'], 'quiet')}${btn('تنظیمات', 'go', ['settings'], 'quiet')}</div>${studyReport()}${goalReport()}${card('شش مهارت جدا', Object.entries(SKILLS).map(([k, t]) => { const m = mastery(k); if (k === 'S') {
     const speech = state.log.filter(e => e.k === 'S' && e.s === 'self' && !e.c.startsWith('goal:'))
     return '<p><b>گفتار</b> <small>' + fa(speech.length) + ' خودسنجی، ' + fa(speech.filter(e => e.g === 'روان').length) + ' بار روان به تشخیص خودت</small></p>'
   }
@@ -561,6 +590,7 @@ let sure = 0
 actions.wipe = async b => { if (Date.now() - sure > 6000) { sure = Date.now(); b.textContent = 'مطمئنی؟ دوباره بزن'; return } state = fresh(); save(); for (const k of ['rec', 'book']) for (const x of await vault.all(k)) await vault.del(x.id); books = []; go('home') }
 const link = (u, t) => `<a href="${esc(u)}" target="_blank" rel="noreferrer">${esc(t)}</a>`
 const sources = () => `<table><tr><th>بخش</th><th>منبع</th><th>مجوز</th></tr>
+<tr><td>معجم</td><td>${link('https://github.com/samt-qa/khizanat-almaajim', 'خزانة المعاجم، samt-qa')}</td><td>متون کهن، ساختار CC BY 4.0، بدون اعراب‌گذاری و شمارهٔ صفحه، فشرده‌شده</td></tr>
 <tr><td>متن قرآن</td><td>${link('https://tanzil.net', 'Tanzil Project')}</td><td>CC BY 3.0، بدون تغییر</td></tr>
 <tr><td>تحلیل صرفی</td><td>${link('https://corpus.quran.com', 'Quranic Arabic Corpus')}</td><td>GNU GPL</td></tr>
 <tr><td>ترجمه</td><td>محمدمهدی فولادوند، از تنزیل</td><td>غیرتجاری</td></tr>

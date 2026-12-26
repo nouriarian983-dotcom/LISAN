@@ -16,7 +16,7 @@ with sync_playwright() as p:
     g.click(".hero .primary"); g.wait_for_selector(".step"); g.click(".foot .primary"); g.wait_for_timeout(100); g.click(".runbar button")
     for i in range(g.locator("#nav button").count()):
         g.locator("#nav button").nth(i).click(); g.wait_for_timeout(120); assert g.locator("#app h1").count(), i
-    g.locator("#nav button").nth(1).click(); g.click(".tile >> nth=0"); g.click("button:has-text('سایه‌خوانی') >> nth=0"); g.click(".say >> nth=1"); g.wait_for_function("!!player && !player.error && player.currentTime > 0", timeout=15000)
+    g.locator('#nav button[data-a*=practice]').click(); g.click(".tile >> nth=0"); g.click("button:has-text('سایه‌خوانی') >> nth=0"); g.click(".say >> nth=1"); g.wait_for_function("!!player && !player.error && player.currentTime > 0", timeout=15000)
     # Prerequisites apply at the runner, including direct links. Check all test and review pools.
     assert g.evaluate("""() => {
       state = fresh()

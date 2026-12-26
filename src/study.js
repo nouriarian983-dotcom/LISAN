@@ -39,7 +39,7 @@ function startStudy(now = Date.now()) {
     topic = topicOf.get(run.key)?.id || checkById.get(run.id)?.id || 'review'
   } else if (view === 'library' && viewArg) {
     topic = topicOf.get(String(viewArg).replace('text/', 'text:'))?.id || 'library'
-  } else if (['quran', 'lab', 'role', 'shadow', 'reply', 'tutor', 'journal', 'goals'].includes(view)) {
+  } else if (['quran', 'lab', 'role', 'shadow', 'reply', 'tutor', 'journal', 'goals', 'workshop', 'lexicon', 'writing'].includes(view)) {
     topic = 'practice'
   }
   if (topic) studyClock = { topic, start: now, activeUntil: now + 90000, owner: state }

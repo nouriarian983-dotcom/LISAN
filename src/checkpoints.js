@@ -39,7 +39,7 @@ views.locked = id => {
   return card('پیش‌نیاز ادامهٔ مسیر', '<p>برای دسترسی به درس‌های بعدی، در آزمون «' + esc(t.title) +
     '» دست‌کم ۸۰٪ بگیر. اگر آماده‌ای می‌توانی مستقیم امتحان بدهی.</p>' +
     (next && !t.final ? unitRow(...next, 'درس پیشنهادی') : '') + checkControls(t) +
-    btn('نقشهٔ مسیر', 'go', ['home'], 'quiet') + btn('تنظیم قفل آزمون', 'go', ['settings'], 'quiet'))
+    btn('نقشهٔ مسیر', 'go', ['path'], 'quiet') + btn('تنظیم قفل آزمون', 'go', ['settings'], 'quiet'))
 }
 
 // One question per lesson first. Finals sample across topics before revisiting any topic.

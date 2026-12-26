@@ -1,8 +1,6 @@
 'use strict'
 /* Points, exams, error repair, live role-play, journal, sentence builder, one concept in four varieties. */
 const xpOf = log => log.reduce((n, e) => n + ({ solo: 10, helped: 5, fixed: 5, self: 5 }[e.s] || 0), 0)
-const xpToday = () => xpOf(state.log.filter(e => e.t > Date.now() - DAY && today(e.t) === today()))
-const GOAL = () => (state.set.busy ? 80 : 250)
 /* ---------- exams: one attempt, no feedback until the end, never turned into review cards ---------- */
 const asExam = q => ({ ...q, exam: true, why: q.why, extra: { ...q.extra, noCard: true } })
 const examStep = (q, title) => q && { title, q: asExam(q) }
@@ -129,11 +127,13 @@ function submitQuiz(q, v, status) {
   record(q.c, q.k, status, q.a, v, q.extra)
   actions.step(1)
 }
-const examDue = () => !!state.quizzes.exam || state.log.length > 60 && Date.now() - (state.exams.at(-1)?.t || 0) > 7 * DAY
+const examDue = () => !!state.quizzes.exam || (state.log.length > 60 &&
+  Date.now() - (state.exams.at(-1)?.t || 0) > 7 * DAY && UNIT.exam.steps().some(s => s.q))
 
 /* ---------- error map: groups mistakes by what they have in common, then builds a repair session ---------- */
 function family(c) {
   const p = c.split(':')
+  if (p[0] === 'recital') return ['تجوید در بافت', 'recital']
   if (Object.hasOwn(series, p[0])) {
     const item = followUp(p[0], p[1])
     return item && [series[p[0]].name + ' • ' + item.title, p.slice(0, 2).join(':')]
@@ -159,7 +159,7 @@ function weakSpots() {
     x.all++
     if (e.s === 'wrong') { x.wrong++; x.open[e.c + '#' + e.k] = e.t }
     // An unaided answer on a later day closes the gap; fixing it right away does not.
-    else if (e.s === 'solo' && e.t - (x.open[e.c + '#' + e.k] || e.t) > DAY / 3) delete x.open[e.c + '#' + e.k]
+    else if (e.s === 'solo' && e.t - (x.open[e.c + '#' + e.k] ?? e.t) >= DAY) delete x.open[e.c + '#' + e.k]
     if (e.why) x.why[e.why] = (x.why[e.why] || 0) + 1
   }
   return Object.values(F).filter(x => Object.keys(x.open).length).sort((a, b) => (b.wrong + 1) / (b.all + 4) - (a.wrong + 1) / (a.all + 4))
@@ -179,7 +179,7 @@ UNIT.repair = {
 }
 views.errors = () => {
   const W = weakSpots()
-  return btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>نقشهٔ خطاهای من</h1><p>خطاها بر اساس علت مشترکشان کنار هم آمده‌اند. یک خطا وقتی بسته می‌شود که همان را در زمان دیگری بدون کمک درست جواب بدهی.</p>' + (W.length ? btn('تمرین ترمیمی روی سه ضعف اول', 'open', ['repair', 'all'], 'primary big-btn') + W.map(x => { const why = Object.entries(x.why).sort((a, b) => b[1] - a[1])[0]; return '<div class="item"><div class="grow"><b>' + esc(x.name) + '</b><small>' + fa(x.wrong) + ' خطا در ' + fa(x.all) + ' پاسخ' + (why ? ' • بیشتر به گفتهٔ خودت: ' + esc(CAUSES[why[0]]) : '') + '</small><progress max="1" value="' + x.wrong / x.all + '"></progress></div>' + btn('تعمیر', 'open', ['repair', x.key]) + '</div>' }).join('') : '<p class="note">هنوز خطای بازی ثبت نشده است.</p>')
+  return btn('← تمرین', 'go', ['practice'], 'quiet') + '<h1>نقشهٔ خطاهای من</h1><p>خطاها بر اساس موضوع کنار هم آمده‌اند. یک خطا وقتی بسته می‌شود که همان تمرین را دست‌کم ۲۴ ساعت بعد بدون کمک درست جواب بدهی.</p>' + (W.length ? btn('تمرین ترمیمی روی سه ضعف اول', 'open', ['repair', 'all'], 'primary big-btn') + W.map(x => { const why = Object.entries(x.why).sort((a, b) => b[1] - a[1])[0]; return '<div class="item"><div class="grow"><b>' + esc(x.name) + '</b><small>' + fa(x.wrong) + ' خطا در ' + fa(x.all) + ' پاسخ' + (why ? ' • بیشتر به گفتهٔ خودت: ' + esc(CAUSES[why[0]]) : '') + '</small><progress max="1" value="' + x.wrong / x.all + '"></progress></div>' + btn('تعمیر', 'open', ['repair', x.key]) + '</div>' }).join('') : '<p class="note">هنوز خطای بازی ثبت نشده است.</p>')
 }
 
 /* ---------- spoken recall after a delay ---------- */
@@ -206,22 +206,60 @@ function recallCard() {
     ' نوبت برای پاسخ شفاهی داری. فقط صدای طرف مقابل را بشنو و با جملهٔ خودت جواب بده.</p>' +
     btn('تمرین گفتاری', 'go', ['reply'], 'primary')) : ''
 }
-views.reply = () => {
+views.reply = arg => {
   const turns = recallTurns()
-  const back = btn('← گفت‌وگوها', 'go', ['baghdad'], 'quiet')
-  if (!turns.length) return back + '<h1>پاسخ از حافظه</h1><p>امروز نوبت دیگری نداری. یک روز پس از پایان هر درس، جفت‌های صوتی آن اینجا می‌آیند.</p>'
-  const { d, i, id } = turns[0]
+  const examples = C.dlg.flatMap(d => d.lines.map((line, i) => ({ d, i }))
+    .filter(({ i }) => i && lineClip(d, i - 1) && lineClip(d, i) && d.lines[i - 1][0] !== d.lines[i][0]))
+  const n = clamp(Number.parseInt(arg, 10) || 0, 0, examples.length - 1)
+  const { d, i, id } = turns[0] || examples[n]
   const question = d.lines[i - 1], answer = d.lines[i]
-  return back + '<h1>' + esc(d.title) + '</h1><p>' + esc(d.ctx) + '</p>' +
-    card('به ' + esc(question[0]) + ' گوش بده', say(lineClip(d, i - 1)) +
-      '<details><summary>متن و معنا</summary>' + ar(question[1]) + '<p>' + esc(question[2]) + '</p></details>') +
-    card('به جای ' + esc(answer[0]) + ' جواب بده', '<p>بلند جواب بده یا صدایت را ضبط کن. بعد به نمونه گوش بده و روانی خودت را بسنج.</p>' +
-      recorder(lineClip(d, i), 'پاسخ از حافظه • ' + d.title) +
-      '<details><summary>نمونهٔ پاسخ و خودسنجی</summary>' + ar(answer[1]) + '<p>' + esc(answer[2]) + '</p>' +
-      say(lineClip(d, i)) + '<p>تکرار دقیق متن لازم نیست. توانستی منظورت را برسانی؟</p><div class="row">' +
-      btn('روان گفتم، مرور هفتهٔ بعد', 'rateReply', [id, 'روان'], 'primary') +
-      btn('گیر کردم، مرور فردا', 'rateReply', [id, 'گیر']) + '</div></details>') +
-    '<small>' + fa(turns.length) + ' نوبت باقی است. هر وقت خواستی می‌توانی برگردی.</small>'
+  const clip = lineClip(d, i - 1)
+  return '<div class="speaking"><h1>نوبت تو</h1><div class="river"></div><small>' +
+    (id ? 'پاسخ از حافظه · ' + fa(turns.length) + ' نوبت مانده' : 'تمرین آزاد · ' + fa(n + 1) + ' از ' + fa(examples.length)) +
+    '</small><h2>' + esc(d.title) + '</h2><p>به ' + esc(question[0]) + ' گوش بده و به جای ' + esc(answer[0]) + ' جواب بده.</p>' +
+    '<div class="player-line">' + btn(icon('play') + '<span class="sr">پخش</span>', 'hearTurn', [clip], 'say') +
+    '<canvas width="440" height="96" aria-hidden="true" data-wave="' + clip + '"></canvas>' +
+    '<select aria-label="سرعت پخش"><option value="1">۱×</option><option value="0.85">۰٫۸۵×</option><option value="0.7">۰٫۷×</option></select></div>' +
+    recorder('', 'پاسخ از حافظه • ' + d.title) +
+    '<details class="speech-help"><summary>نمایش راهنما</summary>' + ar(question[1]) + '<p>' + esc(question[2]) + '</p></details>' +
+    btn('جواب دادم، مقایسه با نمونه', 'showReply', [], 'primary') +
+    '<div hidden class="answer-model">' + ar(answer[1]) + '<p>' + esc(answer[2]) + '</p>' + say(lineClip(d, i)) +
+    (id ? '<p>تکرار دقیق متن لازم نیست. توانستی منظورت را بدون راهنما برسانی؟</p><div class="row">' +
+      btn('روان گفتم، مرور هفتهٔ بعد', 'rateReply', [id, 'روان'], 'primary free-reply') +
+      btn('با کمک یا مکث، مرور فردا', 'rateReply', [id, 'گیر']) + '</div>' :
+      btn('نمونهٔ بعد', 'go', ['reply', String((n + 1) % examples.length)], 'primary')) +
+    '</div><p><small>عراقی آموزشی · DLI، ۱۹۸۳ · ضبط صدا اختیاری است.</small></p></div>'
+}
+after.reply = async () => {
+  const cv = $('[data-wave]')
+  const help = $('.speech-help')
+  help.addEventListener('toggle', () => {
+    if (help.open && $('.free-reply')) $('.free-reply').hidden = true
+  })
+  try {
+    const samples = await pcm(await (await fetch(src(cv.dataset.wave))).arrayBuffer())
+    if (!cv.isConnected) return
+    const ctx = cv.getContext('2d')
+    ctx.fillStyle = getComputedStyle(cv).color
+    const peaks = Array.from({ length: 44 }, (_, i) => {
+      let peak = 0
+      for (let j = Math.floor(samples.length * i / 44); j < samples.length * (i + 1) / 44; j++) peak = Math.max(peak, Math.abs(samples[j]))
+      return peak
+    })
+    const max = Math.max(...peaks, .01)
+    peaks.forEach((v, i) => { const h = 6 + v / max * 88; ctx.fillRect(i * 10, 48 - h / 2, 6, h) })
+  } catch { cv.hidden = true }
+}
+actions.hearTurn = async (clip, button) => {
+  const el = button.closest('.speaking')
+  if (await play(clip, { rate: +$('select', el).value })) el.dataset.heard = 'yes'
+}
+actions.showReply = b => {
+  if (rec) return toast('اول ضبط را تمام کن.')
+  if (!b.closest('.speaking').dataset.heard) return toast('اول تا پایان گوش بده.')
+  b.hidden = true
+  $('.answer-model').hidden = false
+  $('.answer-model').scrollIntoView({ block: 'center' })
 }
 actions.rateReply = (id, rating) => {
   if (view !== 'reply' || !recallTurns().some(turn => turn.id === id)) return

@@ -1,3 +1,12 @@
+معجم‌های کلاسیک لسان
+خزانة المعاجم (khizanat-almaajim) by samt-qa — https://github.com/samt-qa/khizanat-almaajim — CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Revision f0faa08f5d21c512f9b66bd7929c8fd19f408562. See LICENSE-DATA.md and docs/SOURCES.md in that repository.
+Public-domain Arabic texts: مختار الصحاح، معجم مقاييس اللغة، المفردات في غريب القرآن، المصباح المنير، القاموس المحيط، لسان العرب
+Entry division, normalized roots and metadata © 2026 samt-qa. Selected six datasets, removed editorial vowel marks
+and page numbering, retained source entry IDs, indexed variants and repacked as compressed blocks.
+One entry (lisan-1193) has no text in the source. No new edition or editorial rights are claimed.
+
 LISAN - third-party material
 
 Quran text: Tanzil Project, https://tanzil.net, CC BY 3.0, verbatim. Notice is kept in data/quran.js.

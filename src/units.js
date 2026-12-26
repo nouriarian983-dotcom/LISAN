@@ -13,7 +13,7 @@ const HUMAN = w => {
 const wordAudio = w => (HUMAN(w) ? say(HUMAN(w)[0].id) + `<small class="by">${esc(HUMAN(w)[0].by)}</small>` : '')
 const forms = l => ('اأدذرزوء'.includes(l) ? [l, 'ـ' + l] : [l + 'ـ', 'ـ' + l + 'ـ', 'ـ' + l])
 const letterCard = L => `<div class="card"><div class="big ar">${L.l}</div><b>${esc(L.name)}</b> <small>≈ ${esc(L.fa)}</small><div class="ar forms">${forms(L.l).join('  ')}</div>${letterSounds(L.l)}<p>${esc(L.how)}</p><small>جای تولید: ${esc(L.place)}</small></div>`
-const tracePad = t => `<div class="trace"><canvas width="640" height="260" data-trace="${esc(t)}"></canvas>${btn('پاک کن', 'clearPad', [], 'quiet')}<small>روی شکل کم‌رنگ بنویس: بدنه از راست به چپ، نقطه‌ها در آخر.</small></div>`
+const tracePad = t => `<div class="trace"><div class="row">${btn('واگرد', 'undoPad', [], 'quiet')}${btn('پاک کن', 'clearPad', [], 'quiet')}<small>اول بدنه، بعد نقطه‌ها</small></div><canvas width="640" height="440" aria-label="مشق حرف ${esc(t)}" data-trace="${esc(t)}"></canvas></div>`
 const recorder = (id, label) => `<div class="rec">${btn('● ضبط صدای من', 'record', [id || '', label || ''], 'rec-btn')}<div class="cmp"></div></div>`
 const translit = t => (state.set.translit ? `<small class="tr">${esc(latin(t))}</small>` : '')
 /** Rough Persian-letter reading aid; deliberately simple and meant to be switched off. */
@@ -222,7 +222,7 @@ function askHeard(x, part) {
   if (part === 'gap') {
     const words = x.ph.split(' '), at = Math.floor(words.length / 2), a = words[at]
     words[at] = '…'
-    return { c, k: 'L', audio, ask: '<p>کدام واژه را وسط عبارت شنیدی؟</p>' + ar(words.join(' ')), a, optAr: true,
+    return { c, k: 'L', audio, ask: '<p>کدام واژه را وسط عبارت شنیدی؟</p>' + (x.id === '3c069' ? '' : ar(words.join(' '))), a, optAr: true,
       opts: distract(a, C.listen.flatMap(y => y.ph.split(' ')).filter(t => norm(t) !== norm(a)), 3, c), why: x.ph }
   }
   if (part === 't') return { c, k: 'L', audio, ask: '<p>این تکه را همان‌طور که می‌شنوی بچین.</p>', tiles: x.ph.split(' '), a: x.ph }
@@ -264,7 +264,10 @@ function askWord(w, k, r) {
         '</p><small>پیکرهٔ نوار حلبی، گویندهٔ مرد، زمان به ثانیه · <bdi>ARA NORM ' + phrase.source + '</bdi></small>' }
   }
   if (k === 'L') return { c, k, audio: HUMAN(w[0])[0].id, ask: '<p>کدام را شنیدی؟</p>', a: w[0], optAr: true, opts: distract(w[0], pool.map(x => x[0]).filter(x => strip(w[0]) !== strip(x)), 2, c), after: esc(w[1]) }
-  if (k === 'W') return { c, k, ask: `<p>بنویس: <b>${esc(w[1])}</b></p>`, a: w[0], why: 'حرکت‌ها لازم نیست؛ حرف‌ها باید درست باشند.' }
+  if (k === 'W') {
+    const prompt = w[1] === 'دین' ? 'آیین یا کیش' : w[1]
+    return { c, k, ask: `<p>بنویس: <b>${esc(prompt)}</b></p>`, a: w[0], why: 'حرکت‌ها لازم نیست؛ حرف‌ها باید درست باشند.' }
+  }
   return { c, k: 'R', ask: '<p>بلند بخوان، بعد معنا را انتخاب کن.</p>' + ar(w[0]), a: w[1], opts: distract(w[1], pool.map(x => x[1]), 3, c), after: wordAudio(w[0]) }
 }
 function askPair(p, turn = Math.floor(Math.random() * 2), index = Math.floor(Math.random() * p.items.length)) {
@@ -349,6 +352,7 @@ function askCard(id) {
   if (Object.hasOwn(series, p[0])) return reconstructFollowUp(...p)
   if (p[0] === 'b') return bridgeQuestion(+p[1])
   if (p[0] === 'j') return askRule(C.suras.find(x => x.id === p[1]))
+  if (p[0] === 'recital') return recitalQuestion(+p[1])
   if (p[0] === 'context') return contextQuestion(C.dlg.find(d => d.id === p[1]))
   if (p[0] === 'tone') return registerQuestion(C.dlg.find(d => d.id === p[1]), state.cards[id]?.n || 0)
   if (p[0] === 'v') return askVocab(allVocab().find(v => v.id === c), k)
